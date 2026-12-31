@@ -34,6 +34,8 @@ final class Structured {
     private final List<Consumer<VkAccelerationStructureGeometryKHR>> pieces;
     private final Bytes kept;
     private final Kept<Of.Structure> structure;
+    /** Where on the card it is: asked once, for it stays there, and asking takes long where thousands stand. */
+    private final long address;
     private Optional<Bytes> working;
 
     /**
@@ -74,6 +76,9 @@ final class Structured {
                             .size(sizes.accelerationStructureSize()).type(kind), null, made));
             this.structure = reach.owner().kept(name + ", to ask rays of", made.get(0),
                     raw -> vkDestroyAccelerationStructureKHR(device, raw, null));
+            this.address = vkGetAccelerationStructureDeviceAddressKHR(device,
+                    VkAccelerationStructureDeviceAddressInfoKHR.calloc(stack).sType$Default()
+                            .accelerationStructure(made.get(0)));
         }
     }
 
@@ -133,11 +138,7 @@ final class Structured {
 
     /** Where on the card it is, for what keeps it as one of its own pieces. */
     long address() {
-        try (MemoryStack stack = MemoryStack.stackPush()) {
-            return vkGetAccelerationStructureDeviceAddressKHR(reach.device(),
-                    VkAccelerationStructureDeviceAddressInfoKHR.calloc(stack).sType$Default()
-                            .accelerationStructure(structure.raw()));
-        }
+        return address;
     }
 
     Kept<Of.Structure> structure() {

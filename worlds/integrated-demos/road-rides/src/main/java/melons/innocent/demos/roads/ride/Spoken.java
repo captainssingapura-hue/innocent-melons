@@ -5,6 +5,7 @@ import java.util.List;
 import com.example.fxsuite.avatar.sound.Driving;
 import melons.innocent.core.driving.Drive;
 import melons.innocent.powertrain.alone.EngineSaid;
+import melons.innocent.sound.voices.AirFacts;
 import melons.innocent.sound.voices.EngineFacts;
 import melons.innocent.sound.voices.RotorFacts;
 
@@ -23,6 +24,11 @@ record Spoken(Drive drive) {
     /** What its rotors' voices are, each in its place; nothing, where it has none. */
     List<RotorFacts> rotors() {
         return drive instanceof Rotored rotored ? rotored.rotors() : List.of();
+    }
+
+    /** What the voice of the air past it is told. */
+    AirFacts air() {
+        return drive instanceof Rotored rotored ? rotored.air() : new AirFacts();
     }
 
     /** What its engine's voice is told. */

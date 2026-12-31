@@ -8,6 +8,7 @@ import melons.innocent.core.vehicles.Feathered;
 import melons.innocent.core.vehicles.Fin;
 import melons.innocent.core.vehicles.Flown;
 import melons.innocent.core.vehicles.Hub;
+import melons.innocent.core.vehicles.Leg;
 import melons.innocent.core.vehicles.Lump;
 import melons.innocent.core.vehicles.Power;
 import melons.innocent.core.vehicles.Sheet;
@@ -40,10 +41,10 @@ record CoaxialRotored() {
                 new Lump("tail", 250, new Spot(0, 2.1, -6)), new Lump("fuel", 1_300, new Spot(0, 1.3, -0.4)))),
                 new Carried.ByCoaxial(rotor(UPPER, 1), rotor(LOWER, -1), new Hub(0.22, 70_000, 0.07, 0.3), fins(), Math
                         .toRadians(25), new Flown(83.3, 25, 22, 12, 6, 1.2, Math.toRadians(22), Math.toRadians(45)),
-                        fed), Optional.of(new Power(fed.limit(), 0, 2.9, 0)), Stream.of(body(), tail(), wheels(),
-                                new Swept("upper rotor", new Spot(0, UPPER, 0), 0, 5.1, 7.1, 3.55).blocks(), new Swept(
-                                        "lower rotor", new Spot(0, LOWER, 0), 0, 5.1, 7.1, 3.55).blocks()).flatMap(
-                                                List::stream).toList());
+                        fed, legs()), Optional.of(new Power(fed.limit(), 0, 2.9, 0)), Stream.of(body(), tail(),
+                                wheels(), new Swept("upper rotor", new Spot(0, UPPER, 0), 0, 5.1, 7.1, 3.55).blocks(),
+                                        new Swept( "lower rotor", new Spot(0, LOWER, 0), 0, 5.1, 7.1,
+                                                3.55).blocks()).flatMap( List::stream).toList());
     }
 
     private Feathered rotor(final double high, final int way) {
@@ -73,6 +74,13 @@ record CoaxialRotored() {
                 new Block(Block.Sort.WING, "tailplane", 3.3, 2.4, 2.52, -6.9, -6.1),
                 new Block(Block.Sort.WING, "left end plate", new Spot(-1.73, 1.65, -7), new Spot(-1.65, 3.1, -6)),
                 new Block(Block.Sort.WING, "right end plate", new Spot(1.65, 1.65, -7), new Spot(1.73, 3.1, -6)));
+    }
+
+    /** Those wheels: the ones under its nose trail. */
+    private List<Leg> legs() {
+        return List.of(new Leg(new Spot(-1.335, 0.37, -1.3), 0.37, 0.11, 0.28, false, true), new Leg(new Spot(1.335,
+                0.37, -1.3), 0.37, 0.11, 0.28, false, true), new Leg(new Spot(0, 0.22, 3.6), 0.22, 0.09, 0.22, true,
+                        false));
     }
 
     /** One on each side and two together under its nose. */

@@ -61,7 +61,7 @@ final class FarGround implements AutoCloseable {
         this.laid = laid.picturing(true);
         this.dial = new Dial("Ground far off", List.of("one ground to a patch", "blended, from one picture"),
                 "blended".equals(System.getProperty("land.far", land.relief().heights().isPresent() ? "blended"
-                        : "patches")) ? 1 : 0);
+                        : "patches")) ? 1 : 0).ofFineness();
     }
 
     /** Its list in the window. */

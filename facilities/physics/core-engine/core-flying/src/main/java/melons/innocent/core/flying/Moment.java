@@ -12,11 +12,25 @@ import melons.innocent.core.vehicles.Flown;
  * @param kept  what is kept in mind from tick to tick
  * @param high  how high it is over what is under it, as far as that is looked for
  * @param pull  how hard the world pulls
+ * @param borne what is known of what hangs from its hook
  */
-public record Moment(Craft craft, Moves moves, Kept kept, double high, double pull) {
+public record Moment(Craft craft, Moves moves, Kept kept, double high, double pull, Borne borne) {
 
     /** From how much slower than it is let go it is let go faster less and less, in metres a second. */
     private static final double NEAR = 5;
+
+    /** One that bears nothing. */
+    public Moment(final Craft craft, final Moves moves, final Kept kept, final double high, final double pull) {
+        this(craft, moves, kept, high, pull, new Borne());
+    }
+
+    /** {@code now}, going as {@code moves} says; what hangs from it is under it, and so is what that comes down on. */
+    Moment(final Flight now, final Moves moves, final Kept kept, final double high) {
+        this(now.craft(), moves, kept, now.slung().filter(one -> one.hangs(now.gravity())).map(one -> Math.min(one
+                .high(), high)).orElse(high), now.gravity(), now.slung().filter(one -> one.hangs(now.gravity())).map(
+                        one -> new Borne(one, now)).orElseGet(
+                        Borne::new));
+    }
 
     /** Which way it points over the ground, one long. */
     public Spot ahead() {

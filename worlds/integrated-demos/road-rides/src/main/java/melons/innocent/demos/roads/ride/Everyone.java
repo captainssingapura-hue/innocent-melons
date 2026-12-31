@@ -1,5 +1,10 @@
 package melons.innocent.demos.roads.ride;
 
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Stream;
+
 import com.example.fxsuite.vulkan.bench.Afoot;
 import com.example.fxsuite.vulkan.bench.Roamer;
 import com.example.fxsuite.vulkan.bench.Roaming;
@@ -15,10 +20,6 @@ import com.example.fxsuite.vulkan.onfoot.Engines;
 import com.example.fxsuite.vulkan.onfoot.InScene;
 import com.example.fxsuite.vulkan.onfoot.KeptOut;
 import com.example.fxsuite.vulkan.space.Vec3;
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
-import java.util.stream.Stream;
 import melons.innocent.core.driving.Lie;
 import melons.innocent.core.driving.balance.Balanced;
 import melons.innocent.core.driving.four.Gripped;
@@ -58,6 +59,16 @@ record Everyone(Riding riding, Aboard aboard, Below below, InScene setting, Engi
     }
 
     @Override
+    public Runnable aside() {
+        final Runnable scene = setting.aside();
+        final Runnable legs = engines.aside();
+        return () -> {
+            legs.run();
+            scene.run();
+        };
+    }
+
+    @Override
     public Roaming roaming(final Source source, final Optional<Keeping> keeping, final Skies skies) {
         return together(source, keeping, Optional.of(skies));
     }
@@ -69,7 +80,7 @@ record Everyone(Riding riding, Aboard aboard, Below below, InScene setting, Engi
         final Balanced first = riding.first(along);
         final Ridden bike = new Ridden(relay, Optional.empty(), Optional.empty(), riding, aboard, first, now -> { },
                 below, inItsWay());
-        final Mount motorcycle = new Mount("THE MOTORCYCLE", bike, bike::now, BESIDE * CM, bike::held, bike
+        final Mount motorcycle = new RoadMount("THE MOTORCYCLE", bike, bike::now, BESIDE * CM, bike::held, bike
                 .filled());
         final List<Mount> mounts = Stream.of(Machine.values()).filter(there::contains).map(one -> switch (one) {
             case MOTORCYCLE -> motorcycle;
@@ -100,7 +111,7 @@ record Everyone(Riding riding, Aboard aboard, Below below, InScene setting, Engi
         final Gripped first = riding.first(along, Math.max(0, lie.rightmost(reach) - IN));
         final CarDriven driven = new CarDriven(relay, Optional.empty(), Optional.empty(), riding, first, now -> { },
                 below, inItsWay());
-        return new Mount(name, driven, driven::now, (reach + OUT) * CM, driven::held, driven.filled());
+        return new RoadMount(name, driven, driven::now, (reach + OUT) * CM, driven::held, driven.filled());
     }
 
     /** What is in one machine's way: all of the scene but what bears it. */

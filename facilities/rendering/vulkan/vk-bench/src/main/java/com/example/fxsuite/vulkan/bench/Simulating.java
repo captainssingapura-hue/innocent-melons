@@ -19,8 +19,16 @@ interface Simulating extends AutoCloseable {
      */
     double held(double seconds);
 
+    /**
+     * The run stopped where it is, no step of it taken, or let go on from there as if no time had gone by meanwhile.
+     */
+    void paused(boolean paused);
+
     /** What holds the run still for a picture, and lets it go. */
     Held hold();
+
+    /** One step taken while it is paused. */
+    void once();
 
     /** Whether the run is over. */
     boolean over();

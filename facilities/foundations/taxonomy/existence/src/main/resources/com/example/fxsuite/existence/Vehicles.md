@@ -113,3 +113,13 @@ harder than the other tips it, and their discs tilted aside, each its own way, t
 
 Two large rotors on one shaft, one over the other, turned at one speed opposite ways round, so that neither turns it; one
 lifting harder than the other turns it about, and so, going fast, do its rudders.
+
+## Aeroplane
+
+Wings that lift it as long as it goes fast enough, propellers that pull it along, and a tail that keeps it pointing; what is
+hinged to those turns it. It takes off and lands on wheels.
+
+## Airship
+
+A large bag of gas lighter than the air, which holds up nearly all of it; its propellers swivel to hold the rest and to
+take it along, and fins keep it pointing. In a wind it can stay where it is only with its nose to that.

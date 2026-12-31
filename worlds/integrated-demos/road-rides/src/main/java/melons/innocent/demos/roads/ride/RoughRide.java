@@ -1,5 +1,6 @@
 package melons.innocent.demos.roads.ride;
 
+import java.util.Set;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.offroad.Rough;
 import melons.innocent.core.scene.Frame;
@@ -46,6 +47,18 @@ public record RoughRide(BaseWalk over, Ridable road, String title, double at) {
         return new Outing(new OverBase(over, Optional.empty(), new Garage(new CarAsked()), now -> map.at(fix(now)))
                 .walk(new Frame(middle.outward(new Spot(beside * 100, 0, 0)), middle.turned()), beside == 0
                         ? OverBase.Begins.LYING : OverBase.Begins.STOOD), map.beside());
+    }
+
+    /**
+     * With a figure on foot beside the road and one machine of each type standing by, those {@code asked} for to begin
+     * with: free to go anywhere, and with no map in a window.
+     */
+    public Outing slots(final Set<Machine> asked) {
+        final Slots slots = new Slots(asked, new Strips());
+        final double along = Double.parseDouble(System.getProperty("ride.at", String.valueOf(at)));
+        return new Outing(new OverBase(over, Optional.empty(), new Garage(new Strips(), slots), now -> { }).afoot(
+                new Lying().frame(road.read().sampled().at(along)), slots.cars(), Optional.of(on -> new
+                        Lying().frame(road .read().sampled().at(along + on)))));
     }
 
     private Fix fix(final Rough now) {

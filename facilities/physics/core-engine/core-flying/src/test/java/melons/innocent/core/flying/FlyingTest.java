@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+import melons.innocent.core.air.Air;
 import melons.innocent.core.driving.Machine;
 import melons.innocent.core.free.Moves;
 import melons.innocent.core.free.Solids;
@@ -124,6 +125,24 @@ class FlyingTest {
         assertTrue(why.rests(), "and is not worked out any more");
     }
 
+    /** Told where to be over the ground, not in the air. */
+    @Test
+    void inAWindItStandsStillOverTheGroundLeaningIntoIt() {
+        final Flight up = flown(5);
+        final Flight held = told(up.in(up.round(), new Air(Air.USUAL, new Spot(8, 0, 0))), NOTHING, 20);
+        final Flight later = told(held, NOTHING, 5);
+        assertEquals(0, later.nought().minus(held.nought()).length(), 0.2);
+        assertTrue(later.over().across() < -0.005, () -> "leaning " + later.over());
+    }
+
+    @Test
+    void inThinAirItTakesMoreToHoldItUp() {
+        final Flight up = told(flown(8), NOTHING, 5);
+        final Flight thin = told(up.in(up.round(), new Air(0.8, new Spot(0, 0, 0))), NOTHING, 5);
+        assertTrue(thin.watts() > 1.15 * up.watts(), () -> thin.watts() + " and not " + up.watts());
+        assertEquals(up.nought().up(), thin.nought().up(), 0.6);
+    }
+
     @Test
     void itGoesTheWayItIsToldAndNoOther() {
         final Flight ahead = told(flown(5), new Asked(1, 0, 0, 0), 14);
@@ -191,7 +210,8 @@ class FlyingTest {
         final Moves moves = up.moves();
         final Flight over = new Flight(up.craft(), new Moves(moves.at(), new Turn(new Spot(0, 0, 1),
                 Math.toRadians(70)), moves.goes(), new Spot(0, 0, 0)), up.spins(), up.supply(), NOTHING, false, 0, 0,
-                        9.81, up.round(), up.helped(), new Kept());
+                        9.81, up.round(), up.below(), up.air(), up.helped(), new Kept(), up.controls(), up.rolls(),
+                                up.slung());
         final Flight after = told(over, NOTHING, 12);
         assertTrue(after.over().up() > 0.999 && after.nought().up() > 5, () -> after.over() + " at " + after.nought());
     }
@@ -234,7 +254,7 @@ class FlyingTest {
 
     /** How hard one rotor lifts, turning as it does hovering, all of the craft going so. */
     private double lifts(final Craft craft, final Spot goes) {
-        final Turning one = new Turning(craft.fans().getFirst(), craft.disc(0), new Spin(140, 0, 0));
+        final Turning one = new Turning(craft.fans().getFirst(), craft.disc(0, 1.2), new Spin(140, 0, 0));
         final var body = new melons.innocent.core.free.Body(craft.mass(), craft.turning(), new Moves(new Spot(0, 0, 0),
                 new Turn(), goes, new Spot(0, 0, 0)));
         one.begun(body, 1_000);

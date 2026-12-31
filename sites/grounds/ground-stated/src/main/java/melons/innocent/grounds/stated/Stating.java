@@ -15,7 +15,18 @@ public final class Stating {
     private final AtomicReference<Optional<Natural>> natural = new AtomicReference<>(Optional.empty());
     private final AtomicReference<Came> came = new AtomicReference<>(new Came());
     /** The name of the land what is stated is stated of; nothing, before there was one. */
-    private String of = "";
+    private String of;
+
+    /** Of no land yet. */
+    public Stating() {
+        this("", new Stated());
+    }
+
+    /** {@code stated} stated of the land called {@code of} before it is open; of another, nothing. */
+    public Stating(final String of, final Stated stated) {
+        this.of = of;
+        this.stated.set(stated);
+    }
 
     /** What is stated now. */
     public Stated stated() {

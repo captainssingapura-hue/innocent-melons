@@ -26,12 +26,15 @@ record RoughSeen(RoughPlacing placing, PlatformDrawn drawn) implements AutoClose
         this(new RoughPlacing(car.wheels()), new PlatformDrawn(card, laid, car.built()));
     }
 
-    /** It by {@code pass} as {@code camera} sees it, seen in {@code shown}, as {@code it} has it. */
+    /** What of it is not seen through by {@code pass} as {@code camera} sees it, seen in {@code shown}, as {@code it}
+     * has it. */
     void drawn(final Pass pass, final Camera camera, final RoughShown it, final OnShow shown) {
-        final Mat4 carried = placing.carried(it);
-        final Function<PartAt, Mat4> parts = placing.parts(it);
-        drawn.drawn(pass, camera, shown, carried, parts);
-        drawn.seenThrough(pass, camera, shown, carried, parts);
+        drawn.drawn(pass, camera, shown, placing.carried(it), placing.parts(it));
+    }
+
+    /** What of it is seen through, after all that is not. */
+    void seenThrough(final Pass pass, final Camera camera, final RoughShown it, final OnShow shown) {
+        drawn.seenThrough(pass, camera, shown, placing.carried(it), placing.parts(it));
     }
 
     @Override

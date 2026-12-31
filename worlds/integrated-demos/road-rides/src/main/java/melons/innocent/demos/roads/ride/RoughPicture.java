@@ -24,9 +24,10 @@ import java.util.Optional;
  * @param now    the car at its last step, for what is read of it
  * @param laps   how long it takes round the course that it is on, if it is on one
  * @param high   how high it is over what is under it, in metres
+ * @param dash   the dashboard before whoever drives it, while the run stands still
  */
 record RoughPicture(Camera camera, Vec3 foot, Optional<Motion> motion, Optional<OnCard> cars, Driveable car,
-                    RoughShown it, View view, Underway now, Optional<Laps> laps, double high)
+                    RoughShown it, View view, Underway now, Optional<Laps> laps, double high, Optional<Dash.Shown> dash)
         implements Pictured {
 
     @Override
@@ -46,6 +47,10 @@ record RoughPicture(Camera camera, Vec3 foot, Optional<Motion> motion, Optional<
 
     @Override
     public void overlaid(final Pass pass, final Overlay.Over over) {
-        now.read(pass, over, view, laps, high);
+        if (dash.isPresent() && cars.isPresent()) {
+            cars.get().dash(dash.get(), pass, over);
+        } else {
+            now.read(pass, over, view, laps, high);
+        }
     }
 }

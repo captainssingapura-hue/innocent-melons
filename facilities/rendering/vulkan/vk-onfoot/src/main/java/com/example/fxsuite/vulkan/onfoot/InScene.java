@@ -40,6 +40,7 @@ public final class InScene implements Setting {
     private final List<Walkable> ground;
     /** The solids that have been asked about in this scene, each where it stands. */
     private final Map<String, Solidly> standing = new TreeMap<>();
+    private final Scene first;
     private Scene scene;
     private long changed;
     private double scale = 1;
@@ -60,8 +61,23 @@ public final class InScene implements Setting {
     public InScene(final Scene scene, final boolean grounded) {
         this.ground = grounded ? List.of(new Level("the ground", new SubWorlds.GenericOpenGround(), 0, GRIPS))
                 : List.of();
+        this.first = scene;
         this.scene = scene;
         this.before = scene;
+    }
+
+    /** It is as it was at first, for another run to begin in it; what this gives has it as it now is again. */
+    public Runnable aside() {
+        final Scene now = scene;
+        final Scene last = before;
+        final double since = ticked;
+        become(first);
+        before = first;
+        return () -> {
+            become(now);
+            before = last;
+            ticked = since;
+        };
     }
 
     /** The scene as it now is. */

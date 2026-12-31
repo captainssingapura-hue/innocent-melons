@@ -3,8 +3,10 @@ package com.example.fxsuite.vulkan.device;
 import static org.lwjgl.glfw.GLFW.*;
 
 /**
- * A key of the keyboard that a window can be asked about: the few a figure is walked with, each named as the engine
- * names it. Which key each is to the desk is kept in here, and nothing of the desk's numbering leaves the kit.
+ * A key of the keyboard that a window can be asked about: every letter and digit, and the few others that are used,
+ * each
+ * named as the engine names it. Which key each is to the desk is kept in here, and nothing of the desk's numbering
+ * leaves the kit.
  */
 public enum Key {
 
@@ -16,6 +18,8 @@ public enum Key {
     E(GLFW_KEY_E, GLFW_KEY_E),
     C(GLFW_KEY_C, GLFW_KEY_C),
     F(GLFW_KEY_F, GLFW_KEY_F),
+    /** What a hook is told. */
+    H(GLFW_KEY_H, GLFW_KEY_H),
     /** Faster, flying only. */
     R(GLFW_KEY_R, GLFW_KEY_R),
     /** Slower, flying only. */
@@ -47,6 +51,19 @@ public enum Key {
     BACKSPACE(GLFW_KEY_BACKSPACE, GLFW_KEY_BACKSPACE),
     SPACE(GLFW_KEY_SPACE, GLFW_KEY_SPACE),
     ESCAPE(GLFW_KEY_ESCAPE, GLFW_KEY_ESCAPE),
+    /** The autopilot, and the nearest spot a vehicle can be driven from. */
+    P(GLFW_KEY_P, GLFW_KEY_P),
+    N(GLFW_KEY_N, GLFW_KEY_N),
+    /** The other letters: all are heard, whatever comes to use them. */
+    I(GLFW_KEY_I, GLFW_KEY_I),
+    J(GLFW_KEY_J, GLFW_KEY_J),
+    K(GLFW_KEY_K, GLFW_KEY_K),
+    L(GLFW_KEY_L, GLFW_KEY_L),
+    O(GLFW_KEY_O, GLFW_KEY_O),
+    U(GLFW_KEY_U, GLFW_KEY_U),
+    X(GLFW_KEY_X, GLFW_KEY_X),
+    Y(GLFW_KEY_Y, GLFW_KEY_Y),
+    Z(GLFW_KEY_Z, GLFW_KEY_Z),
     /** Either Shift. */
     SHIFT(GLFW_KEY_LEFT_SHIFT, GLFW_KEY_RIGHT_SHIFT),
     /** Either Ctrl. */

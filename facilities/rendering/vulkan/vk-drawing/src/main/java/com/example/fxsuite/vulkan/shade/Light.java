@@ -30,6 +30,11 @@ public record Light(Vec3 sunTowards, Vec3 sun, Vec3 ambient, Vec3 sky, Vec3 grou
         return new Light(sunTowards, sun, ambient, sky, ground);
     }
 
+    /** The same light, its sun shining the way {@code towards} says. */
+    public Light sunTowards(final Vec3 towards) {
+        return new Light(towards, sun, ambient, sky, ground);
+    }
+
     /** How high the sun stands, in degrees above level: 90 straight overhead. */
     public double sunHigh() {
         return Math.toDegrees(Math.asin(-sunTowards.unit().y()));

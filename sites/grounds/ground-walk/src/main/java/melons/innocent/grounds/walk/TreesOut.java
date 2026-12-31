@@ -17,7 +17,7 @@ final class TreesOut {
     private static final double USUAL = 1_500;
 
     private final Dial dial = new Dial("Trees shown as trees within, metres", LEAST, MOST, Double.parseDouble(System
-            .getProperty("land.trees", Double.toString(USUAL))));
+            .getProperty("land.trees", Double.toString(USUAL)))).ofFineness();
 
     /** Its slider. */
     Dial dial() {

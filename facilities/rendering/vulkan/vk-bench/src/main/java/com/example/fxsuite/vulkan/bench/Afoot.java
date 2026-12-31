@@ -50,8 +50,8 @@ public record Afoot(String at, double ceiling) implements Roamer {
 
     @Override
     public List<String> keys() {
-        return List.of("In the card's window:", "  mouse: turn (Esc lets it go)", "  W, S: ahead and back",
-                "  A, D: sideways", "  Shift: walk", "  Space: jump",
+        return List.of("In the card's window:", "  mouse: turn (Esc stops the game and lets it go)",
+                "  W, S: ahead and back", "  A, D: sideways", "  Shift: walk", "  Space: jump",
                 "  F: fly, or land; flying, Space climbs and Ctrl sinks",
                 "  Shift with the up or down arrow: a higher or lower gear,", "    five from 20 to 150 km an hour",
                 "  Q, E: swing the view round; C: back behind",

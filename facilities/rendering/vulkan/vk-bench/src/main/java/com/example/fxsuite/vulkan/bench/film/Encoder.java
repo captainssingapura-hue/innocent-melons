@@ -24,6 +24,8 @@ public final class Encoder implements AutoCloseable {
     private static final int PIXEL = 4;
     /** How faithful the video is, from 0 for exact to 51 for poorest: FFmpeg's own scale; 18 looks as drawn. */
     private static final int FAITHFUL = 18;
+    /** How many bytes are handed over at once: a large frame all at once is more than the system may have room for. */
+    private static final int AT_ONCE = 1 << 20;
     /** How many of the last lines FFmpeg said are told, where it failed. */
     private static final int TOLD = 12;
 
@@ -41,6 +43,15 @@ public final class Encoder implements AutoCloseable {
      * {@code width} pixels by {@code height}, {@code rate} of them a second.
      */
     public Encoder(final Path film, final int width, final int height, final double rate, final String ffmpeg) {
+        this(film, width, height, rate, ffmpeg, 1);
+    }
+
+    /**
+     * The same, of frames drawn {@code width} by {@code height} and each {@code over} pixels by as many of them made
+     * one of the film's, their mean: so its edges are smooth.
+     */
+    public Encoder(final Path film, final int width, final int height, final double rate, final String ffmpeg,
+                   final int over) {
         if (width <= 0 || height <= 0 || width % 2 != 0 || height % 2 != 0 || !(rate > 0)) {
             throw new IllegalArgumentException("a film's frames are some even number of pixels each way, some a"
                     + " second: " + width + " by " + height + ", " + rate + " a second");
@@ -54,6 +65,7 @@ public final class Encoder implements AutoCloseable {
             Files.createDirectories(this.film.getParent());
             this.making = new ProcessBuilder(ffmpeg, "-y", "-loglevel", "error", "-f", "rawvideo",
                     "-pix_fmt", "bgra", "-s", width + "x" + height, "-r", String.valueOf(rate), "-i", "-",
+                    "-vf", over == 1 ? "null" : "scale=" + width / over + ":" + height / over + ":flags=area",
                     "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", String.valueOf(FAITHFUL),
                     "-movflags", "+faststart", this.film.toString())
                     .redirectOutput(log.toFile()).redirectErrorStream(true).start();
@@ -73,9 +85,12 @@ public final class Encoder implements AutoCloseable {
         frame.clear();
         frame.asIntBuffer().put(pixels);
         try {
-            into.write(frame.array());
+            for (int from = 0; from < frame.capacity(); from += AT_ONCE) {
+                into.write(frame.array(), from, Math.min(AT_ONCE, frame.capacity() - from));
+            }
         } catch (final IOException failed) {
-            throw new IllegalStateException("FFmpeg stopped taking frames, after " + frames + ": " + said(), failed);
+            throw new IllegalStateException("FFmpeg took no more frames, after " + frames + ": " + failed.getMessage()
+                    + " " + said(), failed);
         }
         frames++;
     }

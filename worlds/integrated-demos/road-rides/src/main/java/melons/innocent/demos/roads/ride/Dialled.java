@@ -17,8 +17,14 @@ import melons.innocent.core.motion.Motion;
  *
  * @param place the place
  * @param more  the ride's own lists
+ * @param last  and those after its own, where no run kept before there were any has another in their stead
  */
-record Dialled(Place place, List<Dial> more) implements Place {
+record Dialled(Place place, List<Dial> more, List<Dial> last) implements Place {
+
+    /** With none after its own. */
+    Dialled(final Place place, final List<Dial> more) {
+        this(place, more, List.of());
+    }
 
     @Override
     public Obstacles inTheWay() {
@@ -49,6 +55,7 @@ record Dialled(Place place, List<Dial> more) implements Place {
     public List<Dial> dials() {
         final List<Dial> all = new ArrayList<>(more);
         all.addAll(place.dials());
+        all.addAll(last);
         return all;
     }
 

@@ -53,13 +53,13 @@ record Rolled(InHand hand, Rough it, RoughKeys keys, Running running, Why why) i
 
     @Override
     public boolean flies() {
-        return it.rotor().isPresent();
+        return false;
     }
 
     @Override
     public void read(final Pass pass, final Overlay.Over over, final View view, final Optional<Laps> laps,
                      final double high) {
-        new RoughReadout().drawn(pass, over, it, running.drive(), why, view, laps, high);
+        new RoughReadout().drawn(pass, over, it, running.drive(), why, view, laps);
     }
 
     @Override

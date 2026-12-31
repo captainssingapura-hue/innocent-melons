@@ -30,6 +30,8 @@ public enum Group {
     PLATES("Number plates"),
     BADGES("Badges"),
     SEATS("Seats and bed"),
+    /** Whoever is drawn sat in it: not their head, which goes with the roof. */
+    CREW("Whoever is in it"),
     STEERING("Steering"),
     WHEELS("Wheels"),
     TYRES("Tyres"),

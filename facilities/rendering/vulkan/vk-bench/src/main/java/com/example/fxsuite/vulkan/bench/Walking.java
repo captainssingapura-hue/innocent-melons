@@ -1,5 +1,6 @@
 package com.example.fxsuite.vulkan.bench;
 
+import com.example.fxsuite.vulkan.device.Clicked;
 import com.example.fxsuite.avatar.hear.Hearing;
 import com.example.fxsuite.vulkan.bench.play.Played;
 import com.example.fxsuite.vulkan.bench.play.Step;
@@ -7,6 +8,7 @@ import com.example.fxsuite.vulkan.device.Card;
 import com.example.fxsuite.vulkan.device.Desk;
 import com.example.fxsuite.vulkan.device.Key;
 import com.example.fxsuite.vulkan.device.Moved;
+import com.example.fxsuite.vulkan.device.Pad;
 import com.example.fxsuite.vulkan.device.Refused;
 import com.example.fxsuite.vulkan.device.Spent;
 import com.example.fxsuite.vulkan.device.Window;
@@ -46,12 +48,13 @@ final class Walking {
     /** How many degrees the avatar turns, or the view tilts, for each unit the mouse moves: the engine's own. */
     private static final double SENSITIVITY = 0.15;
 
+    private final Opened open;
     private final Desk desk;
     private final Card card;
     private final Window window;
     private final Picturing picturing;
     private final Console console;
-    private final Arranged arranged;
+    private final Deck deck;
     private final Played played;
     private final long settle;
     private final Driven driven = new Driven();
@@ -70,15 +73,18 @@ final class Walking {
     private long told;
     private int frames;
 
-    /** The walk on {@code card} in {@code window}, drawn by {@code picturing}, told in {@code console}. */
-    Walking(final Desk desk, final Card card, final Window window, final Picturing picturing, final Console console,
-            final Arranged arranged, final Played played, final long settle) {
-        this.desk = desk;
-        this.card = card;
-        this.window = window;
+    /** What a take is gone through by, while this stands still: nothing, where this is one. */
+    private Optional<Replaying> replaying = Optional.empty();
+
+    /** The walk in what is {@code open}, drawn by {@code picturing}. */
+    Walking(final Opened open, final Picturing picturing, final Played played, final long settle) {
+        this.open = open;
+        this.desk = open.desk();
+        this.card = open.card();
+        this.window = open.window();
         this.picturing = picturing;
-        this.console = console;
-        this.arranged = arranged;
+        this.console = open.console();
+        this.deck = open.deck();
         this.played = played;
         this.settle = settle;
         // the tasks in the order they are said: the simulation, a picture, then whatever the run has of its own
@@ -90,6 +96,12 @@ final class Walking {
         this.carded = gauges.task(Timed.TASK).gauge("the card", "the card %1$s ms (%2$s at most)");
         this.screened = gauges.task(Timed.TASK).gauge("the screen", "the screen %1$s ms (%2$s at most)");
         this.timed = new Timed(gauges);
+    }
+
+    /** The same, takes gone through by {@code replaying} when they are asked for. */
+    Walking replaying(final Replaying replaying) {
+        this.replaying = Optional.of(replaying);
+        return this;
     }
 
     /** {@code roaming} walked, heard by {@code hearing}, until a window is closed or the run or its time is up. */
@@ -104,12 +116,13 @@ final class Walking {
             told = began;
             card.spent();
             simulating.begun();
-            while (window.open() && !asked.stopped() && !simulating.over()) {
+            while (open.goes() && !simulating.over() && !deck.ending()) {
                 simulating.checked();
                 desk.heard();
                 driven.heard(window);
                 played.told(driven.heard(desk.pad()));
-                arranged.heard(window, desk);
+                stopped(simulating, roaming);
+                open.arranged().heard(window, desk);
                 asked.pixels().ifPresent(window::pixels);
                 if (!threaded) {
                     handed(roaming, asked);
@@ -129,6 +142,39 @@ final class Walking {
                 }
             }
             simulating.checked();
+        }
+    }
+
+    /**
+     * The run stopped where it is or let go on, by Esc, a controller's menu button or the console; and, where a take is
+     * asked for, that gone through while it stands still. The mouse is the walk's while someone plays it and it goes.
+     */
+    private void stopped(final Simulating simulating, final Roaming roaming) {
+        final boolean key = driven.taken(Key.ESCAPE);
+        if (driven.taken(Pad.Button.START) || key) {
+            deck.turned();
+        }
+        if (replaying.isPresent()) {
+            deck.taken().ifPresent(what -> {
+                simulating.paused(true);
+                grasped(false);
+                replaying.get().gone(what);
+                // where the place came to meanwhile is told to this run too
+                roaming.inTheWay(picturing.staged().place().inTheWay());
+                last = System.nanoTime();
+            });
+        }
+        simulating.paused(deck.paused());
+        if (deck.paused() && roaming.waits()) {
+            simulating.once();
+        }
+        grasped(!deck.paused() && !roaming.pointing() && !roaming.ends() && settle < 0);
+    }
+
+    private void grasped(final boolean now) {
+        if (now != taken) {
+            taken = now;
+            window.taken(taken);
         }
     }
 
@@ -167,11 +213,15 @@ final class Walking {
      * steadied or not as the window asks: before the steps on one thread; with the run held, on two.
      */
     private void handed(final Roaming roaming, final Asked asked) {
-        if (!roaming.pointing() && (driven.taken(Key.ESCAPE) || frames == 0 && !roaming.ends() && settle < 0)) {
-            taken = !taken;
-            window.taken(taken);
-        }
         final Moved mouse = window.mouse();
+        if (deck.paused()) {
+            // what is done at the keys while it is stopped is told to no step
+            driven.pressed();
+            window.clicks().forEach(click -> roaming.stopped(Optional.of(pointing(click, true, 0))));
+            roaming.stopped(Optional.of(pointing(window.pointer(), false, mouse.scrolled())));
+            return;
+        }
+        roaming.stopped(Optional.empty());
         // what a click means is told to the next step with the keys pressed, so a kept run plays it again
         final List<String> pressed = new ArrayList<>(driven.pressed());
         window.clicks().forEach(click -> pressed.addAll(roaming.clicked(click, window.width(), window.height())));
@@ -184,6 +234,10 @@ final class Walking {
         played.told(held, pressed, has ? mouse.across() * SENSITIVITY : 0,
                 has ? -mouse.down() * SENSITIVITY : 0, mouse.scrolled());
         roaming.steadied(asked.steady());
+    }
+
+    private Pointing pointing(final Clicked at, final boolean clicked, final double turned) {
+        return new Pointing(at, window.width(), window.height(), clicked, turned);
     }
 
     /** The walk's window told how long a frame has taken since it was last told, and every gauge's line. */

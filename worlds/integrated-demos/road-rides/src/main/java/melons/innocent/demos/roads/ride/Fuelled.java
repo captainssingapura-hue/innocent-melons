@@ -1,5 +1,6 @@
 package melons.innocent.demos.roads.ride;
 
+import melons.innocent.core.flying.Pistons;
 import melons.innocent.core.flying.Supply;
 import melons.innocent.core.flying.Turbines;
 import melons.innocent.vehicles.driven.Generating;
@@ -26,6 +27,7 @@ interface Fuelled {
             return switch (supply) {
                 case Generating generating -> new Fed(generating);
                 case Turbines turbines -> new Burning(turbines);
+                case Pistons pistons -> new Cranking(pistons);
                 default -> throw new IllegalArgumentException("nothing is said of " + supply);
             };
         }

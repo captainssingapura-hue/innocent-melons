@@ -55,12 +55,25 @@ public enum Machine {
     GYROPLANE("A light gyroplane", false, "gyroplane"),
     /** What stands in the air on four rotors, and rolls on nothing. */
     QUADROTOR("A manned quadrotor", false, "quadrotor"),
-    /** What flies on one large rotor and stands on three wheels, its brakes on. */
+    /** What flies on one large rotor and rolls on three wheels. */
     HELICOPTER("A Black Hawk helicopter", false, "helicopter"),
-    /** What flies on two, one behind the other, and stands on six wheels, its brakes on. */
+    /** What flies on two, one behind the other, and rolls on six. */
     CHINOOK("A Chinook helicopter", false, "chinook"),
-    /** What flies on two, one over the other, and stands on four wheels, its brakes on. */
-    KA_52("A Ka-52 helicopter", false, "ka-52");
+    /** What flies on two, one over the other, and rolls on four. */
+    KA_52("A Ka-52 helicopter", false, "ka-52"),
+    /** What flies on two rotors on pods, which stand up to lift it and are turned ahead to pull it on its wings. */
+    TILTROTOR("A tiltrotor, its rotors on pods that turn", false,
+            "tiltrotor"),
+    /** What gas holds up, and propellers that swivel take along. */
+    AIRSHIP("An airship", false, "airship"),
+    /** An aeroplane for short strips, one propeller before it, flown by its own system or by hand. */
+    PORTER("A Turbo Porter aeroplane", false, "porter"),
+    /** One with an engine on each wing, which flies on with one. */
+    TWIN_OTTER("A Twin Otter aeroplane", false, "twin-otter"),
+    /** One flown any way up. */
+    AEROBATIC("An aerobatic aeroplane", false, "aerobatic"),
+    /** One with four engines, which carries vehicles. */
+    HERCULES("A Hercules aeroplane", false, "hercules");
 
     private final String called;
     private final boolean roads;

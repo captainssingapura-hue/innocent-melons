@@ -67,6 +67,45 @@ class TickerTest {
     }
 
     @Test
+    void pausedItStandsWhereItIsAndGoesOnFromThereAsIfNoTimeHadGoneBy() {
+        final Moved wall = new Moved();
+        final Counted run = new Counted(new Played(), false);
+        final Gauges gauges = new Gauges(wall::now);
+        final Ticker ticker = new Ticker(run, gauges, wall);
+        ticker.ticked();
+        wall.on(8_333_333L / 2);
+        ticker.paused(true);
+        for (int one = 0; one < 1_000; one++) {
+            ticker.ticked();
+        }
+        assertEquals(1, run.steps(), "five seconds, and no step");
+        assertEquals(0.5, ticker.held(0), 1e-6, "and half way on to the next all the while");
+        ticker.hold().let();
+        ticker.paused(false);
+        assertEquals(0.5, ticker.held(0), 1e-6);
+        ticker.hold().let();
+        ticker.ticked();
+        assertEquals(2, run.steps());
+        assertEquals(2, ticker.ticks(), "none let go");
+        assertTrue(gauges.said().stream().noneMatch(line -> line.contains("let")), gauges.toString());
+    }
+
+    @Test
+    void pausedItTakesOneStepWhereThatIsAskedForAndNoneOfItsTicksIsLostForIt() {
+        final Moved wall = new Moved();
+        final Counted run = new Counted(new Played(), false);
+        final Ticker ticker = new Ticker(run, new Gauges(wall::now), wall);
+        ticker.ticked();
+        ticker.paused(true);
+        ticker.once();
+        ticker.ticked();
+        assertEquals(2, run.steps());
+        ticker.paused(false);
+        ticker.ticked();
+        assertEquals(3, run.steps());
+    }
+
+    @Test
     void aPictureIsDrawnAsFarOnAsTheWallClockIsIntoTheTickAfterTheLastMade() {
         final Moved wall = new Moved();
         final Ticker ticker = new Ticker(new Counted(new Played(), false), new Gauges(wall::now), wall);

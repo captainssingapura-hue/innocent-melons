@@ -4,7 +4,9 @@ import com.example.fxsuite.vulkan.space.Vec3;
 import com.example.fxsuite.vulkan.view.Camera;
 import com.example.fxsuite.vulkan.view.Orbit;
 import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -100,6 +102,46 @@ class ShotsTest {
         near(new Vec3(0, 200, 0), blend.camera(4, head, 0, played).eye());
         near(new Vec3(2000, 200, 0), blend.camera(5, head, 0, played).eye());
         near(new Vec3(4000, 200, 0), blend.camera(6, head, 0, played).eye());
+    }
+
+    @Test
+    void eachReadyMadeListOfShotsIsOneForAFilmHoweverShortOrLongAndKeepsItsDistance() {
+        for (final Angles angles : Angles.values()) {
+            for (final double seconds : new double[] {0.5, 9, 100}) {
+                final Shots shots = ready(angles, seconds).endingAt(seconds);
+                for (int at = 0; at < 10; at++) {
+                    final double off = shots.camera(at * seconds / 10, head, 0, played).eye().minus(head).length();
+                    assertTrue(off > 0 && off < 3_000 || off == played.eye().minus(head).length(), angles + ": " + off);
+                }
+            }
+        }
+        assertSame(played, ready(Angles.PLAYED, 5).camera(2, head, 0, played));
+        assertSame(played, ready(Angles.CHANGING, 60).camera(2, head, 0, played), "first as it was played");
+        assertNotEquals(played.eye(), ready(Angles.CHANGING, 60).camera(12, head, 0, played).eye());
+        assertNotEquals(played.eye(), ready(Angles.CHANGING, 10).camera(9, head, 0, played).eye(),
+                "a short one too");
+    }
+
+    private Shots ready(final Angles angles, final double seconds) {
+        return new Aimed(angles, new Lens(), 0.6).cuts(seconds).shots(4, 16.0 / 9, at -> 0);
+    }
+
+    @Test
+    void itIsAsPlayedOnlyWithNothingOfAnotherShotInIt() {
+        final Shots shots = new Shots("shots 1\n0 as played\n4 beside offset=4,0,0 blend 1\n8 as played blend 2\n");
+        assertTrue(shots.played(0) && shots.played(3.9) && shots.played(10));
+        assertFalse(shots.played(4) || shots.played(7) || shots.played(9.9));
+    }
+
+    @Test
+    void aCameraIsKeptOverTheGroundAndLooksAtTheSame() {
+        final Shots beside = new Shots("shots 1\n0 beside offset=4,0,0\n");
+        final Camera camera = beside.camera(0, head, 0, played);
+        assertSame(camera, beside.kept(camera, head, Double.NEGATIVE_INFINITY));
+        assertSame(camera, beside.kept(camera, head, camera.eye().y() - 60));
+        final Camera over = beside.kept(camera, head, camera.eye().y() + 100);
+        near(camera.eye().plus(new Vec3(0, 150, 0)), over.eye());
+        near(head.minus(over.eye()).unit(), over.ahead());
     }
 
     @Test

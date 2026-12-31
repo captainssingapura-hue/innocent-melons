@@ -31,7 +31,6 @@ final class Working {
     private final List<Under> under;
     private final Scraping scraping;
     private final Optional<Riding> rider;
-    private final Optional<Flying> flying;
     private final double steering;
     private Optional<Drivetrain> through;
     private double by;
@@ -56,8 +55,6 @@ final class Working {
         this.under = under;
         this.scraping = new Scraping(met);
         this.rider = before.build().leaning().map(leaning -> new Riding(before.build(), leaning, before.gravity()));
-        this.flying = before.build().rotary().map(rotary -> new Flying(before.build(), rotary, before.rotor().orElseGet(
-                Rotor::new), before.gravity()));
     }
 
     /** Its beams found: each from its first wheel to the one opposite that. */
@@ -82,10 +79,8 @@ final class Working {
     /** What pushes it found, and all of that felt for a step of {@code seconds}, it drawing what {@code drawn} says. */
     void hastened(final Driving.Drags drawn, final double seconds) {
         final Build build = before.build();
-        final Asked told = rider.map(on -> on.eased(asked, body, wheels)).or(() -> flying.map(on -> on.eased(asked,
-                body, wheels))).orElse(asked);
-        by = rider.map(on -> on.steered(body, wheels, by, told, seconds)).orElse(by + (flying.isPresent() ? Math
-                .clamp(told.steer() - by, -STEERS * seconds, STEERS * seconds) : steering));
+        final Asked told = rider.map(on -> on.eased(asked, body, wheels)).orElse(asked);
+        by = rider.map(on -> on.steered(body, wheels, by, told, seconds)).orElse(by + steering);
         went = body.goes();
         body.pushed(new Spot(0, -before.gravity() * build.mass(), 0));
         body.pushed(went.times(-0.5 * Build.AIR * build.power().drag() * went.length()));
@@ -98,12 +93,8 @@ final class Working {
         rider.ifPresent(on -> on.propped(body, wheels, told));
         sprung(seconds);
         final Spot ahead = body.way(new Spot(0, 0, 1));
-        // what flies is pushed by its propeller, and its wheels are only braked
-        final Optional<Drivetrain> engine = through;
-        through = flying.map(on -> on.flown(body, wheels, asked, engine, seconds)).orElse(engine);
-        final Optional<Drivetrain> next = new Driving(build, helped, flying.isPresent() ? Optional.empty() : engine,
-                drawn).turned(wheels, told, went.dot(ahead), before.gravity() * ahead.up(), seconds);
-        through = flying.isPresent() ? through : next;
+        through = new Driving(build, helped, through, drawn).turned(wheels, told, went.dot(ahead), before.gravity()
+                * ahead.up(), seconds);
         body.hastened(seconds);
     }
 
@@ -164,13 +155,12 @@ final class Working {
         final Moves moves = body.moves();
         return moves.goes().length() < STILL && moves.spins().length() < STILL && wheels.stream().allMatch(wheel -> Math
                 .abs(wheel.spins()) < STILL && Math.abs(wheel.rising()) < STILL) && asked.equals(before.asked()) && Math
-                        .abs(by - before.steered()) < STEERED && flying.map(Flying::rotor).stream().allMatch(rotor ->
-                                rotor .turns() == 0);
+                        .abs(by - before.steered()) < STEERED;
     }
 
     /** It as it is now, for so many ticks {@code still}, drawing what is {@code behind} it. */
     Rough done(final int still, final Optional<Behind> behind) {
         return new Rough(before.build(), body.moves(), wheels.stream().map(Rolling::wheel).toList(), by, asked, still,
-                before.gravity(), before.round(), through, behind, flying.map(Flying::rotor));
+                before.gravity(), before.round(), through, behind);
     }
 }

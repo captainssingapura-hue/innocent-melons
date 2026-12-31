@@ -25,6 +25,8 @@ record Governed(double turns, double kept, double heavy, double drags) {
     private static final double FAST = 1.005;
     private static final double RUNS = 1.06;
     private static final double SEEN = 0.8;
+    /** With no power, till what they may be let run for a moment. */
+    private static final double FLARED = 1.14;
     /**
      * How fast the air may come up through one, as a share of its tips' speed, for the aircraft leaning back: more than
      * that lifts harder than it weighs, however far its blades are let down.
@@ -39,11 +41,18 @@ record Governed(double turns, double kept, double heavy, double drags) {
     private static final double BRAKED = 8;
     private static final double BRAKES = 6_000;
 
-    /** How far {@code craft} may lean, one of them reaching so far and going as {@code goes} says. */
-    Lifting.Leans leans(final Craft craft, final Spot goes, final double reach) {
+    /**
+     * How far {@code craft} may lean, one of them reaching so far and going as {@code goes} says. With no power,
+     * leaning
+     * back is what stops it, and what they turn faster by then holds it up: it is held only from their running away.
+     */
+    Lifting.Leans leans(final Craft craft, final Supply supply, final Spot goes, final double reach) {
         final double share = turns / kept;
         final double soon = share + SEEN * Math.max(0, drags) / heavy / kept;
         final double ahead = Math.clamp((share - TIRED) / (TIRES - TIRED), 0, 1);
+        if (supply.steady() <= 0) {
+            return new Lifting.Leans(ahead, Math.clamp((FLARED - soon) / (FLARED - FAST), 0, 1));
+        }
         return new Lifting.Leans(ahead, Math.min(backs(craft, goes, reach), Math.clamp((RUNS - soon) / (RUNS - FAST), 0,
                 1)));
     }

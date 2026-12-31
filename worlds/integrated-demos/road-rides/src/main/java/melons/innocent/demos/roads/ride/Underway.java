@@ -1,5 +1,6 @@
 package melons.innocent.demos.roads.ride;
 
+import java.util.Map;
 import com.example.fxsuite.vulkan.bench.play.Step;
 import com.example.fxsuite.vulkan.device.Pass;
 import com.example.fxsuite.vulkan.render.Overlay;
@@ -26,6 +27,16 @@ interface Underway {
 
     /** It a tick on, told {@code step}, among what is round it there. */
     Underway stepped(Step step, Around around, Tick tick);
+
+    /** It a tick on with nobody in it, standing still: only what turns in it runs down. */
+    default Underway left(final Tick tick) {
+        return this;
+    }
+
+    /** It a tick on with nobody in it yet, come down on what it has been set over. */
+    default Underway settling(final Around around, final Tick tick) {
+        return stepped(new Step(), around, tick);
+    }
 
     /** It set down as {@code there} is. */
     Underway set(Rough there);
@@ -54,4 +65,9 @@ interface Underway {
 
     /** What it is doing, in one line. */
     String logged();
+
+    /** What a dashboard in it is wired to, by name, it going {@code high} over what is under it. */
+    default Map<String, Wire> wires(final double high) {
+        return Map.of();
+    }
 }

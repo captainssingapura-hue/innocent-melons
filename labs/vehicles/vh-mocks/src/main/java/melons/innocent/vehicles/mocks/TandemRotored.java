@@ -12,6 +12,7 @@ import melons.innocent.core.vehicles.Feathered;
 import melons.innocent.core.vehicles.Fin;
 import melons.innocent.core.vehicles.Flown;
 import melons.innocent.core.vehicles.Hub;
+import melons.innocent.core.vehicles.Leg;
 import melons.innocent.core.vehicles.Lump;
 import melons.innocent.core.vehicles.Power;
 import melons.innocent.core.vehicles.Sheet;
@@ -45,7 +46,7 @@ record TandemRotored() {
                         APART), FRONT_LEANS, -1), rotor(new Spot(0, REAR, -APART), REAR_LEANS, 1), new Hub(0.28,
                                 120_000, 0.08, 0.3), List.of(new Fin(new Spot(0, 4.1, -5.9), new Spot(1, 0, 0), 5),
                                         new Fin(new Spot(0, 3.5, 5.6), new Spot(1, 0, 0), 1.6)), new Flown(83.9, 18,
-                                                20, 7.7, 5, 0.5, Math.toRadians(18), Math.toRadians(35)), fed),
+                                                20, 7.7, 5, 0.5, Math.toRadians(18), Math.toRadians(35)), fed, legs()),
                 Optional.of(new Power(fed.limit(), 0, 4.4, 0)), Stream.of(body(), wheels(), round()).flatMap(
                         List::stream).toList());
     }
@@ -72,6 +73,13 @@ record TandemRotored() {
                 new Block(Block.Sort.UNDER, "right engine", new Spot(0.7, 2.96, -7), new Spot(1.55, 3.8, -4.3)),
                 new Block(Block.Sort.UNDER, "left sponson", new Spot(-1.89, 0.61, -4.4), new Spot(-1.3, 1.5, 3.5)),
                 new Block(Block.Sort.UNDER, "right sponson", new Spot(1.3, 0.61, -4.4), new Spot(1.89, 1.5, 3.5)));
+    }
+
+    /** Those wheels: the ones behind trail. */
+    private List<Leg> legs() {
+        return List.of(new Leg(new Spot(-1.6, 0.3, 3), 0.3, 0.1, 0.25, false, true), new Leg(new Spot(1.6, 0.3, 3), 0.3,
+                0.1, 0.25, false, true), new Leg(new Spot(-1.6, 0.3, -3.86), 0.3, 0.1, 0.25, true, false), new Leg(new
+                        Spot(1.6, 0.3, -3.86), 0.3, 0.1, 0.25, true, false));
     }
 
     /** Two on each side ahead and one behind. */

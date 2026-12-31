@@ -104,6 +104,26 @@ final class Going implements Roaming {
     }
 
     @Override
+    public void outside(final boolean outside) {
+        all.outside(outside);
+    }
+
+    @Override
+    public Vec3 middle(final double blend) {
+        return all.middle(blend);
+    }
+
+    @Override
+    public double large() {
+        return all.large();
+    }
+
+    @Override
+    public double under(final Vec3 eye) {
+        return all.under(eye);
+    }
+
+    @Override
     public List<Courier.Placed> seen(final double blend) {
         return all.seen(blend);
     }

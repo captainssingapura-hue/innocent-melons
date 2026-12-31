@@ -130,6 +130,11 @@ final class CarDriven implements Roaming {
     }
 
     @Override
+    public void hushed(final boolean hushed) {
+        sound.hushed(hushed);
+    }
+
+    @Override
     public void ended() {
         sound.ended();
     }
@@ -143,7 +148,8 @@ final class CarDriven implements Roaming {
                 : now;
         // its engine's step as if nothing were in its way; what is, the core finds; and its engine puts its step right
         final var alone = engine.simulated(set, tick, List.of(keys.told()));
-        final var next = engine.correctionS1(set, tick, alone, way.found(filled.body(), set, alone.state(), Clock.STEP));
+        final var next = engine.correctionS1(set, tick, alone, way.found(filled.body(), set, alone.state(),
+                Clock.STEP));
         now = next.state();
         sound.stepped(now, tick);
         why = next.why();
@@ -215,6 +221,11 @@ final class CarDriven implements Roaming {
     @Override
     public Vec3 foot(final double blend) {
         return shown(blend).at();
+    }
+
+    @Override
+    public double under(final Vec3 eye) {
+        return below.under(eye.x(), eye.z(), eye.y());
     }
 
     @Override

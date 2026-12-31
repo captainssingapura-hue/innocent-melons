@@ -29,6 +29,12 @@ public record Bounds(Spot least, Spot most) {
                 && least.along() <= other.most.along() && other.least.along() <= most.along();
     }
 
+    /** Whether {@code spot} is in it, or on its side. */
+    public boolean holds(final Spot spot) {
+        return least.across() <= spot.across() && spot.across() <= most.across() && least.up() <= spot.up()
+                && spot.up() <= most.up() && least.along() <= spot.along() && spot.along() <= most.along();
+    }
+
     /** The most it reaches any one way: its size, for the level it is entered at. */
     public double size() {
         final Spot span = most.minus(least);

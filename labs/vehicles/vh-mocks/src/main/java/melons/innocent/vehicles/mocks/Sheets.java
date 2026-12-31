@@ -2,10 +2,9 @@ package melons.innocent.vehicles.mocks;
 
 import com.example.fxsuite.existence.Vehicles;
 import com.example.fxsuite.taxonomy.Leaf;
-
 import melons.innocent.core.vehicles.Sheet;
 
-import java.util.List;
+import java.util.stream.Stream;
 
 /**
  * The usual sheet of every kind of vehicle there is: figures of no one make, about the middle of what such vehicles are
@@ -21,7 +20,8 @@ public record Sheets() {
 
     /** {@code sheet} with the weight of that engine where it is. */
     Sheet holding(final Sheet sheet, final InIt engine) {
-        return new Sheet(sheet.weight().with(List.of(engine.lump())), sheet.carried(), sheet.power(), sheet.blocks());
+        return new Sheet(sheet.weight().with(Stream.concat(sheet.weight().lumps().stream(), Stream.of(
+                engine.lump())).toList()), sheet.carried(), sheet.power(), sheet.blocks());
     }
 
     private Sheet said(final Leaf<?> kind) {
@@ -39,12 +39,14 @@ public record Sheets() {
             case Vehicles.Motorcycle motorcycle -> new OnRoads().motorcycle();
             case Vehicles.SidecarOutfit outfit -> new OnRoads().sidecarOutfit();
             case Vehicles.Boat boat -> new Elsewhere().boat();
-            case Vehicles.TiltRotor rotors -> new Elsewhere().tiltRotor();
-            case Vehicles.Gyroplane gyroplane -> new Aloft().gyroplane();
+            case Vehicles.TiltRotor rotors -> new PodRotored().tiltRotor();
+            case Vehicles.Gyroplane gyroplane -> new AirTurned().gyroplane();
             case Vehicles.Multicopter multicopter -> new Hovering().quadrotor();
             case Vehicles.Helicopter helicopter -> new MainRotored().helicopter();
             case Vehicles.TandemHelicopter helicopter -> new TandemRotored().helicopter();
             case Vehicles.CoaxialHelicopter helicopter -> new CoaxialRotored().helicopter();
+            case Vehicles.Aeroplane aeroplane -> new Winged().porter();
+            case Vehicles.Airship airship -> new GasFilled().airship();
             default -> throw new IllegalArgumentException(kind.title() + " is no kind of vehicle");
         };
     }

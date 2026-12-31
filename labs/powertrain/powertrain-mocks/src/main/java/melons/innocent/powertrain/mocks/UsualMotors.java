@@ -122,6 +122,12 @@ record UsualMotors() {
             100}, {3_000, 160}, {4_500, 176}, {5_500, 174}, {5_900, 166}}), 1_400, 5_900, 0.17, 84, 72);
     }
 
+    /** One that turns an aerobatic aeroplane's propeller straight: six large ones lying flat. */
+    MotorSheet aerobatic() {
+        return new MotorSheet("A flat six", Laid.FLAT, 6, 8.9, false, false, pulls(new double[][] {{600, 520}, {1_500,
+            740}, {2_200, 820}, {2_700, 792}, {2_950, 720}}), 650, 2_950, 0.6, 200, 60);
+    }
+
     private List<Pulling.At> pulls(final double[][] figures) {
         return Stream.of(figures).map(at -> new Pulling.At(at[0], at[1])).toList();
     }

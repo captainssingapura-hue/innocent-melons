@@ -1,8 +1,9 @@
 package melons.innocent.vehicles.mocks;
 
+import java.util.Optional;
+
 import com.example.fxsuite.existence.Vehicles;
 import com.example.fxsuite.taxonomy.Leaf;
-
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.vehicles.Sheet;
 import melons.innocent.powertrain.mocks.UsualUnit;
@@ -90,6 +91,30 @@ public enum Design {
         public Proxy proxy() {
             return proxy(new Vehicles.Bus(), new Heavy().doubleDecker(), UsualUnit.BUS, new Spot(0, 0.8, -8.4), new
                     Spot( -0.65, 1.9, 1.75));
+        }
+    },
+    /** An aeroplane that flies on with one engine. */
+    TWIN_OTTER("Twin Otter", "Nineteen seats and an engine on each wing, for short strips; it flies on with one.") {
+        @Override
+        public Proxy proxy() {
+            return new Proxy(new Vehicles.Aeroplane(), new TwinWinged().twinOtter(), Optional.empty(), new Spot(-0.42,
+                    2.402, 2.369));
+        }
+    },
+    /** An aeroplane flown any way up. */
+    AEROBATIC("Aerobatic aeroplane", "Two seats, one behind the other, and wings that lift as well upside down.") {
+        @Override
+        public Proxy proxy() {
+            return proxy(new Vehicles.Aeroplane(), new Tumbling().aerobatic(), UsualUnit.AEROBATIC, new Spot(0, 1.2,
+                    1.35), new Spot(0, 1.711, -1.359));
+        }
+    },
+    /** An aeroplane that carries vehicles. */
+    FREIGHTER("Hercules", "Four engines over a hold that vehicles are driven into, for rough strips.") {
+        @Override
+        public Proxy proxy() {
+            return new Proxy(new Vehicles.Aeroplane(), new FourWinged().freighter(), Optional.empty(), new Spot(-0.62,
+                    3.932, 9.219));
         }
     };
 

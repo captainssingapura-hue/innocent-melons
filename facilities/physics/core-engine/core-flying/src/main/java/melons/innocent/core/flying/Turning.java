@@ -42,7 +42,7 @@ final class Turning {
         hub = body.out(fan.at());
         faces = body.way(fan.faces());
         goes = body.goes(hub);
-        lift = new Wash(fan.reach()).left(disc.lift(goes, faces, spin.turns()), goes, faces);
+        lift = new Wash(fan.reach(), disc.air()).left(disc.lift(goes, faces, spin.turns()), goes, faces);
         if (wanted <= 0 && spin.turns() < SLOW) {
             // let be, it is stopped, and does not turn slower and slower for ever
             wrings = -STOPS;

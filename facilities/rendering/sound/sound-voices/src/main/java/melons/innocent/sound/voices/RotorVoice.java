@@ -101,13 +101,14 @@ public final class RotorVoice implements Voice<RotorFacts, RotorState> {
             final double revs = was.revs() + (now.revs() - was.revs()) * share;
             final double pushes = (was.pushes() + (now.pushes() - was.pushes()) * share) / PUSH;
             final double past = was.past() + (now.past() - was.past()) * share;
+            final double along = was.along() + (now.along() - was.along()) * share;
             round += revs / 60 / rate.samples();
             round -= StrictMath.floor(round);
             final double slaps = was.slaps() + (now.slaps() - was.slaps()) * share;
             final double tips = revs / 60 * TURN * spec.reach() / TIPS;
             final double aside = past / Math.max(1, tips * TIPS);
-            final double chops = Math.min(1, slaps + CHOPS * Math.clamp((tips * TIPS + past - NEAR_SOUND) / (AT_SOUND
-                    - NEAR_SOUND), 0, 1));
+            final double chops = Math.min(1, slaps + CHOPS * Math.clamp((Math.hypot(tips * TIPS, along) + past -
+                    NEAR_SOUND) / (AT_SOUND - NEAR_SOUND), 0, 1));
             final double noise = chance.signed(tick.count(), i, 0);
             final double air = low.band(noise, memory, LOW) + 0.6 * high.band(noise, memory, HIGH);
             final double passing = TURN * spec.blades() * round;

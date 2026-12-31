@@ -7,6 +7,7 @@ import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.Supplier;
 
 import static org.lwjgl.vulkan.VK13.VK_BUFFER_USAGE_VERTEX_BUFFER_BIT;
@@ -26,6 +27,8 @@ public final class Copies implements AutoCloseable {
     private Bytes bytes;
     private int most;
     private List<Filling> each = List.of();
+    /** Where each stands, in rows, worked out the first time they are gathered for rays since they were filled. */
+    private Optional<List<double[]>> rows = Optional.empty();
     /** Whether the copies stand in the way of rays, when what a frame holds is gathered for them. */
     private boolean stand = true;
     /** What all of them were last written as for rays, and what that went by: nothing kept, until first asked. */
@@ -67,6 +70,7 @@ public final class Copies implements AutoCloseable {
         copies.forEach(one -> all.put(one.filled().limit(copy.packedBytes())));
         bytes.filled(all.rewind());
         this.each = List.copyOf(copies);
+        this.rows = Optional.empty();
         this.written = null;
         return this;
     }
@@ -112,9 +116,17 @@ public final class Copies implements AutoCloseable {
         return each;
     }
 
-    /** Those of them that {@code which} says, each by its place among them. */
-    List<Filling> of(final List<Integer> which) {
-        return which.stream().map(each::get).toList();
+    /** Where each stands, in rows ({@link Rows}): the same until they are filled again, and not to be written to. */
+    List<double[]> rows() {
+        if (rows.isEmpty()) {
+            rows = Optional.of(each.stream().map(one -> new Rows().of(one.filled(), 0)).toList());
+        }
+        return rows.get();
+    }
+
+    /** Where those of them stand that {@code which} says, each by its place among them. */
+    List<double[]> rows(final List<Integer> which) {
+        return which.stream().map(rows()::get).toList();
     }
 
     Bytes bytes() {

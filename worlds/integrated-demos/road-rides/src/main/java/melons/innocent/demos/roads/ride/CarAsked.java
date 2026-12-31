@@ -44,11 +44,17 @@ record CarAsked() {
             case "american-semi" -> new WithTrailer(Design.AMERICAN_TRACTOR, Drawn.AMERICAN_TRAILER);
             case "european-semi" -> new WithTrailer(Design.EUROPEAN_TRACTOR, Drawn.EUROPEAN_TRAILER);
             case "truck-and-trailer" -> new WithTrailer(Design.AMERICAN_TRUCK, Drawn.DECK_TRAILER);
-            case "gyroplane" -> new UsualVehicle(new Vehicles.Gyroplane());
+            case "gyroplane" -> new Aircraft(new Vehicles.Gyroplane());
             case "quadrotor" -> new Aircraft();
             case "helicopter" -> new Aircraft(new Vehicles.Helicopter());
             case "chinook" -> new Aircraft(new Vehicles.TandemHelicopter());
             case "ka-52" -> new Aircraft(new Vehicles.CoaxialHelicopter());
+            case "tiltrotor" -> new Aircraft(new Vehicles.TiltRotor());
+            case "airship" -> new Aircraft(new Vehicles.Airship());
+            case "porter" -> new Aircraft(new Vehicles.Aeroplane());
+            case "twin-otter" -> new Aircraft(Design.TWIN_OTTER.proxy());
+            case "hercules" -> new Aircraft(Design.FREIGHTER.proxy());
+            case "aerobatic" -> new Aircraft(Design.AEROBATIC.proxy());
             default -> car(asked);
         };
     }

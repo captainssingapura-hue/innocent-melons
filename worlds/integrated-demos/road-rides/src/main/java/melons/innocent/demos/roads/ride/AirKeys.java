@@ -1,8 +1,11 @@
 package melons.innocent.demos.roads.ride;
 
+import java.util.List;
+
 import com.example.fxsuite.vulkan.bench.play.Step;
 import melons.innocent.core.driving.Easing;
 import melons.innocent.core.flying.Asked;
+import melons.innocent.core.onboard.Moved;
 
 /**
  * The keys made into how an aircraft that stands in the air is to go: W up and S down; A and D round to its left and
@@ -15,6 +18,8 @@ import melons.innocent.core.flying.Asked;
  * @param turns  and round to its right
  */
 record AirKeys(double ahead, double aside, double climbs, double turns) {
+
+    private static final List<String> KEYS = List.of("W", "S", "A", "D", "UP", "DOWN", "LEFT", "RIGHT");
 
     AirKeys() {
         this(0, 0, 0, 0);
@@ -29,8 +34,18 @@ record AirKeys(double ahead, double aside, double climbs, double turns) {
                         seconds), turning.eased(turns, held(step, "A"), held(step, "D"), seconds));
     }
 
+    /** Whether any of them is held. */
+    boolean touched(final Step step) {
+        return KEYS.stream().anyMatch(step.held()::contains);
+    }
+
     private boolean held(final Step step, final String key) {
         return step.held().contains(key);
+    }
+
+    /** What they do in an aeroplane: up and down, round either way, and by the arrows faster and slower. */
+    Moved moved() {
+        return new Moved(climbs, Math.clamp(aside + turns, -1, 1), 0, ahead);
     }
 
     /** What the engine is told. */

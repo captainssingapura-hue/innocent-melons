@@ -80,6 +80,34 @@ public interface Roaming {
         return figures(blend);
     }
 
+    /**
+     * Seen from somewhere of a film's own from now on, or again as whoever goes has it: from outside, whoever sees from
+     * within is drawn whole, head, windows and all. The camera it says is as it ever was. Nothing, to one that is drawn
+     * the same from anywhere.
+     */
+    default void outside(final boolean outside) {
+    }
+
+    /** The middle of all of what moves, for a picture of it to have it in its own. */
+    default Vec3 middle(final double blend) {
+        return head(blend).plus(foot(blend)).times(0.5);
+    }
+
+    /** How many metres of a picture's width what moves takes, seen whole: a figure's, who stands higher than wide. */
+    default double large() {
+        return 4;
+    }
+
+    /** How high whatever is under {@code eye} reaches, for a film's camera to be kept over it: not known, of most. */
+    default double under(final Vec3 eye) {
+        return Double.NEGATIVE_INFINITY;
+    }
+
+    /** How high what stands there reaches, its trees with it, for one to be flown over it: as much, unless known. */
+    default double tops(final Vec3 eye) {
+        return under(eye);
+    }
+
     /** The lead was carried along by what it is on since its last step: nothing, to one that is never carried. */
     default void carried(final Carried by) {
     }
@@ -111,6 +139,21 @@ public interface Roaming {
      */
     default List<String> clicked(final Clicked click, final int width, final int height) {
         return List.of();
+    }
+
+    /**
+     * What the mouse does over it while it stands still, asked for before each picture and at each click; nothing, as
+     * it goes. What is worked so is told to its next step. Nothing is, of most.
+     */
+    default void stopped(final Optional<Pointing> by) {
+    }
+
+    /**
+     * Whether something was asked for elsewhere, as in a console, that a step is to be told: standing still, the run is
+     * let take that one step, so that it is seen. Nothing is, of most.
+     */
+    default boolean waits() {
+        return false;
     }
 
     /** Whether the mouse is left free to click, not taken to turn with. */
@@ -151,6 +194,13 @@ public interface Roaming {
      */
     default boolean recording(final Path track) {
         return false;
+    }
+
+    /**
+     * Its own sound not made from now on, or made again: of a run taken on faster than it went. Nothing, to one that
+     * makes none as it steps.
+     */
+    default void hushed(final boolean hushed) {
     }
 
     /** The run over: whatever it holds open of its own, the speakers or its sound's file, let go. Nothing, of most. */

@@ -52,11 +52,11 @@ final class Gathered {
 
     /**
      * {@code mesh} added once for each of {@code copies}, each standing where {@code placed} says the whole does,
-     * after its copy has taken it there: read as a look laid out by {@code laid} is told. Its groups answer a ray as
-     * {@code groups} say, one to each, in order: the colour and glow of the look each is drawn with, each scaled by
-     * the colour that group is told.
+     * after its copy has taken it there, as {@code copies} says in rows ({@link Rows}): read as a look laid
+     * out by {@code laid} is told. Its groups answer a ray as {@code groups} say, one to each, in order: the colour and
+     * glow of the look each is drawn with, each scaled by the colour that group is told.
      */
-    void stood(final Laid laid, final Sent mesh, final Filling placed, final List<Filling> copies,
+    void stood(final Laid laid, final Sent mesh, final Filling placed, final List<double[]> copies,
                final List<Answered> groups) {
         stood(laid, mesh, placed, copies, groups, Optional.empty());
     }
@@ -65,7 +65,7 @@ final class Gathered {
      * The same, {@code whole} being the copies those are all of, if they are: which keeps what they are written as
      * from one gathering to the next, for as long as neither it nor where the whole stands is another.
      */
-    void stood(final Laid laid, final Sent mesh, final Filling placed, final List<Filling> copies,
+    void stood(final Laid laid, final Sent mesh, final Filling placed, final List<double[]> copies,
                final List<Answered> groups, final Optional<Copies> kept) {
         if (!placed.layout().equals(laid.draw())) {
             throw new IllegalArgumentException("a thing is told what is laid out as " + laid.draw() + ", not as "
@@ -77,7 +77,7 @@ final class Gathered {
         }
         final Structured solid = mesh.solid().orElseThrow(() -> new IllegalStateException(
                 "the mesh was not kept for rays to be asked of"));
-        final double[] whole = matrix(placed.filled(), placed.layout().blockAt(laid.stands()));
+        final double[] whole = new Rows().of(placed.filled(), placed.layout().blockAt(laid.stands()));
         final int first = filled / 2;
         if (first > MOST) {
             throw new IllegalStateException("more groups stand than twenty-four bits can count");
@@ -95,10 +95,9 @@ final class Gathered {
     }
 
     /** Each of {@code copies} written out as Vulkan reads a thing, standing where {@code whole} takes its copy. */
-    private ByteBuffer written(final double[] whole, final List<Filling> copies, final long kept, final int first) {
+    private ByteBuffer written(final double[] whole, final List<double[]> copies, final long kept, final int first) {
         final ByteBuffer bytes = ByteBuffer.allocate(EACH * copies.size()).order(ByteOrder.LITTLE_ENDIAN);
-        for (final Filling copy : copies) {
-            final double[] each = matrix(copy.filled(), 0);
+        for (final double[] each : copies) {
             for (int row = 0; row < ROWS; row++) {
                 for (int across = 0; across < ACROSS; across++) {
                     double sum = 0;
@@ -134,17 +133,6 @@ final class Gathered {
             all = all << 8 | (int) scaled;
         }
         return all | answers & 0xff000000;
-    }
-
-    /** The matrix told from {@code at} on in {@code told}, a column at a time: as rows, four numbers to a row. */
-    private double[] matrix(final ByteBuffer told, final int at) {
-        final double[] rows = new double[ACROSS * ACROSS];
-        for (int row = 0; row < ACROSS; row++) {
-            for (int across = 0; across < ACROSS; across++) {
-                rows[row * ACROSS + across] = told.getFloat(at + Float.BYTES * (across * ACROSS + row));
-            }
-        }
-        return rows;
     }
 
     /** How many things were gathered. */

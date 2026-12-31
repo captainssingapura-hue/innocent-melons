@@ -24,9 +24,10 @@ import java.util.function.Supplier;
  * @param tick   what is run for each step it takes, told the step and the going
  * @param keys   the keys it answers to besides the going's own, as the window says them
  * @param hints  what is written over the picture, line by line, asked each frame
+ * @param apart  what sets the other thing aside for another run, and gives what puts it back
  */
 public record Stepping(Roamer roamer, BiConsumer<Step, Roaming> tick, List<String> keys,
-                       Supplier<List<String>> hints) implements Roamer {
+                       Supplier<List<String>> hints, Supplier<Runnable> apart) implements Roamer {
 
     public Stepping {
         keys = List.copyOf(keys);
@@ -35,6 +36,27 @@ public record Stepping(Roamer roamer, BiConsumer<Step, Roaming> tick, List<Strin
     /** A going with something kept in step with it, with no keys of its own and nothing written over the picture. */
     public Stepping(final Roamer roamer, final BiConsumer<Step, Roaming> tick) {
         this(roamer, tick, List.of(), List::of);
+    }
+
+    /** The same with {@code keys} and {@code hints}, the other thing nothing that another run would change. */
+    public Stepping(final Roamer roamer, final BiConsumer<Step, Roaming> tick, final List<String> keys,
+                    final Supplier<List<String>> hints) {
+        this(roamer, tick, keys, hints, () -> () -> { });
+    }
+
+    @Override
+    public Roamer again() {
+        return new Stepping(roamer.again(), tick, keys, hints, apart);
+    }
+
+    @Override
+    public Runnable aside() {
+        final Runnable going = roamer.aside();
+        final Runnable other = apart.get();
+        return () -> {
+            other.run();
+            going.run();
+        };
     }
 
     @Override

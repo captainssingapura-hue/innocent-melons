@@ -20,16 +20,23 @@ import java.util.Map;
  *
  * @param seat where it sits, under its hips
  * @param how  how it sits there
+ * @param who  which it is
+ * @param called what its parts are called by
  */
-record Rider(Vec3 seat, Astride how) {
+record Rider(Vec3 seat, Astride how, Bot who, String called) {
+
+    /** As large as it walks. */
+    Rider(final Vec3 seat, final Astride how) {
+        this(seat, how, new Bot(), "rider's");
+    }
 
     void drawn(final Shapes to) {
         final Mesh box = new Cuboid(1, 1, 1).formed();
         final Mesh drum = new Drum().formed();
         final Forms forms = new Forms();
         final Map<Shape.Sort, List<Mesh>> of = new EnumMap<>(Shape.Sort.class);
-        final List<Courier.Placed> whole = new Bot().astride(how);
-        final List<Courier.Placed> body = new Bot().headless(whole);
+        final List<Courier.Placed> whole = who.astride(how);
+        final List<Courier.Placed> body = who.headless(whole);
         for (final Courier.Placed part : whole) {
             of.computeIfAbsent(body.contains(part) ? sort(part.tone()) : head(part.tone()), sort -> new
                     ArrayList<>()).add(forms.moved(new Merged(List.of( new Merged.Placed(part.round() ? drum : box,
@@ -40,11 +47,11 @@ record Rider(Vec3 seat, Astride how) {
 
     private String name(final Shape.Sort sort) {
         return switch (sort) {
-            case RIDER -> "rider's body";
-            case HEAD -> "rider's head";
-            case EYES -> "rider's eyes";
-            case LIMB -> "rider's limbs";
-            default -> "rider's joints";
+            case RIDER -> called + " body";
+            case HEAD -> called + " head";
+            case EYES -> called + " eyes";
+            case LIMB -> called + " limbs";
+            default -> called + " joints";
         };
     }
 
@@ -56,7 +63,7 @@ record Rider(Vec3 seat, Astride how) {
         return switch (tone) {
             case GOLD -> Shape.Sort.RIDER;
             case TITANIUM -> Shape.Sort.LIMB;
-            default -> Shape.Sort.UNDER;
+            default -> Shape.Sort.JOINT;
         };
     }
 }

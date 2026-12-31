@@ -55,6 +55,11 @@ final class Pointed {
         }
     }
 
+    /** Where the pointer is now, in the picture's pixels. */
+    Clicked at() {
+        return at(glass.raw());
+    }
+
     /** The clicks heard since this was last asked, the first first. */
     List<Clicked> clicks() {
         final List<Clicked> heard = List.copyOf(clicks);

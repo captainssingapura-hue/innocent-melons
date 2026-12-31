@@ -108,6 +108,12 @@ record UsualGears() {
                 0.1, 0.1, false), 1, 2.43, 0.96);
     }
 
+    /** Its propeller straight on its engine, held as hard as one so large pulls. */
+    GearSheet aerobatic() {
+        return new GearSheet("Straight on", new Gears.OneClutch(new Ladder(1.0), new Clutch(1_200, 0.02, 600, 1), 0.1,
+                0.1, false), 1, 1, 1);
+    }
+
     GearSheet bus() {
         return new GearSheet("6-speed automatic", new Gears.Automatic(new Ladder(3.36, 1.91, 1.42, 1.0, 0.72, 0.62),
                 new Converter(50, 1.9, 0.88, 1_900, 0.5), 0.35), Optional.of(new Shifting(1_350, 2_200, 900, 1_200, 1,

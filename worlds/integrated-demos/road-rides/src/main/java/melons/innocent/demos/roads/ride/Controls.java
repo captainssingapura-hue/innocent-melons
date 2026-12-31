@@ -1,5 +1,8 @@
 package melons.innocent.demos.roads.ride;
 
+import java.util.Map;
+import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.Queue;
 import com.example.fxsuite.taxonomy.Node;
 import com.example.fxsuite.vulkan.bench.Dial;
 import com.example.fxsuite.vulkan.bench.Panel;
@@ -28,25 +31,26 @@ final class Controls {
     private static final String VEHICLE = "VEHICLE-";
     /** And for it to be seen from elsewhere, that view's number after it. */
     private static final String VIEW = "VIEW-";
+    /** What it holds for as long as the car is on other tyres than the first, their number after it. */
+    private static final String TYRE = "TYRE-";
 
     private final List<Node> tyres = List.of(new Contacts.OffRoadTyre(), new Contacts.RoadTyre(),
             new Contacts.WinterTyre());
     private final Dial asks = new Dial("The car", List.of("Set it upright (R)",
             "To the nearest drivable spot (N)", "Back to the start (B)"));
     private final Dial views = new Dial("Seen (V for the next)", Stream.of(View.values()).map(View::said).toList());
-    private final Dial engine = new Dial("An aircraft's engine", List.of("running", "failed"), 0);
-    private final Dial ground = new Dial("Flown, over the ground", new Help(0, 0, 0).grounds(), 0);
-    private final Dial up = new Dial("Flown, up and down", new Help(0, 0, 0).ups(), 0);
-    private final Dial round = new Dial("Flown, turning", new Help(0, 0, 0).rounds(), 0);
-    private final Dial pad = new Dial("A controller's sticks", List.of("as a drone's: left up, down and round",
-            "as a game's: triggers up and down"), 0);
+    private final AirDials air;
     private final Dial tyre = new Dial("Its tyres", List.of("off-road", "road", "winter"), 0);
     private final AtomicReference<Optional<Reads>> now = new AtomicReference<>(Optional.empty());
     private final Garage garage;
     private final Optional<Dial> vehicle;
+    private final Queue<String> worked = new ConcurrentLinkedQueue<>();
+    private final SlotDials slots;
     private long done;
     private long viewed;
     private int driven;
+    /** The tyres it is on, by the last step told. */
+    private int on;
     private Stops stops = new Stops();
 
     /** How the car goes, how it last stopped, where it is seen from, and its laps. */
@@ -56,19 +60,26 @@ final class Controls {
     /** Of the vehicle {@code garage} has driven to begin with, any other of its to be chosen. */
     Controls(final Garage garage) {
         this.garage = garage;
+        this.air = new AirDials(garage.strips());
+        this.slots = garage.slots().dials();
         this.vehicle = garage.dial();
         this.driven = vehicle.map(Dial::step).orElse(0);
     }
 
+    /** The same vehicles to choose from and all as it is to begin with, for a run to be played again. */
+    Controls anew() {
+        return new Controls(garage);
+    }
+
     /** It as a console shows it. */
     Panel panel() {
-        return new Panel(Stream.concat(vehicle.stream(), Stream.of(asks, views, tyre, engine, ground,
-                up, round, pad)).toList(), this::reads);
+        return new Panel(Stream.of(vehicle.stream(), slots.dials().stream(), Stream.of(asks, views, tyre),
+                air.dials().stream()).flatMap(some -> some).toList(), this::reads);
     }
 
     /** What tyres it is on now. */
     Node tyre() {
-        return tyres.get(tyre.step());
+        return tyres.get(on);
     }
 
     /**
@@ -78,13 +89,12 @@ final class Controls {
     Step with(final Step step) {
         final Step told = asked(step);
         final Set<String> held = new HashSet<>(told.held());
-        held.addAll(new Help(ground.step(), up.step(), round.step()).held());
-        if (engine.step() > 0) {
-            held.add(Aloft.ENGINE_OFF);
+        held.addAll(air.held());
+        if (tyre.step() > 0) {
+            held.add(TYRE + tyre.step());
         }
-        if (pad.step() > 0) {
-            held.add(AirSticks.GAME);
-        }
+        on = held.stream().filter(one -> one.startsWith(TYRE)).mapToInt(one -> Integer.parseInt(one.substring(TYRE
+                .length()))).findFirst().orElse(0);
         return told.with(held, told.pressed().stream().map(this::key).toList());
     }
 
@@ -93,11 +103,27 @@ final class Controls {
         return switch (pressed) {
             case "PAD-Y" -> "V";
             case "PAD-X" -> "R";
-            case "PAD-START" -> "N";
+            case "PAD-B" -> "N";
             case "PAD-BACK" -> "B";
             case "PAD-RIGHT_STICK" -> "C";
             default -> pressed;
         };
+    }
+
+    /** What has been worked on a dashboard, for the next step to be told as if it were keys. */
+    void worked(final List<String> told) {
+        worked.addAll(told);
+    }
+
+    /** Whether something has been asked for in the console that no step has been told yet. */
+    boolean waits() {
+        return asks.asks() != done || views.asks() != viewed || vehicle.map(Dial::step).orElse(driven) != driven ||
+                slots .waits();
+    }
+
+    /** What stands in the slots from {@code step} on, each by its place among them, where that tells of another. */
+    Map<Integer, Fleet.Called> others(final Step step) {
+        return garage.slots().told(step);
     }
 
     /** {@code step} with what has been asked for in the console since the last, as if its key were pressed. */
@@ -105,10 +131,11 @@ final class Controls {
         final long asked = asks.asks();
         final long seen = views.asks();
         final int chosen = vehicle.map(Dial::step).orElse(driven);
-        if (asked == done && seen == viewed && chosen == driven) {
+        if (!waits() && worked.isEmpty()) {
             return step;
         }
         final List<String> pressed = new ArrayList<>(step.pressed());
+        pressed.addAll(slots.told());
         if (chosen != driven) {
             pressed.add(VEHICLE + chosen);
         }
@@ -117,6 +144,9 @@ final class Controls {
         }
         if (seen != viewed) {
             pressed.add(VIEW + views.step());
+        }
+        for (String one = worked.poll(); one != null; one = worked.poll()) {
+            pressed.add(one);
         }
         driven = chosen;
         done = asked;
