@@ -87,6 +87,28 @@ class BeyondOnTheCardTest {
         }
     }
 
+    /** What the water costs a frame, told and never held to: only with {@code -Dbench.measure=true}. */
+    @Test
+    void whatReadingWhatIsBehindItCostsAFrame() {
+        org.junit.jupiter.api.Assumptions.assumeTrue(Boolean.getBoolean("bench.measure"), "asked for");
+        try (Card card = new Card(); Canvas canvas = card.canvas(8 * WIDTH, 8 * HEIGHT);
+             Developing developing = new Developing(card); Looked plain = plain(card);
+             Looked water = water(card); Shaped box = new Shaped(card, laid, new Cuboid(1, 1, 1).formed())) {
+            for (final boolean wet : List.of(false, true, false, true)) {
+                final List<Long> took = new java.util.ArrayList<>();
+                for (int time = 0; time < 48; time++) {
+                    final long began = System.nanoTime();
+                    drawn(canvas, developing, true, plain, water, box, wet);
+                    took.add(System.nanoTime() - began);
+                }
+                took.subList(0, 8).clear();
+                took.sort(null);
+                System.out.println("water " + (wet ? "drawn" : "left out") + ", " + 8 * WIDTH + " by " + 8 * HEIGHT
+                        + ", read back: " + Math.round(took.get(20) / 1e4) / 100.0 + " ms a frame");
+            }
+        }
+    }
+
     private Looked plain(final Card card) {
         return new Looked(card, new Look(laid, new Surface(new Tint().colour(), List.of(), new Colour(0, 0, 0), 1)));
     }

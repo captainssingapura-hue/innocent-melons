@@ -7,6 +7,7 @@ import com.example.fxsuite.vulkan.shade.Laid;
 import com.example.fxsuite.vulkan.shade.Shader;
 import org.lwjgl.vulkan.VkInstance;
 
+import java.nio.ByteBuffer;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Supplier;
@@ -295,6 +296,22 @@ public final class Card implements AutoCloseable {
      */
     public Sent sentBending(final Packed mesh) {
         return made(() -> new Sent(reach, recording, mesh, true, List.of(), true));
+    }
+
+    /**
+     * A rule the card works meshes' points out by ({@link Working}): {@code rule} is run for each point, and reads
+     * what {@link Working} says.
+     */
+    public Working working(final Shader rule) {
+        return made(() -> new Working(reach, recording, compiler, rule));
+    }
+
+    /**
+     * {@code mesh} sent to the card for {@code by} to work its points out: with {@code more} said of each point
+     * besides, and the rule told {@code telling} bytes each time ({@link Working#done}). Drawn from as any other.
+     */
+    public Sent sentWorked(final Packed mesh, final Working by, final ByteBuffer more, final int telling) {
+        return made(() -> new Sent(reach, recording, mesh, by, more, telling));
     }
 
     /** The card as the kit reaches it: for the kit, and for its tests to misuse the card with. */

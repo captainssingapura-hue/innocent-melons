@@ -130,6 +130,42 @@ public final class Bending {
     }
 
     /** The first three rows of each bone's matrix, one after another. */
+    /**
+     * What each point follows, for a card that bends the mesh itself: eight numbers a point, the four bones it
+     * follows and then its share of each, nothing where it follows fewer.
+     */
+    public ByteBuffer followed() {
+        final ByteBuffer all = ByteBuffer.allocate(2 * Follows.MOST * Float.BYTES * by.length / Follows.MOST)
+                .order(ByteOrder.LITTLE_ENDIAN);
+        for (int point = 0; point < by.length / Follows.MOST; point++) {
+            for (int which = 0; which < Follows.MOST; which++) {
+                all.putFloat(by[Follows.MOST * point + which]);
+            }
+            for (int which = 0; which < Follows.MOST; which++) {
+                all.putFloat(share[Follows.MOST * point + which]);
+            }
+        }
+        return all.flip().asReadOnlyBuffer().order(ByteOrder.LITTLE_ENDIAN);
+    }
+
+    /** How many bytes a pose is, as a card that bends the mesh is told it ({@link #rows}). */
+    public int told() {
+        return WAYS * ROW * Float.BYTES * bones;
+    }
+
+    /** {@code pose} as a card that bends the mesh is told it: twelve numbers a bone, its matrix's first three rows. */
+    public ByteBuffer told(final List<Mat4> pose) {
+        if (pose.size() < bones) {
+            throw new IllegalArgumentException("its points follow " + bones + " bones, and the pose has "
+                    + pose.size());
+        }
+        final ByteBuffer all = ByteBuffer.allocate(told()).order(ByteOrder.LITTLE_ENDIAN);
+        for (final float number : rows(pose)) {
+            all.putFloat(number);
+        }
+        return all.flip().asReadOnlyBuffer().order(ByteOrder.LITTLE_ENDIAN);
+    }
+
     private float[] rows(final List<Mat4> pose) {
         final float[] rows = new float[WAYS * ROW * bones];
         for (int bone = 0; bone < bones; bone++) {

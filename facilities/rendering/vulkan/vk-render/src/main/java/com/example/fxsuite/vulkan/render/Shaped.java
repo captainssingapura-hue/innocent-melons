@@ -10,6 +10,7 @@ import com.example.fxsuite.vulkan.form.Packed;
 import com.example.fxsuite.vulkan.shade.Laid;
 import com.example.fxsuite.vulkan.space.Mat4;
 
+import java.nio.ByteBuffer;
 import java.util.List;
 import java.util.Optional;
 
@@ -36,6 +37,23 @@ public final class Shaped implements AutoCloseable {
     public Shaped(final Card card, final Bending bound) {
         this.sent = card.sentBending(bound.rest());
         this.bending = Optional.of(bound);
+    }
+
+    /**
+     * {@code bound} on {@code card} to be bent by the card itself, by {@code bender}: as above, but its points are
+     * never worked out in Java nor handed over again. It is posed with others in one go ({@link Bender#bent}).
+     */
+    public Shaped(final Card card, final Bending bound, final Bender bender) {
+        if (!bound.rest().layout().equals(bender.points())) {
+            throw new IllegalArgumentException("a form is bent by a rule for points laid out as its own are");
+        }
+        this.sent = card.sentWorked(bound.rest(), bender.rule(), bound.followed(), bound.told());
+        this.bending = Optional.of(bound);
+    }
+
+    /** {@code pose} as the card that bends it is told it. */
+    ByteBuffer told(final List<Mat4> pose) {
+        return bending.orElseThrow(() -> new IllegalStateException("a form sent once does not bend")).told(pose);
     }
 
     /**
