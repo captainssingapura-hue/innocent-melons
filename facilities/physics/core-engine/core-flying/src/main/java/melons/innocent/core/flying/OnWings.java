@@ -89,16 +89,22 @@ final class OnWings implements Mover {
         final Wings.Does does = by.wings().does(new Flow(goes, turns, thick, washes, near()), controls.levers());
         body.pushed(body.way(does.pushed()));
         body.wrung(body.way(does.turned()));
-        // a jet is told how far its lever is, and sees itself to what it can do for that
-        return supply instanceof Jets ? Math.max(controls.power(), HARD * Math.max(0, 2 * controls.pushes() - 1))
-                * craft.watts() : each * turned.size() + readies;
+        return supply instanceof Jets ? asked() * craft.watts() : each * turned.size() + readies;
+    }
+
+    /** What a jet is told: how far its lever is, and it sees itself to what it can do for that; or, less than nought,
+     * how hard it is to push back. */
+    private double asked() {
+        final double back = HARD * Math.max(0, 2 * controls.pushes() - 1);
+        return back > controls.power() ? -back : controls.power();
     }
 
     /** {@code body} pulled by the {@code next}th of its {@code jets}, that behind {@code fan}. */
     private void streamed(final Body body, final Feathered fan, final Spin was, final Jets jets, final double seconds,
                           final List<Spin> next) {
         // what is turned ahead holds it back, though less hard than it would pull
-        final double pulls = jets.pulls(next.size()) * (1 - (1 + AHEAD) * controls.pushes());
+        final double pulls = jets.pulls(next.size()) * (1 - (jets.by().backs(next.size()) ? 1
+                + AHEAD : 0) * controls.pushes());
         final double turns = jets.turns(next.size()) * fan.turns();
         body.pushed(body.way(fan.fan().faces().times(pulls)), body.out(fan.fan().at()));
         next.add(new Spin(turns, was.round() + fan.fan().way() * turns * seconds, pulls));

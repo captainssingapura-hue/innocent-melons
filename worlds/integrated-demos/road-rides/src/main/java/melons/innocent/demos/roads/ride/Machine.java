@@ -81,7 +81,9 @@ public enum Machine {
     /** The largest with two engines, and six wheels to a leg. */
     BIG_TWIN("A 777-300ER alike airliner", false, "777"),
     /** The one with four engines and a hump. */
-    HUMPED("A 747-8 alike airliner", false, "747");
+    HUMPED("A 747-8 alike airliner", false, "747"),
+    /** The one with two decks from end to end. */
+    TWO_DECKED("An A380 alike airliner", false, "380");
 
     private final String called;
     private final boolean roads;

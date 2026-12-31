@@ -113,12 +113,13 @@ public record Jets(FanJet by, List<Integer> still, List<Double> works, List<Doub
     }
 
     /** Asked for {@code watts}, of all they give standing by the sea: that much of all each can, however little that
-     * is. */
+     * is. Less than nought, it is asked of those only that can have what they blow turned ahead, and the rest idle. */
     @Override
     public Jets given(final double watts, final double seconds) {
-        final double asked = Math.max(IDLES, watts / by.limit());
-        return new Jets(by, still, IntStream.range(0, by.many()).mapToObj(k -> come(works.get(k), runs(k) ? asked : 0,
-                runs(k), seconds)).toList(), IntStream.range(0, by.many()).mapToObj(k -> heated(k, seconds)).toList(),
+        final double asked = Math.max(IDLES, Math.abs(watts) / by.limit());
+        return new Jets(by, still, IntStream.range(0, by.many()).mapToObj(k -> come(works.get(k), runs(k) ? watts < 0
+                && !by.backs(k) ? IDLES : asked : 0, runs(k), seconds)).toList(), IntStream.range(0,
+                        by.many()).mapToObj(k -> heated(k, seconds)).toList(),
                 Math.max(0, fuel - burnt() * seconds), gives, burns);
     }
 

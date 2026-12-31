@@ -90,12 +90,35 @@ record Liners() {
                         370, 392), new Rib(1_250, 186, 360, 215, 325), new Rib(1_700, 222, 315, 100, 220)),
                 List.of(new Rib(-3_250, 790, 834, 40, 15), new Rib(-2_850, 800, 896, 34, 10), new Rib(-2_450, 820, 898,
                         24, 8), new Rib(-2_050, 845, 878, 10, 4)),
-                new Liner.Cabin(300, 2_600, 50.8, 17, List.of(1_250.0), 48, 3, 5), new Liner.Jet(390, 140),
+                List.of(new Liner.Cabin(300, 2_600, 50.8, 17, List.of(1_250.0), 48, 3, 5)), new Liner.Jet(390, 140),
                 List.of(new Liner.Wheels("left", 48, 62), new Liner.Wheels("right", 48, 62), new Liner.Wheels(
                         "left body", 48, 62), new Liner.Wheels("right body", 48, 62), new Liner.Wheels("nose", 48, 36)),
                 List.of(new Liner.Root(0.11, 1.4, 0.12), new Liner.Root(0.33, 0.92, 0.1)),
                 List.of(new Liner.Tip(0, 0, 0, 1, 0), new Liner.Tip(95, 14, 118, 0.65, 0), new Liner.Tip(190, 30, 265,
                         0.18, 0)), new Vec3(0, 660, -3_946), Optional.of(new Liner.Hull(main, new Liner.Cabin(-2_150,
                                 2_420, 50.8, 18, List.of(-2_270.0, -1_250.0, -150.0, 900.0, 2_250.0), 53, 2, 4))));
+    }
+
+    /** That of the one with two decks from end to end, its flight deck between them. */
+    Liner twoDecked() {
+        final Tube tube = new Tube(List.of(new Tube.Ring(-3_640, 790, 30, 44), new Tube.Ring(-3_000, 752, 150, 180), new
+                Tube.Ring(-2_350, 690, 255, 290), new Tube.Ring(-1_800, 648, 325, 370), new Tube.Ring(-1_350, 630, 357,
+                        420), new Tube.Ring(2_150, 630, 357, 420), new Tube.Ring(2_600, 602, 342, 385), new
+                                Tube.Ring(2_861, 570, 318, 335), new Tube.Ring(2_981, 545, 290, 290), new
+                                        Tube.Ring(3_165, 490, 215, 200), new Tube.Ring(3_265, 465, 150, 135), new
+                                                Tube.Ring(3_325, 452, 78, 72), new Tube.Ring(3_350, 450, 10, 10)));
+        return new Liner(tube, new Vec3(0, 355, 1_436), 1.5,
+                List.of(new Rib(-1_350, 226, 420, 100, 230), new Rib(-850, 172, 520, 400, 425), new Rib(700, 172, 520,
+                        400, 425), new Rib(1_350, 180, 420, 230, 345), new Rib(1_800, 222, 355, 100, 230)),
+                List.of(new Rib(-3_050, 880, 945, 42, 15), new Rib(-2_700, 900, 1_010, 36, 10), new Rib(-2_250, 940,
+                        1_035, 26, 8), new Rib(-1_800, 985, 1_022, 10, 4)),
+                List.of(new Liner.Cabin(-2_250, 2_480, 53.3, 19, 0.07, List.of(-2_330.0, -1_250.0, -50.0, 1_250.0,
+                        2_420.0), 53, 3.5, 4.73), new Liner.Cabin(-2_150, 2_300, 53.3, 17, 0.6, List.of(-1_900.0, 300.0,
+                                2_050.0), 53, 1.3, 2.93)), new Liner.Jet(440, 155),
+                List.of(new Liner.Wheels("left", 50, 66), new Liner.Wheels("right", 50, 66), new Liner.Wheels(
+                        "left body", 48, 66), new Liner.Wheels("right body", 48, 66), new Liner.Wheels("nose", 45, 40)),
+                List.of(new Liner.Root(0.09, 1.25, 0.12), new Liner.Root(0.32, 0.93, 0.1)),
+                List.of(new Liner.Tip(0, 0, 0, 1, 0), new Liner.Tip(60, 9, 55, 0.8, 0), new Liner.Tip(90, 14, 115, 0.5,
+                        0)), new Vec3(0, 790, -3_636), Optional.empty());
     }
 }

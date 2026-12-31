@@ -140,6 +140,14 @@ public enum Design {
             return new Proxy(new Vehicles.Airliner(), new Humped().humped(), Optional.empty(), new Spot(-0.53,
                     8.352, 28.999));
         }
+    },
+    /** The airliner with two decks from end to end. */
+    TWO_DECKED("A380 alike", "Two decks from end to end, four jets of which two push back, and twenty main wheels.") {
+        @Override
+        public Proxy proxy() {
+            return new Proxy(new Vehicles.Airliner(), new TwoDecked().twoDecked(), Optional.empty(), new Spot(-0.53,
+                    7.202, 29.599));
+        }
     };
 
     private final String title;

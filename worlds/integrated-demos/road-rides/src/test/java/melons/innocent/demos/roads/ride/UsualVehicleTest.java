@@ -197,7 +197,7 @@ class UsualVehicleTest {
                 ridden++;
             }
         }
-        assertEquals(18, ridden);
+        assertEquals(19, ridden);
     }
 
     @Test

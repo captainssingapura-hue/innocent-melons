@@ -31,6 +31,14 @@ class JetsTest {
         assertEquals(1, after(one, 1, 9).works().getFirst(), 1e-9);
     }
 
+    /** Of four of which the inner two can push back, asked to, the outer ones idle. */
+    @Test
+    void askedToPushBackOnlyThoseThatCanComeUp() {
+        final FanJet four = new FanJet(4, 100_000, 9, 5_000, 2);
+        final Jets back = after(new Jets(four), -1.4, 10);
+        assertEquals(List.of(0.05, 0.7, 0.7, 0.05), back.works());
+    }
+
     @Test
     void itPullsLessTheFasterItGoesAndTheHigher() {
         final Jets full = after(new Jets(two), 1, 10);

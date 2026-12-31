@@ -77,14 +77,21 @@ record Tube(List<Ring> rings) {
         return panes;
     }
 
+    /** Where a ring is between two corners, so far on from straight up. */
+    private Vec3 on(final Ring ring, final double corner, final double out) {
+        final int k = (int) Math.floor(corner);
+        final Vec3 from = ring.corner(k, out);
+        return from.plus(ring.corner(k + 1, out).minus(from).times(corner - k));
+    }
+
     /** A patch over it, from so far back to so far on, over those corners, so far out. */
-    Mesh patch(final double back, final double front, final int from, final int to, final double out) {
+    Mesh patch(final double back, final double front, final double from, final double to, final double out) {
         final Faces faces = new Faces();
         final Ring hind = ring(back);
         final Ring fore = ring(front);
-        for (int corner = from; corner < to; corner++) {
-            faces.four(hind.corner(corner, out), fore.corner(corner, out), fore.corner(corner + 1, out), hind.corner(
-                    corner + 1, out));
+        for (double corner = from; corner < to; corner = Math.floor(corner) + 1) {
+            final double next = Math.min(to, Math.floor(corner) + 1);
+            faces.four(on(hind, corner, out), on(fore, corner, out), on(fore, next, out), on(hind, next, out));
         }
         return faces.formed();
     }

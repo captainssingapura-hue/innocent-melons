@@ -24,10 +24,13 @@ import melons.innocent.core.vehicles.Wing;
 record Airliners(Liner liner) implements Look {
 
     private static final double CM = 100;
-    /** Its rings of panes that have the flight deck's windows in them, from behind; and the first of the deck's own. */
+    /** Its rings of panes that have the flight deck's windows in them, and the first of the deck's own, counted from
+     * its
+     * nose. */
     private static final int SIDE = 6;
-    private static final int FRONT = 7;
-    private static final int DECK = 5;
+    private static final int FRONT = 5;
+    private static final int DECK = 7;
+
     @Override
     public void drawn(final Sheet sheet, final Shapes to) {
         final Carried.OnWings by = (Carried.OnWings) sheet.carried();
@@ -73,13 +76,14 @@ record Airliners(Liner liner) implements Look {
 
     /** Which of its panes are the flight deck's windows: those before whoever flies it, and beside them. */
     private BiPredicate<Integer, Integer> seen() {
-        return (ring, corner) -> ring == FRONT && (corner < 3 || corner >= Tube.CORNERS - 3) || ring == SIDE && (corner
-                == 2 || corner == 3 || corner == Tube.CORNERS - 3 || corner == Tube.CORNERS - 4);
+        final int all = liner.tube().rings().size();
+        return (ring, corner) -> ring == all - FRONT && (corner < 3 || corner >= Tube.CORNERS - 3) || ring == all -
+                SIDE && (corner == 2 || corner == 3 || corner == Tube.CORNERS - 3 || corner == Tube.CORNERS - 4);
     }
 
     private void body(final Tube tube, final Shapes to) {
         to.put(Shape.Sort.BODY, "body", tube.skin(seen()));
-        to.put(Shape.Sort.CABIN, "flight deck's walls", tube.lining(DECK, seen()));
+        to.put(Shape.Sort.CABIN, "flight deck's walls", tube.lining(tube.rings().size() - DECK, seen()));
         to.put(Shape.Sort.BODY, "belly", new Loft(0, liner.belly()).mesh());
         to.put(Shape.Sort.BODY, "fin's foot", new Loft(0, liner.foot()).mesh());
     }
@@ -88,8 +92,8 @@ record Airliners(Liner liner) implements Look {
         to.put(Shape.Sort.SCREEN, "windows", tube.panes(seen(), 3));
         final Forms forms = new Forms();
         final List<Mesh> frames = new ArrayList<>();
-        final Tube.Ring back = tube.rings().get(FRONT);
-        final Tube.Ring front = tube.rings().get(FRONT + 1);
+        final Tube.Ring back = tube.rings().get(tube.rings().size() - FRONT);
+        final Tube.Ring front = tube.rings().get(tube.rings().size() - FRONT + 1);
         for (final int corner : new int[] {-3, -2, 0, 2, 3}) {
             frames.add(forms.bar(back.corner(corner, 0), front.corner(corner, 0), corner == 0 ? 7 : 9, 9));
         }
@@ -98,7 +102,10 @@ record Airliners(Liner liner) implements Look {
             frames.add(forms.bar(back.corner(corner, 0), back.corner(corner + 1, 0), 6));
         }
         to.put(Shape.Sort.BODY, "windows' frames", frames);
-        rows("cabin's windows", "doors", tube, liner.cabin(), to);
+        for (int k = 0; k < liner.cabins().size(); k++) {
+            final String deck = k == 0 ? "" : "upper ";
+            rows(deck + "cabin's windows", deck + "doors", tube, liner.cabins().get(k), to);
+        }
     }
 
     /** Its cabin's windows and doors, down either side. */
@@ -110,15 +117,8 @@ record Airliners(Liner liner) implements Look {
             if (cabin.kept(along)) {
                 continue;
             }
-            final Tube.Ring here = tube.ring(along);
-            // between the corner straight out and the one over it the side is flat
-            final double up = here.up() + 0.19 * here.tall();
-            final Vec3 under = here.corner(Tube.CORNERS / 4, 0);
-            final Vec3 over = here.corner(Tube.CORNERS / 4 - 1, 0);
-            final double out = under.x() + (over.x() - under.x()) * (up - under.y()) / (over.y() - under.y());
             for (final int side : new int[] {-1, 1}) {
-                panes.add(forms.box(new Vec3(side * (out - 14), up - cabin.tall(), along - 12), new Vec3(side * (out
-                        + 3), up + cabin.tall(), along + 12)));
+                panes.add(new Slab(pane(tube, cabin, along - 12, side), pane(tube, cabin, along + 12, side)).mesh());
             }
         }
         to.put(Shape.Sort.GLASS, called, panes);
@@ -129,6 +129,24 @@ record Airliners(Liner liner) implements Look {
                     .top(), 1.6));
         }
         to.put(Shape.Sort.WING, ways, doors);
+    }
+
+    /** A window cut across: as its body's side leans there, a little out of it. */
+    private List<Vec3> pane(final Tube tube, final Liner.Cabin cabin, final double along, final int side) {
+        final Tube.Ring here = tube.ring(along);
+        final double up = here.up() + cabin.high() * here.tall();
+        int corner = Tube.CORNERS / 4 + 1;
+        while (here.corner(corner - 1, 0).y() < up) {
+            corner--;
+        }
+        final Vec3 under = here.corner(corner, 0);
+        final Vec3 over = here.corner(corner - 1, 0);
+        final double leans = (over.x() - under.x()) / (over.y() - under.y());
+        final double out = under.x() + leans * (up - under.y());
+        final double tall = cabin.tall();
+        return List.of(new Vec3(side * (out - leans * tall - 14), up - tall, along), new Vec3(side * (out - leans * tall
+                + 3), up - tall, along), new Vec3(side * (out + leans * tall + 3), up + tall, along), new Vec3(side
+                        * (out + leans * tall - 14), up + tall, along));
     }
 
     private void deck(final Shapes to) {

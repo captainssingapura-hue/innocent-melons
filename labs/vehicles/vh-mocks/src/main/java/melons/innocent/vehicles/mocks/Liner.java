@@ -14,7 +14,7 @@ import com.example.fxsuite.vulkan.space.Vec3;
  * @param roomy  how many times as wide it is there
  * @param belly  what is under its body, where its wings go through it and its wheels are folded away
  * @param foot   what its fin grows out of
- * @param cabin  its windows and doors
+ * @param cabins its windows and doors, deck by deck, the lowest first
  * @param jet    its engines
  * @param wheels its wheels, leg by leg as its sheet has those
  * @param roots  its wings' roots, deeper behind than a plain taper has them: where round each its corners are, as a
@@ -24,14 +24,15 @@ import com.example.fxsuite.vulkan.space.Vec3;
  * @param tail   where the lamp at its tail is
  * @param under  what its flight deck's body is only a hump on, if it is
  */
-record Liner(Tube tube, Vec3 deck, double roomy, List<Rib> belly, List<Rib> foot, Cabin cabin, Jet jet,
-             List<Wheels> wheels, List<Root> roots, List<Tip> tips, Vec3 tail, Optional<Hull> under) {
+record Liner(Tube tube, Vec3 deck, double roomy, List<Rib> belly, List<Rib> foot, List<Cabin> cabins,
+             Jet jet, List<Wheels> wheels, List<Root> roots, List<Tip> tips, Vec3 tail, Optional<Hull> under) {
 
     /** One without a hump. */
     Liner(final Tube tube, final Vec3 deck, final double roomy, final List<Rib> belly, final List<Rib> foot,
           final Cabin cabin, final Jet jet, final List<Wheels> wheels, final List<Root> roots, final List<Tip> tips,
           final Vec3 tail) {
-        this(tube, deck, roomy, belly, foot, cabin, jet, wheels, roots, tips, tail, Optional.empty());
+        this(tube, deck, roomy, belly, foot, List.of(cabin), jet, wheels, roots, tips, tail,
+                Optional.empty());
     }
 
     /**
@@ -50,13 +51,20 @@ record Liner(Tube tube, Vec3 deck, double roomy, List<Rib> belly, List<Rib> foot
      * @param to    and end
      * @param apart how far one is from the next
      * @param tall  how far each reaches up and down
+     * @param high  how high over its tube's middle they are, of how far that reaches up
      * @param doors where its doors are
      * @param wide  how far those reach to and fro
-     * @param top   the corner of its tube their tops are at, counted from straight up
+     * @param top   the corner of its tube their tops are at, counted from straight up; between two, part of the way
      * @param foot  and that their feet are at
      */
-    record Cabin(double from, double to, double apart, double tall, List<Double> doors, double wide, int top,
-                 int foot) {
+    record Cabin(double from, double to, double apart, double tall, double high, List<Double> doors, double wide,
+                 double top, double foot) {
+
+        /** One whose windows are a little over the middle. */
+        Cabin(final double from, final double to, final double apart, final double tall, final List<Double> doors,
+              final double wide, final int top, final int foot) {
+            this(from, to, apart, tall, 0.19, doors, wide, top, foot);
+        }
 
         /** Whether there is a door in the way of a window there. */
         boolean kept(final double along) {
