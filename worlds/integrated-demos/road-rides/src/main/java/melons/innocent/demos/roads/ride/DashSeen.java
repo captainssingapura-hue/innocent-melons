@@ -69,8 +69,11 @@ final class DashSeen implements AutoCloseable {
     private Mat4 at(final Drawn one, final DashPlaced placed, final Wire.Shows shows) {
         final Piece piece = one.piece();
         final double s = placed.size();
-        final double thrown = piece.moves() == Piece.Moves.THROWN ? piece.of().orElseThrow().high() * (shows.lit() ? 0.2
-                : -0.2) : 0;
+        final double thrown = switch (piece.moves()) {
+            case THROWN -> piece.of().orElseThrow().high() * (shows.lit() ? 0.2 : -0.2);
+            case SLIDES -> piece.of().orElseThrow().slid(shows.share());
+            default -> 0;
+        };
         final double turn = piece.moves() != Piece.Moves.TURNS ? 0 : Math.toRadians(shows.round() ? 360 * shows.share()
                 : SWEEP * (2 * shows.share() - 1));
         return new Mat4(new double[] {s * Math.cos(turn), s * Math.sin(turn), 0, s * (one.on().across() + piece.at()
@@ -118,7 +121,11 @@ final class DashSeen implements AutoCloseable {
         final double up = placed.up() + s * (touched.on().up() + on.up());
         pen.box(across - s * on.wide() / 2, up - s * on.high() / 2, across + s * on.wide() / 2, up + s * on.high() / 2,
                 pen.amber());
-        pen.middle(on.sort() == Fitting.Sort.KNOB ? "CLICK ITS LEFT OR RIGHT HALF, OR TURN THE WHEEL" : "CLICK", 0,
+        pen.middle(switch (on.sort()) {
+            case KNOB -> "CLICK ITS LEFT OR RIGHT HALF, OR TURN THE WHEEL";
+            case LEVER -> "CLICK OVER ITS HANDLE OR UNDER IT, OR TURN THE WHEEL";
+            default -> "CLICK";
+        }, 0,
                 placed.up() + s * (sheet.high() / 2 + 0.8), s * LETTER, Double.POSITIVE_INFINITY, pen.amber());
     }
 

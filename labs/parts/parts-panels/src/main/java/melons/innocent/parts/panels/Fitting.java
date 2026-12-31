@@ -13,17 +13,22 @@ import com.example.fxsuite.taxonomy.Leaf;
  * @param up     and how far up
  * @param wide   how wide it is
  * @param high   and how high
+ * @param places how many places a lever clicks into, from its top to its foot; nought, of what is none
  */
-public record Fitting(Sort sort, String wired, String label, double across, double up, double wide, double high) {
+public record Fitting(Sort sort, String wired, String label, double across, double up, double wide, double high,
+                      int places) {
 
     /** How much room what is written under it takes, in centimetres. */
     static final double UNDER = 1.5;
+    /** How far a lever's handle goes to either side of its middle, of how high the lever is. */
+    private static final double SLIDES = 0.38;
 
     /** What there is to fit, each a kind of its own by how a hand works it or an eye reads it. */
     public enum Sort {
         BUTTON(new Things.Button()),
         SWITCH(new Things.Switch()),
         KNOB(new Things.Knob()),
+        LEVER(new Things.Lever()),
         GAUGE(new Things.Gauge()),
         LAMP(new Things.Lamp()),
         SCREEN(new Things.Screen());
@@ -42,6 +47,23 @@ public record Fitting(Sort sort, String wired, String label, double across, doub
         public boolean worked() {
             return kind.parent().equals(new Things.Control());
         }
+    }
+
+    public Fitting {
+        if (sort == Sort.LEVER != places > 1) {
+            throw new IllegalArgumentException("a lever, and nothing else, clicks into places: " + wired);
+        }
+    }
+
+    /** One that is no lever. */
+    public Fitting(final Sort sort, final String wired, final String label, final double across, final double up,
+                   final double wide, final double high) {
+        this(sort, wired, label, across, up, wide, high, 0);
+    }
+
+    /** How far over its middle a lever's handle is, slid down so much of its way, from nought to one. */
+    public double slid(final double share) {
+        return SLIDES * high * (1 - 2 * share);
     }
 
     /** Whether ({@code x}, {@code y}) is on it, or on what is written under it. */

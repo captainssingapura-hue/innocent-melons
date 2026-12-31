@@ -27,9 +27,15 @@ record Thrusting(Jets by) implements Fuelled {
     /** How fast the fan of each turns, of its most, as whoever flies it sets them by. */
     @Override
     public String engine() {
-        return runs() ? "Fans at " + IntStream.range(0, by.by().many()).mapToObj(k -> String.format(Locale.ROOT,
-                "%.0f%%", 100 * by.turns(k))).collect(Collectors.joining(" ")) : by.fuel() > 0 ? "Engines stopped"
-                        : "Engines stopped, no fuel";
+        return runs() ? failed() + "ans at " + IntStream.range(0, by.by().many()).mapToObj(k ->
+                String.format(Locale.ROOT, "%.0f%%", 100 * by.turns(k))).collect(Collectors.joining(" ")) : by.fuel() >
+                        0 ? "Engines stopped" : "Engines stopped, no fuel";
+    }
+
+    /** Which of them have failed, as the beginning of how fast all turn. */
+    private String failed() {
+        return by.still().isEmpty() ? "F" : "Engine " + by.still().stream().map(k -> Integer.toString(k + 1)).collect(
+                Collectors.joining(" and ")) + " failed, f";
     }
 
     @Override

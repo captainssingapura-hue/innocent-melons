@@ -15,6 +15,8 @@ public record Autopilot(Figures of) {
     /** How many metres a second less it climbs for each it is too slow, and how far over a stall it is kept. */
     private static final double GIVES_UP = 1.5;
     private static final double SAFE = 1.2;
+    /** And how many less for each that it is too slow even to stay level. */
+    private static final double SOONER = 3;
     /** How much slower than it is to go, in metres a second, it is before it gives up any climbing for that. */
     private static final double UNDER = 1;
     /** Climbing, how much faster than that it goes at the most, as a share of how fast it climbs best. */
@@ -26,9 +28,9 @@ public record Autopilot(Figures of) {
     private static final double MOST = 0.4;
     /** How many times as fast as it stalls it is to go for its flaps to be up, and for them to be down. */
     private static final double UP = 1.45;
+    /** That where it is slippery, whose engines have less to spare to carry them. */
+    private static final double UP_JETS = 1.3;
     private static final double DOWN = 1.15;
-    /** Slow, it has them no further down than this but to come in. */
-    private static final double HALF = 0.5;
 
     /** How it is to go, going as {@code now}, for what is {@code held}: over the ground, whatever the wind. */
     public Wanted wanted(final Held held, final Readings now) {
@@ -37,11 +39,15 @@ public record Autopilot(Figures of) {
 
     /** How it is to go for its height and speed, turning to the right so fast. */
     Wanted wanted(final Held asked, final Readings now, final double turns) {
-        final Held held = new Held(asked.heading(), asked.high(), of.sensibly(asked.speed(), now));
+        // no slower than its flaps, as far as they have come, let it
+        final Held held = new Held(asked.heading(), asked.high(), Math.max(of.sensibly(asked.speed(), now), Math.min(of
+                .least(now), of.speeds().climbs())));
         final double most = of.flown().banks();
         final double bank = Math.clamp(Math.atan(now.fast() * turns / G), -most, most);
-        // down no sooner than it has slowed down for them; and half down, up no sooner than it is fast enough without
-        final double flaps = Math.max(flaps(Math.max(held.speed(), now.speed())), Math.min(HALF, flaps(now.speed())));
+        // down no sooner than it has slowed down for them; and as far as to take off, up no sooner than it is fast
+                enough without
+        final double flaps = Math.max(flaps(Math.max(held.speed(), now.speed())), Math.min(of.off(),
+                flaps(now.speed())));
         final double rises = Math.clamp(RISES * (held.high() - now.high()), -of.flown().sinks(), of.flown().climbs());
         // climbing, all the power it has goes into that: what is too much makes it faster, and that lets it climb more
         return new Wanted(bank, kept(rises, held.speed(), now, flaps), held.speed() + hurried(rises), flaps);
@@ -57,20 +63,22 @@ public record Autopilot(Figures of) {
 
     /** How far its flaps are to be down for it to go so fast, from nought to one. */
     double flaps(final double speed) {
-        return Math.clamp((UP - speed / of.speeds().stalls()) / (UP - DOWN), 0, 1);
+        final double up = of.slippery() ? UP_JETS : UP;
+        return Math.clamp((up - speed / of.speeds().stalls()) / (up - DOWN), 0, 1);
     }
 
     /**
      * How fast it is to go up, asked to rise so and to go at {@code speed}: no faster than leaves it fast enough to
      * fly, leaning as it does. Fast enough for that and not yet as fast as it climbs, it does so with some of what its
-     * engines have to spare, and gets faster with the rest; nearly fast enough, it stays level and gets faster.
+     * engines have to spare, and gets faster with the rest; nearly fast enough, it stays level and gets faster; slower
+     * still, it goes down no more than keeps it flying, for as long as an engine runs.
      */
     double kept(final double rises, final double speed, final Readings now, final double flaps) {
         final double safe = SAFE * of.stalls(flaps) / Math.sqrt(Math.max(MOST, Math.cos(now.bank())));
         final double slowest = Math.max(safe, Math.min(speed, of.speeds().climbs()) - UNDER);
-        final double spares = now.speed() > NEARLY * safe ? SPARED * of.spares(now) : 0;
         final double gives = GIVES_UP * (now.speed() - slowest);
-        return Math.min(rises, spares > 0 ? Math.max(gives, Math.clamp(GIVES_UP * (now.speed() - safe), 0, spares))
-                : gives);
+        final double over = now.speed() - NEARLY * safe;
+        return Math.min(rises, !now.powered() ? gives : Math.max(gives, over < 0 ? SOONER * over : Math.clamp(GIVES_UP
+                * (now.speed() - safe), 0, SPARED * of.spares(now))));
     }
 }

@@ -11,10 +11,15 @@ import java.util.stream.Stream;
  * @param wings whether it flies on its wings, or stands in the air
  * @param ramp  whether something of it is let down behind
  * @param hook  whether something can hang under it
+ * @param jets  whether jets push it, and it is set to come in and to go off by levers
  */
-record Fitted(boolean wings, boolean ramp, boolean hook) {
+record Fitted(boolean wings, boolean ramp, boolean hook, boolean jets) {
 
     DashboardSheet sheet() {
+        if (jets) {
+            return row(Stream.of(PanelMade.FLIGHT, PanelMade.JETS)).over(row(Stream.of(PanelMade.AUTOPILOT, PanelMade
+                    .SETTING)));
+        }
         if (wings) {
             return row(Stream.concat(Stream.of(PanelMade.AUTOPILOT, PanelMade.FLIGHT, PanelMade.ENGINES), Stream.of(
                     PanelMade.RAMP).filter(one -> ramp)));

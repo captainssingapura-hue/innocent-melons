@@ -132,7 +132,8 @@ final class Working {
 
     /** It as it is now. */
     Flight done() {
-        return new Flight(mover.craft(before.craft(), stands, seconds), body.moves(), mover.spins(), supply, asked,
+        return new Flight(mover.craft(before.craft(), stands, seconds).burnt(supply.spent() - before.supply().spent()),
+                body.moves(), mover.spins(), supply, asked,
                 stands, still() ? before.still() + 1 : 0, watts, before.gravity(), before.round(), below, before.air(),
                 before.helped(), mover.kept(), mover.controls(), legs.rolls(),
                 hanging.map(Hanging::done).or(before::slung));

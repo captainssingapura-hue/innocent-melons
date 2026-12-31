@@ -36,6 +36,14 @@ public interface Supply {
         return steady() > 0;
     }
 
+    /**
+     * How much of what it was full of it has burnt, in kilograms, which it is so much lighter for: only of a jet, which
+     * burns enough for that to tell.
+     */
+    default double spent() {
+        return 0;
+    }
+
     /** It with its engine to run, or stopped, as {@code told}; the same, of what has none. */
     default Supply switched(final Switched told) {
         return this;

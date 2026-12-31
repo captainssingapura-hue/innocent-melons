@@ -30,6 +30,7 @@ import melons.innocent.core.vehicles.Fan;
 import melons.innocent.core.vehicles.FanJet;
 import melons.innocent.core.vehicles.Feathered;
 import melons.innocent.core.vehicles.Handling;
+import melons.innocent.core.vehicles.Hinge;
 import melons.innocent.core.vehicles.Hung;
 import melons.innocent.core.vehicles.Piston;
 import melons.innocent.core.vehicles.Sheet;
@@ -212,14 +213,15 @@ record Aircraft(Proxy of, Parted parts, Strips strips, boolean parked) implement
             return new Flier(set.nought(), strips);
         }
         final Pilot pilot = new Pilot(flight(set), strips.nearest(set.nought()).map(way -> way.from().up()).orElse(set
-                .nought().up()), strips);
+                .nought().up()), strips).flapped(flaps());
         final Pilot fitted = of.gates().isEmpty() ? pilot : pilot.ramped();
         return parked ? fitted.parked() : fitted;
     }
 
     @Override
     public Optional<DashboardSheet> dashboard() {
-        return Optional.of(new Fitted(sheet().carried() instanceof Carried.OnWings, !of.gates().isEmpty(), hooks())
+        return Optional.of(new Fitted(sheet().carried() instanceof Carried.OnWings, !of.gates().isEmpty(), hooks(),
+                sheet() .carried() instanceof Carried.OnWings by && by.fed() instanceof FanJet)
                 .sheet());
     }
 
@@ -232,6 +234,12 @@ record Aircraft(Proxy of, Parted parts, Strips strips, boolean parked) implement
     /** What is hinged to it, which is turned as it is flown. */
     List<Hung> hung() {
         return wings().stream().flatMap(wing -> wing.hung().stream()).toList();
+    }
+
+    /** How far its flaps are turned, all the way down, in degrees. */
+    private double flaps() {
+        return Math.toDegrees(wings().stream().flatMap(wing -> wing.hinges().stream()).filter(hinge -> hinge.by()
+                == Hinge.By.FLAPS).mapToDouble(Hinge::more).max().orElse(0));
     }
 
     private List<Wing> wings() {

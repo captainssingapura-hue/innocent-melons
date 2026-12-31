@@ -1,5 +1,7 @@
 package melons.innocent.demos.roads.ride;
 
+import melons.innocent.parts.panels.Fitting;
+import java.util.Map;
 import com.example.fxsuite.existence.Vehicles;
 import java.util.List;
 import java.util.Optional;
@@ -69,6 +71,43 @@ class DashTest {
         assertEquals(other, onboard(at).journey().orElseThrow().route().to().called());
         assertEquals(200, onboard(at).journey().orElseThrow().route().high(), 2);
         assertTrue(at.at().minus(stood).length() > 400, "on its way");
+    }
+
+    /** Begun in the air, where there is nothing to land on. */
+    @Test
+    void anAirlinersLeversClickFromPlaceToPlaceAndStandWhereTheyAreSetTillTheyAreGivenBack() {
+        final AtDash at = new AtDash((Aircraft) new CarAsked().offRoad("airliner"));
+        at.flown(1);
+        assertEquals("itself: up", at.now().wires(0).get("flaps").shows().said());
+        at.clicked("speed", -200);
+        at.flown(25);
+        at.clicked("flaps", 4);
+        assertEquals("10", at.said("flaps"));
+        at.clicked("legs", 2);
+        assertEquals("down", at.said("legs"));
+        at.flown(20);
+        final melons.innocent.core.flying.Controls is = at.now().now().controls();
+        assertEquals(0.25, is.flaps(), 1e-6);
+        assertEquals(1, is.legs(), 1e-6);
+        at.clicked("legs", -1);
+        at.flown(12);
+        assertEquals(0, at.now().now().controls().legs(), 1e-6);
+        at.clicked("flaps", -4);
+        assertTrue(at.said("flaps").startsWith("itself"), at.said("flaps"));
+    }
+
+    @Test
+    void anAirlinersJetsAreReadEachByItself() {
+        final AtDash at = new AtDash((Aircraft) new CarAsked().offRoad("airliner"));
+        at.flown(2);
+        final Map<String, Wire> wires = at.now().wires(0);
+        assertTrue(wires.get("fan 2").shows().share() > 0.2 && !wires.get("fails 2").shows().lit());
+        assertTrue(wires.get("weighs").shows().said().startsWith("65.0"), wires.get("weighs").shows().said());
+        final List<String> all = new CarAsked().offRoad("airliner").dashboard().orElseThrow().panels().stream().flatMap(
+                on -> on.panel().fittings().stream()).map(Fitting::wired).filter(one -> !one.equals("flight") &&
+                        !one.equals("to"))
+                .toList();
+        assertTrue(wires.keySet().containsAll(all), () -> all + " of " + wires.keySet());
     }
 
     @Test

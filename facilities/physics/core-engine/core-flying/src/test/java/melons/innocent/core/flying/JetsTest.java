@@ -42,6 +42,16 @@ class JetsTest {
     }
 
     @Test
+    void itIsHotterTheHarderItWorksAndLongInCooling() {
+        final Jets idles = new Jets(two);
+        final Jets full = after(idles, 1, 25);
+        assertTrue(full.hot().getFirst() > idles.hot().getFirst() + 300, () -> "at " + full.hot());
+        final Jets one = after(full.switched(new Switched(true, List.of(0))), 1, 10);
+        assertTrue(one.hot().getFirst() < full.hot().getFirst() && one.hot().getFirst() > 300, () -> "at " + one.hot());
+        assertEquals(full.hot().getLast(), one.hot().getLast(), 5);
+    }
+
+    @Test
     void stoppedItRunsDownAndTheOtherGoesOn() {
         final Jets full = after(new Jets(two), 1, 10);
         final Jets one = after(full.switched(new Switched(true, List.of(0))), 1, 5);
@@ -49,5 +59,6 @@ class JetsTest {
         assertEquals(100_000, one.pulls(1), 1);
         assertEquals(1, one.run());
         assertTrue(one.fuel() < full.fuel());
+        assertEquals(two.fuel() - one.fuel(), one.spent(), 1e-9);
     }
 }

@@ -54,7 +54,7 @@ public record Onboard(Figures of, By by, Held held, Wanted wanted, boolean turni
 
     /** As it is begun, flying as {@code now}: by itself, going on so. */
     public Onboard(final Flight now) {
-        this(new Figures(now.craft()), new Readings(now), now.controls());
+        this(new Figures(now), new Readings(now), now.controls());
     }
 
     private Onboard(final Figures of, final Readings now, final Controls controls) {
@@ -92,13 +92,29 @@ public record Onboard(Figures of, By by, Held held, Wanted wanted, boolean turni
 
     /** A step of {@code seconds} on, flown {@code by} that, by hand as {@code moved}, going as {@code now}. */
     public Onboard stepped(final By next, final Moved moved, final Readings now, final double seconds) {
-        final Onboard on = worked(next, moved, now, seconds);
-        final Spoils spoils = new Spoils(of);
+        return stepped(next, moved, now, seconds, new Levered());
+    }
+
+    /** The same, but for what is {@code set} by its levers. */
+    public Onboard stepped(final By next, final Moved moved, final Readings now, final double seconds,
+                           final Levered set) {
+        final Figures knows = of.weighing(now.mass());
+        final Onboard on = knowing(set.knows(knows)).worked(next, moved, now, seconds);
+        final Spoils spoils = new Spoils(knows);
         final Controls told = on.controls.flapped(new Stages(of.speeds().stops()).down(on.controls.flaps(), controls
                 .flaps())).legged(legs(on.controls.flaps(), now)).tailed(tail(next, now, seconds));
-        return on.told(on.trims, next == By.BARE && !now.rolling() ? told : told.pushing(spoils.pushes(told, now))
-                .spoiled(spoils.open(told,
-                controls, now, on.held.speed())));
+        final Controls does = set.over(next == By.BARE && !now.rolling() ? told : told.pushing(spoils.pushes(told, now))
+                .spoiled(spoils.open(told, controls, now, on.held.speed())), controls, knows, now);
+        final Slowing slowing = trims.slowing().next(now, does, knows.speeds().lands(), seconds);
+        return on.knowing(knows).told(on.trims.slowed(slowing), slowing.braked(does, next != By.WHOLE && moved
+                .power() < 0, set.slows(), controls.brakes(), seconds));
+    }
+
+    /** The same with {@code other} known of the aeroplane, and to go no slower than that lets it. */
+    private Onboard knowing(final Figures other) {
+        final double least = SLOWEST * other.speeds().lands();
+        return new Onboard(other, by, held.speed() < least ? new Held(held.heading(), held.high(), least) : held,
+                wanted, turning, climbing, trims, controls, journey);
     }
 
     /**

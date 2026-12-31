@@ -20,7 +20,10 @@ record Spoils(Figures of) {
      * are opened in the air at the most. */
     private static final double OVER = 3;
     private static final double MORE = 6;
-    private static final double MOST = 0.6;
+    private static final double MOST = 0.35;
+    /** So near to stalling they are shut, as they take some of what lifts it; and from so much less on, less open. */
+    private static final double NEAR = 0.85;
+    private static final double LESS = 0.3;
     /** No lower than this, in metres, and with no more of its flaps down. */
     private static final double CLEAR = 60;
     private static final double FLAPS = 0.7;
@@ -40,6 +43,7 @@ record Spoils(Figures of) {
             return now.speed() > (was.spoils() > 0 ? SLOW : FAST) * of.speeds().lands() ? 1 : 0;
         }
         return now.powered() && now.under().far() > CLEAR && next.flaps() < FLAPS ? MOST * Math.clamp((now.speed()
-                - speed - OVER) / MORE, 0, 1) : 0;
+                - Math.max(speed, of.least(now)) - OVER) / MORE, 0, 1) * Math.clamp((NEAR - now.nears()) / LESS, 0, 1)
+                : 0;
     }
 }

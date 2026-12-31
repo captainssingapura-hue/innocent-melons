@@ -64,7 +64,7 @@ final class OnWings implements Mover {
 
     @Override
     public double pushed(final Body body, final Supply supply, final boolean stands, final double seconds) {
-        controls = controls.toward(wanted, seconds);
+        controls = controls.toward(wanted, seconds, by.jets().isPresent());
         final Turn back = body.moves().turned().back();
         final Spot goes = back.turned(body.goes());
         final Spot turns = back.turned(body.spins());

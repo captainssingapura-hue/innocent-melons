@@ -1,5 +1,6 @@
 package melons.innocent.demos.roads.ride;
 
+import melons.innocent.core.flying.Jets;
 import melons.innocent.core.onboard.Airstrip;
 import melons.innocent.core.onboard.By;
 import melons.innocent.core.onboard.Held;
@@ -49,6 +50,9 @@ record PilotWires(Pilot pilot, AtControls.Seen seen) {
             all.put("flight", new Wire.Pressed(FLIES, HOLDS, by == By.WHOLE, ""));
             all.put("to", new Wire.Turned(Settings.TO, to(landed, reads), new Wire.Turned.Range(0, landed.size(), 1,
                     true), one -> landed.get((int) Math.round(one) % landed.size()).called()));
+        }
+        if (seen.now().supply() instanceof Jets jets) {
+            all.putAll(new JetWires(pilot, seen.now(), jets).wires());
         }
         pilot.ramp().ifPresent(ramp -> all.put("ramp", new Wire.Pressed(Flier.HOOK, Flier.HOOK, ramp.told(), ramp
                 .said().substring("Ramp ".length()))));

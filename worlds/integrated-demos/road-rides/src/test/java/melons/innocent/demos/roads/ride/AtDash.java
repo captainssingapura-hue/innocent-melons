@@ -75,9 +75,13 @@ final class AtDash {
         for (final DashboardSheet.Placed on : sheet.panels()) {
             for (final Fitting one : on.panel().fittings()) {
                 if (one.wired().equals(wired) && one.sort().worked()) {
-                    final double across = on.across() + one.across() + Math.signum(times) * one.wide() / 4;
-                    final Pointing there = new Pointing(across * placed.size(), placed.up() + (on.up() + one.up())
-                            * placed.size(), ASPECT, true, 0);
+                    final boolean lever = one.sort() == Fitting.Sort.LEVER;
+                    final double across = on.across() + one.across() + (lever ? 0 : Math.signum(times) * one.wide() /
+                            4);
+                    // a lever goes on towards its foot, clicked as far down as it goes, and back towards its top
+                    final double up = on.up() + one.up() - (lever ? Math.signum(times) * 0.49 * one.high() : 0);
+                    final Pointing there = new Pointing(across * placed.size(), placed.up() + up * placed.size(),
+                            ASPECT, true, 0);
                     IntStream.range(0, Math.abs(times)).forEach(each -> dash.stopped(Optional.of(there), craft
                             .dashboard(), now.wires(0)));
                 }

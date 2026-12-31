@@ -13,6 +13,13 @@ record Stages(List<Double> stops) {
     /** How much less than the one before is enough, they are to be down before they are brought up to it. */
     private static final double PAST = 0.04;
 
+    /** How far down they are let, told {@code told}, as fast as it goes bearing so far and no more; {@code was} last.
+     * */
+    double borne(final double told, final double bears, final double was) {
+        final double most = was <= told && was < bears + PAST ? Math.max(was, bears) : bears;
+        return told <= most ? told : stops.stream().filter(stop -> stop <= most).reduce(0.0, Math::max);
+    }
+
     /** How far they are to be down, {@code wanted} so far, and having been told {@code was}. */
     double down(final double wanted, final double was) {
         if (stops.isEmpty() || wanted <= 0) {

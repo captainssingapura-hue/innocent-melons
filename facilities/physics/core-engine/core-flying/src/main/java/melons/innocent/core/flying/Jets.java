@@ -15,12 +15,13 @@ import melons.innocent.core.vehicles.FanJet;
  * @param by    what they are
  * @param still which of them do not run, the first nought
  * @param works how hard each works, of all it can
+ * @param hot   how hot what comes out of each is, in degrees
  * @param fuel  how much fuel there is, in kilograms
  * @param gives how hard each can pull just now, of how hard it does standing by the sea
  * @param burns how much fuel each burns a second for each newton, in kilograms
  */
-public record Jets(FanJet by, List<Integer> still, List<Double> works, double fuel, double gives, double burns)
-        implements Supply {
+public record Jets(FanJet by, List<Integer> still, List<Double> works, List<Double> hot, double fuel, double gives,
+                   double burns) implements Supply {
 
     /** How hard one works that is asked nothing. */
     static final double IDLES = 0.05;
@@ -34,15 +35,24 @@ public record Jets(FanJet by, List<Integer> still, List<Double> works, double fu
     /** What it burns a second for each newton, standing, and how much more at the speed of sound. */
     private static final double BURNS = 8e-6;
     private static final double FASTER = 1.1;
+    /** How hot it is outside, how much hotter one runs that idles, and how much more flat out: in degrees. */
+    private static final double COLD = 15;
+    private static final double RUNS = 370;
+    private static final double HARDER = 520;
+    /** How long each takes to come to that, in seconds, and to cool once it is stopped. */
+    private static final double HEATS = 4;
+    private static final double COOLS = 45;
 
     public Jets {
         still = List.copyOf(still);
         works = List.copyOf(works);
+        hot = List.copyOf(hot);
     }
 
     /** All of them idling by the sea, with a full tank. */
     public Jets(final FanJet by) {
-        this(by, List.of(), Collections.nCopies(by.many(), IDLES), by.fuel(), 1, BURNS);
+        this(by, List.of(), Collections.nCopies(by.many(), IDLES), Collections.nCopies(by.many(), COLD + RUNS + HARDER
+                * IDLES), by.fuel(), 1, BURNS);
     }
 
     /** As the drag of all it swallows has it, which it has first to bring up to its own speed. */
@@ -51,15 +61,15 @@ public record Jets(FanJet by, List<Integer> still, List<Double> works, double fu
         final double mach = fast / air.sound();
         final double less = 0.377 * (1 + by.bypass()) / Math.sqrt(1.2 * (1 + 0.82 * by.bypass()));
         final double more = 0.23 + 0.19 * Math.sqrt(by.bypass());
-        return new Jets(by, still, works, fuel, Math.pow(Math.min(1, air.thick() / Air.USUAL), THINNER) * Math.max(0, 1
-                - less * mach + more * mach * mach), BURNS * (1 + FASTER * mach));
+        return new Jets(by, still, works, hot, fuel, Math.pow(Math.min(1, air.thick() / Air.USUAL), THINNER) *
+                Math.max(0, 1 - less * mach + more * mach * mach), BURNS * (1 + FASTER * mach));
     }
 
     @Override
     public Jets switched(final Switched told) {
         final List<Integer> stopped = IntStream.range(0, by.many()).filter(k -> !told.on() || told.failed().contains(k))
                 .boxed().toList();
-        return stopped.equals(still) ? this : new Jets(by, stopped, works, fuel, gives, burns);
+        return stopped.equals(still) ? this : new Jets(by, stopped, works, hot, fuel, gives, burns);
     }
 
     @Override
@@ -108,7 +118,19 @@ public record Jets(FanJet by, List<Integer> still, List<Double> works, double fu
     public Jets given(final double watts, final double seconds) {
         final double asked = Math.max(IDLES, watts / by.limit());
         return new Jets(by, still, IntStream.range(0, by.many()).mapToObj(k -> come(works.get(k), runs(k) ? asked : 0,
-                runs(k), seconds)).toList(), Math.max(0, fuel - burnt() * seconds), gives, burns);
+                runs(k), seconds)).toList(), IntStream.range(0, by.many()).mapToObj(k -> heated(k, seconds)).toList(),
+                Math.max(0, fuel - burnt() * seconds), gives, burns);
+    }
+
+    /** Working harder it is hotter, a little behind that; stopped, it is long in cooling. */
+    private double heated(final int k, final double seconds) {
+        final double to = runs(k) ? COLD + RUNS + HARDER * works.get(k) : COLD;
+        return hot.get(k) + (to - hot.get(k)) * Math.min(1, seconds / (runs(k) ? HEATS : COOLS));
+    }
+
+    @Override
+    public double spent() {
+        return by.fuel() - fuel;
     }
 
     private double come(final double from, final double to, final boolean runs, final double seconds) {

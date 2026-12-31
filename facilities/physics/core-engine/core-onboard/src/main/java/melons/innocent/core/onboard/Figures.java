@@ -2,6 +2,7 @@ package melons.innocent.core.onboard;
 
 import melons.innocent.core.air.Air;
 import melons.innocent.core.flying.Craft;
+import melons.innocent.core.flying.Flight;
 import melons.innocent.core.flying.MovedBy;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.vehicles.Airspeeds;
@@ -37,6 +38,15 @@ public record Figures(double mass, Spot turning, Spot gives, double swings, Spot
     /** How tight what is small turns along the ground, in metres; and how much wider than its wheels are apart. */
     private static final double TIGHT = 13;
     private static final double ROUNDS = 1.7;
+    /** Lighter or heavier by no more than this, of all it weighs, it is reckoned as it was. */
+    private static final double AS_GOOD = 1e-3;
+    /** How far its flaps are down to take off, and where it is slippery: an engine less, more would hold it back. */
+    private static final double OFF = 0.5;
+    private static final double OFF_JETS = 0.25;
+    /** How many times as fast as it stalls it is kept at the least; and it leans no further than has this for its
+     * cosine. */
+    private static final double LEAST = 1.15;
+    private static final double FLATTEST = 0.4;
 
     private Figures(final Craft craft, final MovedBy.Winged by) {
         this(craft.mass(), craft.turning(), by.wings().gives(), by.blown().map(one -> craft.mass() * G
@@ -49,6 +59,28 @@ public record Figures(double mass, Spot turning, Spot gives, double swings, Spot
     /** Those of {@code craft}, which is an aeroplane. */
     public Figures(final Craft craft) {
         this(craft, (MovedBy.Winged) craft.by());
+    }
+
+    /** Those of {@code now}, by what it weighs just then: on its sheet it is said for a full tank. */
+    public Figures(final Flight now) {
+        this(new Figures(now.craft().burnt(-now.supply().spent())), now.craft().mass());
+    }
+
+    private Figures(final Figures full, final double mass) {
+        this(mass, full.turning.times(mass / full.mass), full.gives, full.swings * mass / full.mass, full.damps,
+                full.speeds.heavier(mass / full.mass), full.flown, full.pulls, full.stands, full.wheels, full.bears,
+                        full.spoiled, full.steeper);
+    }
+
+    /** The same so heavy, which what it is to go at goes by; nought, that is not known. */
+    Figures weighing(final double other) {
+        return other <= 0 || Math.abs(other / mass - 1) < AS_GOOD ? this : new Figures(this, other);
+    }
+
+    /** The same with its flaps not to go further down than this, so that it is to go faster for that. */
+    Figures flapped(final double most) {
+        return new Figures(mass, turning, gives, swings, damps, speeds.landing(stalls(most)), flown, pulls, stands,
+                wheels, bears, spoiled, steeper);
     }
 
     /** How hard each control all the way over turns it, the air pushing so hard, in newtons a square metre. */
@@ -65,6 +97,19 @@ public record Figures(double mass, Spot turning, Spot gives, double swings, Spot
      * its wings, and the slower, the longer. */
     double late(final double hard, final double fast) {
         return steeper > 0 ? mass * fast / hard / steeper : 0;
+    }
+
+    /** How far its flaps are down to take off, and as long as it is slow. */
+    double off() {
+        return slippery() ? OFF_JETS : OFF;
+    }
+
+    /**
+     * How slow it is to be let become in the air, going as {@code now}: some way over its stall as its flaps are just
+     * then, which are long on their way, and leaning as it does.
+     */
+    double least(final Readings now) {
+        return LEAST * stalls(now.flaps()) / Math.sqrt(Math.max(FLATTEST, Math.cos(now.bank())));
     }
 
     /** Whether it goes on far with its engines idling, and is long in slowing. */

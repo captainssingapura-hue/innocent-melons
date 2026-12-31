@@ -11,7 +11,8 @@ import java.util.Optional;
 
 /**
  * The dashboard of what is driven, before whoever drives it while the run stands still, and worked by the mouse: a
- * button or a switch by a click, a knob by a click on its right half or its left, or by the wheel. What is worked shows
+ * button or a switch by a click, a knob by a click on its right half or its left, a lever by a click over its handle or
+ * under it, and both by the wheel. What is worked shows
  * so at once, and is told to the next step the run takes, as a key is.
  */
 final class Dash {
@@ -69,12 +70,18 @@ final class Dash {
     }
 
     private void worked(final Touched touched, final Pointing pointing) {
-        final int wheel = touched.fitting().sort() == Fitting.Sort.KNOB ? (int) Math.signum(pointing.turned())
-                * (int) Math.ceil(Math.abs(pointing.turned())) : 0;
-        final int by = !pointing.clicked() ? wheel : touched.aside() < 0 ? -1 : 1;
+        final String name = touched.fitting().wired();
+        final Wire now = worked.getOrDefault(name, wires.get(name));
+        final int wheel = (int) Math.signum(pointing.turned()) * (int) Math.ceil(Math.abs(pointing.turned()));
+        final int by = switch (touched.fitting().sort()) {
+            case KNOB -> !pointing.clicked() ? wheel : touched.aside() < 0 ? -1 : 1;
+            // it goes towards where it is clicked, and up its slot as the wheel is turned away
+            case LEVER -> !pointing.clicked() ? -wheel : touched.over() > touched.fitting().slid(now.shows().share())
+                    ? -1 : 1;
+            default -> pointing.clicked() ? 1 : 0;
+        };
         if (by != 0) {
-            final String name = touched.fitting().wired();
-            worked.put(name, worked.getOrDefault(name, wires.get(name)).worked(by));
+            worked.put(name, now.worked(by));
         }
     }
 }

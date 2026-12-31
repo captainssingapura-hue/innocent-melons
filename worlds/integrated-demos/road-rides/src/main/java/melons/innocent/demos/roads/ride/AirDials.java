@@ -14,8 +14,13 @@ import melons.innocent.vehicles.mocks.Cargo;
  */
 final class AirDials {
 
+    private static final String ITSELF = "by themselves";
+    /** Which of the engine's is that the first fails as it lifts off. */
+    private static final int LIFTING = 6;
+
     private final Dial engine = new Dial("An aircraft's engines", List.of("running", "failed",
-            "the first from the left failed", "the second failed", "the third failed", "the fourth failed"), 0);
+            "the first from the left failed", "the second failed", "the third failed", "the fourth failed",
+            "the first fails as it lifts off"), 0);
     private final Dial tail = new Dial("A helicopter's tail rotor", List.of("driven", "no longer driven"), 0);
     private final Dial slung = new Dial("Under a helicopter, on its hook (H)", Stream.concat(Stream.of("nothing"),
             Stream .of(Cargo.values()).map(Cargo::title)).toList(), 0);
@@ -33,6 +38,15 @@ final class AirDials {
     private final Setting height = new Setting(new Dial("Its autopilot: metres over where it began", 0, 3_000, 300),
             Settings.HEIGHT);
     private final Setting speed = new Setting(new Dial("Its autopilot: speed, km/h", 80, 600, 200), Settings.SPEED);
+
+    /** An airliner's levers, each at first seen to by itself. */
+    private final List<Setting> levers = List.of(new Setting(new Dial("An airliner's flaps", List.of(ITSELF, "up",
+            "at their first place", "their second", "their third", "their fourth", "their fifth", "their sixth",
+            "all down"), 0), Settings.FLAPS), new Setting(new Dial("An airliner's legs", List.of(ITSELF, "up", "down"),
+                    0), Settings.LEGS), new Setting(new Dial("An airliner's spoilers", List.of(ITSELF, "shut",
+                            "half open", "open"), 0), Settings.SPOILERS), new Setting(new Dial(
+                                    "An airliner's brakes, by themselves", List.of("as it is flown", "gently",
+                                            "middling", "hard", "hardest"), 0), Settings.BRAKES));
 
     private final Optional<Setting> to;
 
@@ -69,14 +83,17 @@ final class AirDials {
     /** All of them, in the order they are shown. */
     List<Dial> dials() {
         return Stream.concat(to.stream().map(one -> one.dial), Stream.of(heading.dial, height.dial, speed.dial, hop,
-                slung, hand, engine, tail, ground, up, round, pad)).toList();
+                slung, hand, engine, tail, ground, up, round, pad)).flatMap(dial -> dial == engine ?
+                        Stream.concat(levers .stream().map(one -> one.dial), Stream.of(dial)) :
+                                Stream.of(dial)).toList();
     }
 
     /** What a step holds for them; nothing for what is left as it is to begin with. */
     List<String> held() {
         final List<String> held = new ArrayList<>(new Help(ground.step(), up.step(), round.step()).held());
         if (engine.step() > 0) {
-            held.add(engine.step() == 1 ? Aloft.ENGINE_OFF : Aloft.ONE_OFF + (engine.step() - 2));
+            held.add(engine.step() == 1 ? Aloft.ENGINE_OFF : engine.step() == LIFTING ? Aloft.LIFTING_OFF :
+                    Aloft.ONE_OFF + (engine.step() - 2));
         }
         if (tail.step() > 0) {
             held.add(Aloft.TAIL_OFF);
@@ -94,6 +111,7 @@ final class AirDials {
             held.add(Pilot.BY_HAND + hand.step());
         }
         List.of(heading, height, speed).forEach(one -> one.held(held));
+        levers.forEach(one -> one.held(held));
         to.map(one -> one.dial.step()).filter(step -> step > 0).ifPresent(step -> held.add(Settings.TO + (step - 1)));
         return held;
     }

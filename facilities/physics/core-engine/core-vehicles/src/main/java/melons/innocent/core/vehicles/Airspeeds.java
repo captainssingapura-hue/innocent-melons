@@ -32,8 +32,13 @@ public record Airspeeds(double stalls, double lands, double climbs, double cruis
         }
     }
 
+    /** Those of the same one, its flaps let down no further than lets it fly as slowly as {@code slowest}. */
+    public Airspeeds landing(final double slowest) {
+        return new Airspeeds(stalls, Math.min(stalls, slowest), climbs, cruises, never, sonic, stops);
+    }
+
     /** Those of the same one so many times as heavy: it has to go faster for its wings to bear that. */
-    Airspeeds heavier(final double times) {
+    public Airspeeds heavier(final double times) {
         final double faster = Math.sqrt(times);
         return new Airspeeds(stalls * faster, lands * faster, climbs * faster, Math.max(cruises, climbs * faster),
                 never, sonic,

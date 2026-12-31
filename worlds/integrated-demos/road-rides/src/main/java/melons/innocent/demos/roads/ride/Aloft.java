@@ -54,6 +54,8 @@ record Aloft(InHand hand, Rough stood, Flight now, AtControls flier, Why why) im
     /** And for as long as one of several is not, its number after it, the first nought; and how many there may be. */
     static final String ONE_OFF = "ENGINE-OFF-";
     private static final int MOST = 4;
+    /** And for the first of them to fail as soon as it is off the ground, and from then on. */
+    static final String LIFTING_OFF = "FAILS-LIFTING";
     /** And for as long as its tail rotor is no longer driven. */
     static final String TAIL_OFF = "TAIL-OFF";
 
@@ -67,7 +69,8 @@ record Aloft(InHand hand, Rough stood, Flight now, AtControls flier, Why why) im
         final AtControls next = flier.stepped(step, now, around.lies(), Clock.STEP);
         final List<Event<Machine>> told = new ArrayList<>(next.tells());
         told.add(new Switched(!step.held().contains(ENGINE_OFF) && !next.shuts(), IntStream.range(0, MOST).filter(k ->
-                step.held().contains(ONE_OFF + k)).boxed().toList(), !step.held().contains(TAIL_OFF)));
+                step.held().contains(ONE_OFF + k) || k == 0 && step.held().contains(LIFTING_OFF) &&
+                        fails()).boxed().toList(), !step.held().contains(TAIL_OFF)));
         final Flying flying = new Flying(new Explaining(true));
         final Flight bears = slung(step, around);
         final var gone = flying.simulated(bears.in(around.round(now.moves(), flying.asks(now.craft()), tick
@@ -82,6 +85,11 @@ record Aloft(InHand hand, Rough stood, Flight now, AtControls flier, Why why) im
         final var gone = flying.simulated(now.in(around.round(now.moves(), flying.asks(now.craft()), tick.seconds())),
                 tick, shut());
         return new Aloft(hand, stood, gone.state(), flier, why);
+    }
+
+    /** Whether what is to fail as it lifts off does: it is off the ground, or it has failed already. */
+    private boolean fails() {
+        return !now.supply().runs(0) || !now.stands() && now.rolls().stream().noneMatch(wheel -> wheel.in() > 0);
     }
 
     /** All let go and nothing running. */

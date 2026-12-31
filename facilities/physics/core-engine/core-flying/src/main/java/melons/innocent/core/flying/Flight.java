@@ -64,9 +64,9 @@ public record Flight(Craft craft, Moves moves, List<Spin> spins, Supply supply, 
 
     /** It set down anew as {@code there} says, with its power from {@code full}. */
     public Flight set(final Moves there, final Supply full, final double pull, final Round other) {
-        return new Flight(craft.upright(), there, craft.set(), full, new Asked(), true, 0, 0, pull, other, below, air,
-                helped, new Kept(), new Controls(), craft.legs().stream().map(leg -> new Rolls()).toList(),
-                        Optional.empty());
+        return new Flight(craft.upright().burnt(full.spent() - supply.spent()), there, craft.set(), full, new Asked(),
+                true, 0, 0, pull, other, below, air, helped, new Kept(), new Controls(), craft.legs().stream().map(leg
+                        -> new Rolls()).toList(), Optional.empty());
     }
 
     /** The same with that round it. */
@@ -92,10 +92,10 @@ public record Flight(Craft craft, Moves moves, List<Spin> spins, Supply supply, 
                 below, air, helped, other.kept, controls, other.rolls, other.slung);
     }
 
-    /** The same with its power from {@code other}. */
+    /** The same with its power from {@code other}, as much lighter as that has burnt more. */
     public Flight fed(final Supply other) {
-        return new Flight(craft, moves, spins, other, asked, stands, still, watts, gravity, round, below, air, helped,
-                kept, controls, rolls, slung);
+        return new Flight(craft.burnt(other.spent() - supply.spent()), moves, spins, other, asked, stands, still,
+                watts, gravity, round, below, air, helped, kept, controls, rolls, slung);
     }
 
     /** The same with whoever flies it helped so from now on. */

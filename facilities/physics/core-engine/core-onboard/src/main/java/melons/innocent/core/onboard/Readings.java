@@ -28,10 +28,14 @@ import melons.innocent.core.motion.Spot;
  * @param rolling whether any of its wheels bears on the ground
  * @param ready   whether it may be let roll to take off
  * @param run     how many of its engines run, of all: one, they all do
+ * @param mass    how heavy it is, in kilograms, by what it has burnt; nought, where that is not told
+ * @param flaps   how far its flaps have come down, from nought to one; not told, all the way
+ * @param nears   how near its wing is to stalling, of all it takes
  */
 public record Readings(double speed, double fast, double climbs, double high, double heading, double pitch, double bank,
                        double noses, double rolls, double yaws, double slips, Spot at, Spot goes, Spot wind, Under
-                               under, boolean rolling, boolean ready, double run) {
+                               under, boolean rolling, boolean ready, double run,
+                       double mass, double flaps, double nears) {
 
     /** Slower than this it is said to slip nowhere, in metres a second. */
     private static final double SLOW = 5;
@@ -42,7 +46,7 @@ public record Readings(double speed, double fast, double climbs, double high, do
                     final double slips, final Spot at, final Spot goes, final Spot wind, final Under under,
                     final boolean rolling) {
         this(speed, fast, climbs, high, heading, pitch, bank, noses, rolls, yaws, slips, at, goes, wind, under, rolling,
-                true, 1);
+                true, 1, 0, 1, 0);
     }
 
     /** Those of {@code now}. */
@@ -61,7 +65,10 @@ public record Readings(double speed, double fast, double climbs, double high, do
                                                         now.supply().steady() > 0 ? IntStream.range(0,
                                                                 now.craft().fans().size())
                                                                         .filter(now.supply()::runs).count() / (double)
-                                                                                now.craft().fans().size() : 0);
+                                                                                now.craft().fans().size() : 0,
+                                                                                        now.craft().mass(),
+                                                                                                now.controls().flaps(),
+                                                                                                        now.nears());
     }
 
     /** Whether any engine of it still runs. */

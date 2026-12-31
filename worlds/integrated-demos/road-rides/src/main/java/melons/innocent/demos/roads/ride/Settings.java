@@ -7,8 +7,10 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.OptionalDouble;
 import java.util.Set;
+import java.util.function.IntToDoubleFunction;
 
 import melons.innocent.core.onboard.Held;
+import melons.innocent.core.onboard.Levered;
 
 /**
  * What an aeroplane's autopilot, or whatever flies another aircraft, is set to in the console or on a dashboard, as a
@@ -27,6 +29,16 @@ record Settings(Set<String> held, Optional<Set<String>> console, Set<String> now
     static final String SPEED = "SET-SPEED-";
     /** And for which of the ways strips are landed it is to fly to. */
     static final String TO = "FLY-TO-";
+    /** And for an airliner's levers, each by the number of its place, the first to be seen to by itself. */
+    static final String FLAPS = "SET-FLAPS-";
+    static final String LEGS = "SET-LEGS-";
+    static final String SPOILERS = "SET-SPOILERS-";
+    static final String BRAKES = "SET-BRAKES-";
+    /** How far open its spoilers are at each place of theirs, and how quickly it slows at each of its brakes', in
+     * metres a second each second. */
+    private static final double HALF = 0.5;
+    private static final double EASY = 1.2;
+    private static final double MORE = 0.8;
     private static final double KMH = 3.6;
 
     Settings {
@@ -67,7 +79,8 @@ record Settings(Set<String> held, Optional<Set<String>> console, Set<String> now
 
     /** What each of them begins with, as a step holds it. */
     private List<String> words() {
-        return List.of(HEADING, HEIGHT, SPEED, TO, Hop.FAR, Help.GROUND, Help.UP, Help.ROUND);
+        return List.of(HEADING, HEIGHT, SPEED, TO, FLAPS, LEGS, SPOILERS, BRAKES, Hop.FAR, Help.GROUND, Help.UP, Help
+                .ROUND);
     }
 
     /** {@code step} holding these, whatever the console has it hold of them. */
@@ -114,6 +127,33 @@ record Settings(Set<String> held, Optional<Set<String>> console, Set<String> now
     /** Which of the strips it is to land on; none, less than nothing. */
     int to() {
         return (int) of(TO).orElse(-1);
+    }
+
+    /** At which place the lever is that is told by {@code what}: nought, it is seen to by itself. */
+    int lever(final String what) {
+        return (int) of(what).orElse(0);
+    }
+
+    /** What is set by its levers, its flaps let down by those {@code stops} after the place where they are up. */
+    Levered levered(final List<Double> stops) {
+        return new Levered(at(FLAPS, k -> k == 1 ? 0 : stops.isEmpty() ? 1 : stops.get(Math.min(k - 2, stops.size()
+                - 1))), at(LEGS, k -> k - 1), at(SPOILERS, k -> HALF * (k - 1)), at(BRAKES, k -> EASY + MORE * (k -
+                        1)));
+    }
+
+    private OptionalDouble at(final String what, final IntToDoubleFunction does) {
+        return lever(what) > 0 ? OptionalDouble.of(does.applyAsDouble(lever(what))) : OptionalDouble.empty();
+    }
+
+    /**
+     * They as a whole flight is begun: what lets it down and what holds it back is seen to by itself again, but for
+     * what has been set just then. How hard it brakes stays set.
+     */
+    Settings begun() {
+        final Set<String> all = new HashSet<>(held);
+        List.of(FLAPS, LEGS, SPOILERS).stream().filter(what -> !now.contains(what)).forEach(what -> all.removeIf(one ->
+                one.startsWith(what)));
+        return new Settings(all, console, now);
     }
 
     /** How far on one that stands in the air is to go, by its number ({@link Hop}). */

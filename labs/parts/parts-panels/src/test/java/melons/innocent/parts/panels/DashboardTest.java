@@ -44,6 +44,16 @@ class DashboardTest {
     }
 
     @Test
+    void aLeverHasAMarkAtEachOfItsPlacesAndAHandleThatSlidesFromTheFirstToTheLast() {
+        final Fitting lever = new Fitting(Fitting.Sort.LEVER, "flaps", "", 0, 0, 4, 8, 3);
+        final List<Piece> pieces = new PanelMock(new PanelSheet("Lever", 10, 12, List.of(lever))).pieces();
+        assertEquals(1, pieces.stream().filter(piece -> piece.moves() == Piece.Moves.SLIDES).count());
+        assertEquals(0, lever.slid(0.5), 1e-9);
+        assertTrue(lever.slid(0) > 2 && lever.slid(0) < 4 && lever.slid(1) == -lever.slid(0));
+        assertThrows(IllegalArgumentException.class, () -> new Fitting(Fitting.Sort.KNOB, "k", "", 0, 0, 4, 4, 3));
+    }
+
+    @Test
     void whatDoesNotFitOnAPanelOrIsInAnothersPlaceIsRefused() {
         assertThrows(IllegalArgumentException.class, () -> new PanelSheet("Small", 3, 12, List.of(knob)));
         assertThrows(IllegalArgumentException.class, () -> new PanelSheet("Two", 10, 12, List.of(knob, new Fitting(

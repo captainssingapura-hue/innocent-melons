@@ -20,6 +20,10 @@ public record Hands(Figures of) {
     /** How quickly it comes to climb as it is to, and how fast its nose goes at the most. */
     private static final double BENDS = 0.9;
     private static final double NOSES = 0.12;
+    /** So near to stalling, of all it takes, an airliner's nose is brought up no more; and how quickly it is let
+     * there. */
+    private static final double NEAR = 0.9;
+    private static final double KEEPS = 0.5;
     /** How easily it comes to that: one, never past it; and over how long it is seen how its way bends, in seconds. */
     private static final double EASY = 0.8;
     private static final double LATELY = 0.3;
@@ -129,7 +133,9 @@ public record Hands(Figures of) {
         final double eases = Math.max(0, 2 * EASY * Math.sqrt(BENDS * of.late(hard, fast)) - 1);
         final double noses = Math.clamp(BENDS * (path - now.path()) - eases * bent, -NOSES, near(now) ? HARDER * NOSES
                 : NOSES) + bends;
-        return (of.turning().across() * PITCHING * (noses - now.noses()) + hard * of.damps().across() * bends / fast)
+        // an airliner's wing is kept from stalling, whatever is asked of it
+        final double kept = of.slippery() ? Math.min(noses, KEEPS * (NEAR - now.nears())) : noses;
+        return (of.turning().across() * PITCHING * (kept - now.noses()) + hard * of.damps().across() * bends / fast)
                 / of.turned(hard).across();
     }
 

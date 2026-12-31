@@ -74,14 +74,15 @@ public record DashboardSheet(List<Placed> panels) {
      * @param on      the panel that it is on
      * @param fitting what
      * @param aside   how far to the right of the middle of that
+     * @param over    and how far over it
      */
-    public record Touched(Placed on, Fitting fitting, double aside) {
+    public record Touched(Placed on, Fitting fitting, double aside, double over) {
     }
 
     /** What is at ({@code across}, {@code up}); nothing, where there is only a plate or none. */
     public Optional<Touched> at(final double across, final double up) {
         return panels.stream().flatMap(one -> one.panel().fittings().stream().filter(fitting -> fitting.holds(across
                 - one.across(), up - one.up())).map(fitting -> new Touched(one, fitting, across - one.across()
-                        - fitting.across()))).findFirst();
+                        - fitting.across(), up - one.up() - fitting.up()))).findFirst();
     }
 }

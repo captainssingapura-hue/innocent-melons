@@ -27,6 +27,8 @@ public record Controls(double pitch, double roll, double yaw, double power, doub
     private static final double SURFACES = 4;
     private static final double POWER = 0.8;
     private static final double FLAPS = 0.15;
+    /** Those of what jets push, which are large. */
+    private static final double SLOWLY = 0.04;
     private static final double BRAKES = 4;
     private static final double LEGS = 0.1;
     private static final double TAIL = 0.1;
@@ -59,6 +61,11 @@ public record Controls(double pitch, double roll, double yaw, double power, doub
         return new Controls(pitch, roll, yaw, power, flaps, brakes, legs, tail, spoils, ahead);
     }
 
+    /** The same with its wheels braked so hard. */
+    public Controls braked(final double hard) {
+        return new Controls(pitch, roll, yaw, power, flaps, hard, legs, tail, spoils, pushes);
+    }
+
     /** The same with its flaps so far down. */
     public Controls flapped(final double down) {
         return new Controls(pitch, roll, yaw, power, down, brakes, legs, tail, spoils, pushes);
@@ -80,11 +87,11 @@ public record Controls(double pitch, double roll, double yaw, double power, doub
         this(0, 0, 0, 0, 0, 1);
     }
 
-    /** Where they are {@code seconds} on, on their way to {@code wanted}. */
-    Controls toward(final Controls wanted, final double seconds) {
+    /** Where they are {@code seconds} on, on their way to {@code wanted}, of what is pushed by {@code jets} or not. */
+    Controls toward(final Controls wanted, final double seconds, final boolean jets) {
         return new Controls(come(pitch, wanted.pitch, SURFACES * seconds), come(roll, wanted.roll, SURFACES * seconds),
                 come(yaw, wanted.yaw, SURFACES * seconds), come(power, wanted.power, POWER * seconds), come(flaps,
-                        wanted.flaps, FLAPS * seconds), come(brakes, wanted.brakes, BRAKES * seconds),
+                        wanted.flaps, (jets ? SLOWLY : FLAPS) * seconds), come(brakes, wanted.brakes, BRAKES * seconds),
                                 come(legs, wanted.legs, LEGS * seconds), come(tail, wanted.tail, TAIL * seconds),
                                         come(spoils, wanted.spoils, SPOILS * seconds),
                                                 come(pushes, wanted.pushes, PUSHES * seconds));

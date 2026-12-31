@@ -36,6 +36,25 @@ public enum PanelMade {
             new Fitting(Fitting.Sort.GAUGE, "power", "POWER", -5.4, 1.6, 5.6, 5.6),
             new Fitting(Fitting.Sort.LAMP, "fails", "FAILURE", 4.6, 1.8, 3, 3),
             new Fitting(Fitting.Sort.SCREEN, "fuel", "", 0, -4.8, 18, 2)), 0, List.of(), List.of()),
+    /** What two jets do, each by itself; what is left for them to burn, and how heavy that leaves it. */
+    JETS("Jets", 32.4, List.of(
+            new Fitting(Fitting.Sort.GAUGE, "fan 1", "FAN 1", -12.8, 1.6, 5.6, 5.6),
+            new Fitting(Fitting.Sort.GAUGE, "heat 1", "HEAT 1", -6.8, 1.6, 5.6, 5.6),
+            new Fitting(Fitting.Sort.LAMP, "fails 1", "1 OUT", -1.9, 1.8, 3, 3),
+            new Fitting(Fitting.Sort.LAMP, "fails 2", "2 OUT", 1.9, 1.8, 3, 3),
+            new Fitting(Fitting.Sort.GAUGE, "fan 2", "FAN 2", 6.8, 1.6, 5.6, 5.6),
+            new Fitting(Fitting.Sort.GAUGE, "heat 2", "HEAT 2", 12.8, 1.6, 5.6, 5.6),
+            new Fitting(Fitting.Sort.SCREEN, "fuel", "", -6.2, -4.8, 18, 2),
+            new Fitting(Fitting.Sort.SCREEN, "weighs", "", 9.4, -4.8, 11, 2)), 0, List.of(), List.of()),
+    /** What an airliner is set by to come in and to go off: each seen to by itself, or as a hand has it. */
+    SETTING("Setting", 28.8, List.of(
+            new Fitting(Fitting.Sort.SCREEN, "flaps", "", -10.35, 3.6, 6.4, 2),
+            new Fitting(Fitting.Sort.LEVER, "flaps", "FLAPS", -10.35, -1.2, 4.4, 7, 9),
+            new Fitting(Fitting.Sort.SCREEN, "legs", "", -3.45, 3.6, 6.4, 2),
+            new Fitting(Fitting.Sort.LEVER, "legs", "LEGS", -3.45, -1.2, 4.4, 7, 3),
+            new Fitting(Fitting.Sort.SCREEN, "spoilers", "", 3.45, 3.6, 6.4, 2),
+            new Fitting(Fitting.Sort.LEVER, "spoilers", "SPOILERS", 3.45, -1.2, 4.4, 7, 4)),
+            10.35, List.of("brakes"), List.of("BRAKES ITSELF")),
     /** What it lets down behind. */
     RAMP("Ramp", 9, List.of(new Fitting(Fitting.Sort.SWITCH, "ramp", "", 0, 1, 4, 6),
             new Fitting(Fitting.Sort.SCREEN, "ramp", "", 0, -4.8, 8.4, 2)), 0, List.of(), List.of()),
@@ -70,6 +89,9 @@ public enum PanelMade {
             case HELP -> "How much is done for whoever flies a helicopter by hand, over the ground, up and round.";
             case FLIGHT -> "How fast an aircraft goes, how high it is and how fast it climbs.";
             case ENGINES -> "How hard an aircraft's engines work, whether one fails, and what is left to burn.";
+            case JETS -> "How fast the fans of an airliner's two jets turn, how hot they run and whether one fails.";
+            case SETTING ->
+                    "An airliner's flaps, legs and spoilers, by their levers, and how hard it brakes by itself.";
             case HOOK -> "The switch of a helicopter's hook, and whether something is on it.";
             case RAMP -> "The switch of a freighter's ramp, and how that stands.";
         };

@@ -26,7 +26,8 @@ public final class Things {
     public static final Taxonomy TREE = new Taxonomy("things", new Thing(), List.of(new Watermelon(),
             new MelonSlice(), new Apple(), new Pineapple(), new Ball(), new Crate(), new Pillar(), new Beam(),
             new Chock(), new Ramp(), new Door(), new Dashboard(), new Panel(), new Button(), new Switch(),
-            new Knob(), new Gauge(), new Lamp(), new Screen(), new Wagon(), new Chair(), new Bench(), new Bed()),
+            new Knob(), new Lever(), new Gauge(), new Lamp(), new Screen(), new Wagon(), new Chair(), new Bench(), new
+                    Bed()),
             Meanings.INSTANCE.beside(Things.class));
 
     /** The root. A thing that lies about the world and is handled. */
@@ -68,6 +69,7 @@ public final class Things {
     public record Button() implements Leaf<Control> { public Control parent() { return new Control(); } }
     public record Switch() implements Leaf<Control> { public Control parent() { return new Control(); } }
     public record Knob() implements Leaf<Control> { public Control parent() { return new Control(); } }
+    public record Lever() implements Leaf<Control> { public Control parent() { return new Control(); } }
 
     // Instrument: what something is read by
     public record Instrument() implements L2<Fixture> { public Fixture parent() { return new Fixture(); } }

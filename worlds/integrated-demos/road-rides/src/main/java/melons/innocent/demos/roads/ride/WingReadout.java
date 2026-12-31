@@ -18,6 +18,8 @@ record WingReadout() {
 
     private static final double LINE = 0.05;
     private static final double SMALL = 0.034;
+    /** Lower than this, in metres, it is about to touch. */
+    private static final double LOW = 45;
     private static final String KEYS = "W S CLIMB  A D TURN  UP DOWN SPEED"
             + "  P AUTOPILOT, TWICE: WHOLE FLIGHT  R N B AGAIN  V VIEW";
     private static final String STICKS =
@@ -66,7 +68,12 @@ record WingReadout() {
     private String legs(final Flight now) {
         final double down = now.controls().legs();
         return down >= 1 ? "  gear down"
-                : down <= 0 ? "  gear up" : "  gear moving";
+                : down > 0 ? "  gear moving" : low(now) ? "  GEAR STILL UP" : "  gear up";
+    }
+
+    /** Whether it comes down near the ground. */
+    private boolean low(final Flight now) {
+        return now.moves().goes().up() < -1 && now.below().filter(near -> near.far() < LOW).isPresent();
     }
 
     /** How far its flaps are down, or how fast the rotor it has for its wings goes round. */
