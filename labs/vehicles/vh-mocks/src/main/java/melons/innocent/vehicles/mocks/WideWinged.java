@@ -13,7 +13,6 @@ import melons.innocent.core.vehicles.Fan;
 import melons.innocent.core.vehicles.FanJet;
 import melons.innocent.core.vehicles.Feathered;
 import melons.innocent.core.vehicles.Flown;
-import melons.innocent.core.vehicles.Folds;
 import melons.innocent.core.vehicles.Hinge;
 import melons.innocent.core.vehicles.Leg;
 import melons.innocent.core.vehicles.Lump;
@@ -68,7 +67,8 @@ record WideWinged() {
                         new Flown(180, 1, 1, 12, 10, 0.1, Math.toRadians(15), Math.toRadians(25), 1_500, 13_100), fed,
                         legs(), 2.5),
                 Optional.of(new Power(fed.limit(), 0, 0.88, 0)),
-                Stream.of(body(), engines(), surfaces(), wheels()).flatMap(List::stream).toList());
+                Stream.of(body(), new JetBoxes().engines(OUT, LOW, 1.85, 5, 10.4), surfaces(),
+                        wheels()).flatMap(List::stream).toList());
     }
 
     private Feathered fan(final double out) {
@@ -78,13 +78,9 @@ record WideWinged() {
 
     /** Two far under it, each with four wheels, which swing in under its body; and one that swings on into its nose. */
     private List<Leg> legs() {
-        return List.of(main(-1), main(1), new Leg(new Spot(0, SMALL, AHEAD), SMALL, 0.15, 0.3, true, false).folding(
-                new Folds(new Spot(0, 2.75, AHEAD), new Spot(-1, 0, 0), Math.toRadians(96), 0.9)));
-    }
-
-    private Leg main(final int side) {
-        return new Leg(new Spot(side * APART, WHEEL, BEHIND), WHEEL, 0.3, 0.45, false, true).folding(new Folds(new Spot(
-                side * APART, 2.75, BEHIND), new Spot(0, 0, -side), Math.toRadians(88), 2.2)).axled(-AXLES, AXLES);
+        final JetBoxes boxes = new JetBoxes();
+        return List.of(boxes.main(new Spot(-APART, WHEEL, BEHIND), 2.75, 2.2).axled(-AXLES, AXLES), boxes.main(new Spot(
+                APART, WHEEL, BEHIND), 2.75, 2.2).axled(-AXLES, AXLES), boxes.nose(new Spot(0, SMALL, AHEAD), 2.75));
     }
 
     private List<Wing> wings() {
@@ -111,33 +107,19 @@ record WideWinged() {
                 new Block(Block.Sort.BODY, "tail", 2.2, 5.2, 6, -33.3, -22));
     }
 
-    private List<Block> engines() {
-        return Stream.of(-1, 1).map(side -> new Block(Block.Sort.BODY, side < 0 ? "left engine" : "right engine",
-                new Spot(side * OUT - 1.8, LOW - 1.85, 5), new Spot(side * OUT + 1.8, LOW + 1.85, 10.4))).toList();
-    }
-
     /** Swept back, its wings are in four boxes to either side. */
     private List<Block> surfaces() {
-        return Stream.concat(Stream.of(-1, 1).flatMap(side -> Stream.of(wing(side, "root", HALF, 6.5, 2.7, -3, 9),
-                wing(side, "inner", 6.5, 12, 3.4, -3, 5), wing(side, "middle", 12, 21, 4.2, -6.5, 1.8), wing(side,
-                        "outer", 21, REACH, 5.1, -10.8, -3.4))), Stream.of(new Block(Block.Sort.WING, "tailplane", 19.8,
-                                6, 7.5, -33, -23.2), new Block(Block.Sort.WING, "fin", 0.6, 7.5, 17.09, -31, -19.6)))
-                .toList();
-    }
-
-    private Block wing(final int side, final String called, final double in, final double out, final double low,
-                       final double back, final double front) {
-        return new Block(Block.Sort.WING, (side < 0 ? "left" : "right") + " wing, " + called, new Spot(side < 0 ? -out
-                : in, low, back), new Spot(side < 0 ? -in : out, low + 0.8, front));
+        final JetBoxes boxes = new JetBoxes();
+        return Stream.concat(Stream.of(-1, 1).flatMap(side -> Stream.of(boxes.wing(side, "root", HALF, 6.5, 2.7, -3, 9),
+                boxes.wing(side, "inner", 6.5, 12, 3.4, -3, 5), boxes.wing(side, "middle", 12, 21, 4.2, -6.5, 1.8),
+                boxes.wing(side, "outer", 21, REACH, 5.1, -10.8, -3.4))), Stream.of(new Block(Block.Sort.WING,
+                        "tailplane", 19.8, 6, 7.5, -33, -23.2), new Block(Block.Sort.WING, "fin", 0.6, 7.5, 17.09, -31,
+                                -19.6))).toList();
     }
 
     private List<Block> wheels() {
-        return List.of(wheel("left wheels", -APART), wheel("right wheels", APART), new Block(Block.Sort.UNDER,
-                "nose wheels", 0.9, 0, 2 * SMALL, AHEAD - SMALL, AHEAD + SMALL));
-    }
-
-    private Block wheel(final String called, final double out) {
-        return new Block(Block.Sort.UNDER, called, new Spot(out - 0.92, 0, BEHIND - AXLES - WHEEL), new Spot(out + 0.92,
-                2 * WHEEL, BEHIND + AXLES + WHEEL));
+        final JetBoxes boxes = new JetBoxes();
+        return List.of(boxes.wheels("left wheels", legs().get(0), 0.92), boxes.wheels("right wheels", legs().get(1),
+                0.92), boxes.wheels("nose wheels", legs().get(2), 0.45));
     }
 }

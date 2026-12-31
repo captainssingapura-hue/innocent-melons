@@ -77,7 +77,9 @@ public enum Machine {
     /** One with an aisle, two jets and wheels that fold, which goes nearly as fast as sound. */
     AIRLINER("A 737 MAX alike airliner", false, "airliner"),
     /** One with two aisles, and long wings that bend. */
-    TWO_AISLES("A 787-9 alike airliner", false, "787");
+    TWO_AISLES("A 787-9 alike airliner", false, "787"),
+    /** The largest with two engines, and six wheels to a leg. */
+    BIG_TWIN("A 777-300ER alike airliner", false, "777");
 
     private final String called;
     private final boolean roads;

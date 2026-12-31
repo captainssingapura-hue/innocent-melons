@@ -1,18 +1,13 @@
 package melons.innocent.demos.roads.ride;
 
 import java.util.List;
-import java.util.Map;
 
-import com.example.fxsuite.vulkan.space.Mat4;
-import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.parts.core.PartAt;
-import melons.innocent.core.vehicles.Leg;
-import melons.innocent.vehicles.mocks.Shape;
 import melons.innocent.core.flying.Flight;
 import melons.innocent.core.flying.Jets;
 import melons.innocent.core.onboard.Moved;
 import melons.innocent.core.onboard.Phase;
 import melons.innocent.core.onboard.Readings;
+import melons.innocent.core.vehicles.Leg;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -62,14 +57,6 @@ class WideAirlinerTest extends AirlinerFlights {
         stood(until(on, now -> phase() == Phase.STANDS, 1_200), 2_400);
     }
 
-    private void stood(final Flight now, final double within) {
-        final Readings stood = new Readings(now);
-        assertEquals(Phase.STANDS, phase());
-        assertEquals(0, way(false).beside(stood.at()), 5);
-        assertTrue(way(false).beyond(stood.at()) > 800 && way(false).beyond(stood.at()) < within, () -> "stopped at "
-                + stood.at());
-    }
-
     /** Standing it bears nothing; flying level, all of its weight: what is drawn of it follows. */
     @Test
     void itsWingTipsAreThreeMetresHigherAsItFliesThanAsItStands() {
@@ -91,18 +78,5 @@ class WideAirlinerTest extends AirlinerFlights {
         final double hinge = 100 * (leg.folds().orElseThrow().hinge().up() - leg.at().up());
         assertEquals(hinge, up("left wheels", up), 25);
         assertEquals(hinge, up("left 2 wheels", up), 25);
-    }
-
-    /** How much higher the middle of a piece is drawn than where the mock has it, in centimetres. */
-    private double up(final String called, final Flight now) {
-        final Map<PartAt, Shape> shapes = craft.parts().shapes();
-        final PartAt part = shapes.keySet().stream().filter(one -> shapes.get(one).name().equals(called)).findFirst()
-                .orElseThrow();
-        final Shape shape = shapes.get(part);
-        final Vec3 at = shape.at().plus(shape.mesh().points().stream().reduce(new Vec3(0, 0, 0), Vec3::plus).times(1.0
-                / shape.mesh().points().size()));
-        final RoughShown shown = new RoughShown.Aired(now, now, craft.wings(), List.of(), 1).shown();
-        final Mat4 to = craft.wheels().fanned(shown.fans()).apply(part);
-        return to.at(1, 0) * at.x() + to.at(1, 1) * at.y() + to.at(1, 2) * at.z() + to.at(1, 3) - at.y();
     }
 }

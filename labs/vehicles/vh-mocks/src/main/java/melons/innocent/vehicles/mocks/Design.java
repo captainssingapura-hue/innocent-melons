@@ -124,6 +124,14 @@ public enum Design {
             return new Proxy(new Vehicles.Airliner(), new WideWinged().twoAisles(), Optional.empty(), new Spot(-0.53,
                     5.682, 26.089));
         }
+    },
+    /** The largest airliner with two engines. */
+    BIG_TWIN("777-300ER alike", "Two aisles, the two largest jets there are, and six wheels to a leg.") {
+        @Override
+        public Proxy proxy() {
+            return new Proxy(new Vehicles.Airliner(), new BigTwin().bigTwin(), Optional.empty(), new Spot(-0.53,
+                    6.112, 31.189));
+        }
     };
 
     private final String title;

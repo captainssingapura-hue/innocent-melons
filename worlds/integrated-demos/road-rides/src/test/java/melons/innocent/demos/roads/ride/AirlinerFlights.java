@@ -1,8 +1,11 @@
 package melons.innocent.demos.roads.ride;
 
 import java.util.List;
+import java.util.Map;
 import java.util.function.Predicate;
 
+import com.example.fxsuite.vulkan.space.Mat4;
+import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.core.air.Air;
 import melons.innocent.core.air.Weather;
 import melons.innocent.core.flying.Craft;
@@ -34,6 +37,11 @@ import melons.innocent.core.tick.Tick;
 import melons.innocent.core.touch.Hold;
 import melons.innocent.core.vehicles.Carried;
 import melons.innocent.core.vehicles.Sheet;
+import melons.innocent.parts.core.PartAt;
+import melons.innocent.vehicles.mocks.Shape;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Flights of one airliner, by hand and by itself, for tests of it. */
 abstract class AirlinerFlights {
@@ -120,5 +128,26 @@ abstract class AirlinerFlights {
     Airstrip.Way way(final boolean along) {
         final Airstrip.Use use = new Airstrip.Use(Math.toRadians(3), true, true);
         return new Airstrip("Main", new Spot(0, 0, 0), new Spot(0, 0, 3_800), 60, use, use).way(along);
+    }
+
+    void stood(final Flight now, final double within) {
+        final Readings stood = new Readings(now);
+        assertEquals(Phase.STANDS, phase());
+        assertEquals(0, way(false).beside(stood.at()), 5);
+        assertTrue(way(false).beyond(stood.at()) > 800 && way(false).beyond(stood.at()) < within, () -> "stopped at "
+                + stood.at());
+    }
+
+    /** How much higher the middle of a piece is drawn than where the mock has it, in centimetres. */
+    double up(final String called, final Flight now) {
+        final Map<PartAt, Shape> shapes = craft.parts().shapes();
+        final PartAt part = shapes.keySet().stream().filter(one -> shapes.get(one).name().equals(called)).findFirst()
+                .orElseThrow();
+        final Shape shape = shapes.get(part);
+        final Vec3 at = shape.at().plus(shape.mesh().points().stream().reduce(new Vec3(0, 0, 0), Vec3::plus).times(1.0
+                / shape.mesh().points().size()));
+        final RoughShown shown = new RoughShown.Aired(now, now, craft.wings(), List.of(), 1).shown();
+        final Mat4 to = craft.wheels().fanned(shown.fans()).apply(part);
+        return to.at(1, 0) * at.x() + to.at(1, 1) * at.y() + to.at(1, 2) * at.z() + to.at(1, 3) - at.y();
     }
 }

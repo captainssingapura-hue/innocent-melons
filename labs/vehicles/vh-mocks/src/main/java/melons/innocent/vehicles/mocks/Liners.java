@@ -48,4 +48,25 @@ record Liners() {
                 List.of(new Liner.Tip(0, 0, 0, 1, 0), new Liner.Tip(75, 9, 72, 0.7, 0), new Liner.Tip(146, 21, 178,
                         0.2, 0)), new Vec3(0, 671, -3_326));
     }
+
+    /** That of the largest with two engines, longer and wider still, with a door more. */
+    Liner bigTwin() {
+        final Tube tube = new Tube(List.of(new Tube.Ring(-3_926, 734, 26, 36), new Tube.Ring(-3_350, 690, 116, 132), new
+                Tube.Ring(-2_650, 608, 212, 228), new Tube.Ring(-2_050, 548, 280, 286), new Tube.Ring(-1_550, 520, 310,
+                        310), new Tube.Ring(2_760, 520, 310, 310), new Tube.Ring(3_020, 512, 281, 272), new
+                                Tube.Ring(3_140, 497, 242, 229), new Tube.Ring(3_330, 438, 162, 133), new
+                                        Tube.Ring(3_405, 422, 98, 91), new Tube.Ring(3_448, 414, 49, 48), new
+                                                Tube.Ring(3_460, 413, 8, 8)));
+        return new Liner(tube, new Vec3(0, 246, 1_595), 1.48,
+                List.of(new Rib(-1_100, 236, 325, 95, 210), new Rib(-680, 196, 425, 355, 378), new Rib(300, 196, 425,
+                        355, 378), new Rib(1_000, 196, 370, 205, 312), new Rib(1_400, 232, 325, 95, 210)),
+                List.of(new Rib(-3_360, 760, 818, 36, 14), new Rib(-3_020, 775, 874, 30, 9), new Rib(-2_620, 800, 868,
+                        22, 7), new Rib(-2_200, 815, 838, 9, 4)),
+                new Liner.Cabin(-2_150, 2_590, 53.3, 19, List.of(-2_270.0, -1_150.0, 150.0, 1_400.0, 2_640.0), 53, 2,
+                        4), new Liner.Jet(490, 170),
+                List.of(new Liner.Wheels("left", 53, 70), new Liner.Wheels("right", 53, 70), new Liner.Wheels("nose",
+                        43, 30)), List.of(new Liner.Root(0.09, 1.52, 0.12), new Liner.Root(0.3, 0.88, 0.1)),
+                List.of(new Liner.Tip(0, 0, 0, 1, 0), new Liner.Tip(100, 12, 95, 0.7, 0), new Liner.Tip(195, 28, 235,
+                        0.2, 0)), new Vec3(0, 733, -3_922));
+    }
 }

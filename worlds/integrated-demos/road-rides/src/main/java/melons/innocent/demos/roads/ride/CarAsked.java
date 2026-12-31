@@ -53,6 +53,7 @@ record CarAsked() {
             case "airship" -> new Aircraft(new Vehicles.Airship());
             case "airliner" -> new Aircraft(new Vehicles.Airliner());
             case "787" -> new Aircraft(Design.TWO_AISLES.proxy());
+            case "777" -> new Aircraft(Design.BIG_TWIN.proxy());
             case "porter" -> new Aircraft(new Vehicles.Aeroplane());
             case "twin-otter" -> new Aircraft(Design.TWIN_OTTER.proxy());
             case "hercules" -> new Aircraft(Design.FREIGHTER.proxy());
