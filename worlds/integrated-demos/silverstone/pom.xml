@@ -14,8 +14,9 @@
     <packaging>jar</packaging>
 
     <description>
-        Silverstone in England and 16 km of country round it, from real elevation data: the land its racing circuit is to be
-        built on, with no road on it yet. A base to build on: add to what is composed on it.
+        Silverstone in England and 16 km of country round it, from real elevation data: the land its racing circuit is
+        built on, by itself, and with a first drawing of the circuit on it. A base to build on: add to what is composed on
+        it.
     </description>
 
     <dependencies>
@@ -23,6 +24,12 @@
             <groupId>melons.innocent.grounds</groupId>
             <artifactId>ground-real</artifactId>
             <version>0.1.0-SNAPSHOT</version>
+        </dependency>
+        <!-- the circuit, as it is specified -->
+        <dependency>
+            <groupId>melons.innocent.maps</groupId>
+            <artifactId>silverstone-circuit</artifactId>
+            <version>${project.version}</version>
         </dependency>
         <dependency>
             <groupId>org.junit.jupiter</groupId>
