@@ -19,8 +19,12 @@ import java.util.List;
  * same along the other. A neighbour counts only if it spreads light too and lies about as deep, so nothing is
  * smeared across an outline, and what does not spread light is not touched at all.
  *
- * <p>One look, drawn twice: told to go across, then down. It reads the scene's colours, whose fourth number is how
- * much of a pixel's light does not spread, and the scene's depths, one for the nearest the camera sees down to
+ * <p>The glint off the top of such a surface never went under it, and is where its pores and creases show: so a
+ * pixel says how bright that is, it is left out of what is evened, and put back as it was.
+ *
+ * <p>One look, drawn twice: told to go across, then down. It reads the scene's colours, whose fourth number is one
+ * unless light spreads under the pixel's surface, and then less than nothing: one and its glint's brightness, taken
+ * from nothing. And the scene's depths, one for the nearest the camera sees down to
  * nothing.
  *
  * @param reach how far red light spreads under the surface, centimetres; green and blue go less far
@@ -57,9 +61,8 @@ public record Spread(double reach) {
         final List<String> body = new ArrayList<>(List.of(
                 "vec4 here = texture(picture0, along);",
                 "float depth = texture(picture1, along).r;",
-                "float spreads = 1.0 - here.a;",
                 "shown = here;",
-                "if (spreads <= 0.001 || depth <= 0.0) {",
+                "if (here.a >= 0.0 || depth <= 0.0) {",
                 "    return;",
                 "}",
                 "float away = told.near / depth;",
@@ -70,7 +73,9 @@ public record Spread(double reach) {
                 "}",
                 "vec2 size = vec2(textureSize(picture0, 0));",
                 "vec2 step = told.way * pixels / size;",
-                "vec3 sum = here.rgb * 0.5;",
+                // the glint off the surface's top is no part of what spreads: taken out, and put back as it was
+                "float glint = -here.a - 1.0;",
+                "vec3 sum = (here.rgb - glint) * 0.5;",
                 "vec3 weighed = vec3(0.5);",
                 "for (int at = -" + EACH_SIDE + "; at <= " + EACH_SIDE + "; at++) {",
                 "    if (at == 0) {",
@@ -84,14 +89,14 @@ public record Spread(double reach) {
                 "    vec2 there = (floor((along + step * far) * size) + 0.5) / size;",
                 "    vec4 beside = texture(picture0, there);",
                 "    float deep = told.near / max(texture(picture1, there).r, 1e-9);",
-                "    float counts = (1.0 - beside.a) * clamp(1.0 - abs(deep - away) / told.apart, 0.0, 1.0);",
+                "    float counts = (beside.a < -0.5 ? 1.0 : 0.0) * clamp(1.0 - abs(deep - away) / told.apart, 0.0, 1.0);",
                 "    vec3 off = vec3(far) / (" + SHARES + " * " + WIDTH + ");",
                 // each stands for as much of the way as lies between it and the next, which grows outward
                 "    vec3 weight = exp(-0.5 * off * off) * counts * abs(float(at));",
-                "    sum += beside.rgb * weight;",
+                "    sum += (beside.rgb + beside.a + 1.0) * weight;",
                 "    weighed += weight;",
                 "}",
-                "shown = vec4(mix(here.rgb, sum / weighed, spreads), here.a);"));
+                "shown = vec4(max(sum / weighed, 0.0) + glint, here.a);"));
         return covered().fragment(body);
     }
 

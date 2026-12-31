@@ -141,6 +141,9 @@ public record Look(Laid laid, Surface surface, Optional<Sliding> slides) {
         // always was, and that is worked out exactly as it always was
         final Writing brightly = new Writing("b");
         final String truly = brightly.named(lighting().truly(surface).node().folded());
+        // where light spreads under the surface, what glints off its top is said apart, to be left as it is
+        final Optional<String> gleam = surface.scatters() > 0 && !mixed()
+                ? Optional.of(brightly.named(lighting().gleams(surface).node().folded())) : Optional.empty();
         // and what lights near it give it, apart again, for a look built to draw with lights
         final Writing lamply = new Writing("l");
         final String lamped = lamply.named(lighting().lamped(surface).node().folded());
@@ -186,7 +189,7 @@ public record Look(Laid laid, Surface surface, Optional<Sliding> slides) {
         // held to what a screen shows, unless brightness is true: then lit truly, and held only to what a wide picture
         // keeps
         lines.add("    shown = vec4(clamp(" + lit + ", 0.0, 1.0), " + hidden + ");");
-        lines.addAll(widely(brightly, truly, lamply, lamped));
+        lines.addAll(widely(brightly, truly, lamply, lamped, gleam));
         lines.add("}");
         return new Shader(Stage.FRAGMENT, wearable(String.join("\n", lines) + "\n"));
     }
@@ -262,7 +265,7 @@ public record Look(Laid laid, Surface surface, Optional<Sliding> slides) {
      * it into {@code lamped}, once the lights near have been asked.
      */
     private List<String> widely(final Writing brightly, final String truly, final Writing lamply,
-                                final String lamped) {
+                                final String lamped, final Optional<String> gleam) {
         final List<String> lines = new ArrayList<>(List.of("    if (WIDE) {"));
         brightly.lines().forEach(line -> lines.add("        " + line));
         lines.add("        shown.rgb = clamp(" + truly + ", 0.0, 65504.0);");
@@ -272,11 +275,9 @@ public record Look(Laid laid, Surface surface, Optional<Sliding> slides) {
         lamply.lines().forEach(line -> lines.add("            " + line));
         lines.add("            shown.rgb = clamp(" + truly + " + " + lamped + ", 0.0, 65504.0);");
         lines.add("        }");
-        // beside its colour a wide picture's pixel says how much of its light does not spread under the surface:
-        // all of it, unless the surface says otherwise
-        if (surface.scatters() > 0 && !mixed()) {
-            lines.add("        shown.a = " + (1 - surface.scatters()) + ";");
-        }
+        // beside its colour a wide picture's pixel says one, unless light spreads under its surface: then less
+        // than nothing, one and how bright the glint off its top is, which is no part of what spreads
+        gleam.ifPresent(glint -> lines.add("        shown.a = -1.0 - clamp(" + glint + ", 0.0, 60000.0);"));
         lines.add("    }");
         return lines;
     }

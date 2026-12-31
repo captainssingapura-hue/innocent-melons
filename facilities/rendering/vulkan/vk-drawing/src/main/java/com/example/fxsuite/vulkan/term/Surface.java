@@ -62,10 +62,10 @@ public record Surface(Colour base, List<Term> terms, Colour shine, double tightn
     }
 
     /**
-     * The same surface, with light spreading under it as it does under skin: {@code share} of the light on it, from
-     * none to all, goes a little way in and comes out round where it fell, so shade on it has soft edges. The
-     * surface only says so beside its colour, on a wide picture; whoever makes the picture spreads the light. A
-     * surface never told this spreads none.
+     * The same surface, with light spreading under it as it does under skin, where {@code share} is more than
+     * nothing: the light on it goes a little way in and comes out round where it fell, so shade on it has soft edges,
+     * all but the glint off its very top. The surface only says so beside its colour, on a wide picture; whoever
+     * makes the picture spreads the light. A surface never told this spreads none.
      */
     public Surface scattering(final double share) {
         if (!(share >= 0 && share <= 1)) {

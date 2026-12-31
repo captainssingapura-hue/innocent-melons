@@ -13,6 +13,8 @@ public record Sunward() {
     private static final String LIGHT = "frame.sun";
     /** What the way a point of a thing faces goes by. */
     private static final String FACES = "faces";
+    /** What where a point is from the eye goes by. */
+    private static final String FROM = "from";
 
     /** The sun's light, red, green and blue apart: nothing by night with no moon. */
     public Colour light() {
@@ -20,11 +22,12 @@ public record Sunward() {
     }
 
     /**
-     * {@code sample}, lit from straight above by no light at all and facing it: what a surface that asks the sun's
+     * {@code sample}, lit from straight above by no light at all, facing it, and seen from a metre over it: what a surface that asks the sun's
      * way is worked out under where nothing is known of the light, as its colour from afar is.
      */
     public Sample unlit(final Sample sample) {
-        return sample.with(SHINES, 0, -1, 0).with(LIGHT, 0, 0, 0).with(FACES, 0, 1, 0);
+        return sample.with(SHINES, 0, -1, 0).with(LIGHT, 0, 0, 0).with(FACES, 0, 1, 0)
+                .with(FROM, 0, -100, 0);
     }
 
     /** From the point toward the sun, one long. */

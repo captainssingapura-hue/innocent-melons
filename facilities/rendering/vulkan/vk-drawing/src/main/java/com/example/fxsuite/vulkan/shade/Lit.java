@@ -94,6 +94,21 @@ public record Lit(Layout passed, Layout frame, String held) {
     }
 
     /**
+     * How bright the sun's glint on {@code surface} is at a point, where brightness is true: the light that is sent
+     * on from its very top and never goes under it, so is not spread with the rest where light spreads under it.
+     */
+    public Real gleams(final Surface surface) {
+        final Direction faces = new Direction(new Given(faces(surface), 3)).unit();
+        final Direction toSun = new Direction(new Given(held + "." + SUN_TOWARDS, 3)).unit().negated();
+        final Real falls = faces.dot(toSun).most(new Real(0));
+        final Direction toEye = new Point(new Given(FROM, 3)).back();
+        final Real glint = faces.mirrored(toSun).dot(toEye).most(new Real(0)).raised(surface.tightness())
+                .times(falls.times(SHARPLY).least(new Real(1))).times(new Real(new Given(SUNLIT, 1)));
+        return said(surface.shine(), surface, true).lit(new Colour(new Given(held + "." + SUN, 3))).scaled(glint)
+                .evened();
+    }
+
+    /**
      * {@code surface} lit: its colours as they are said, its glow as said; or, {@code truly}, its colours as the
      * shares of light they stand for ({@link #said}) and its glow as bright as it says.
      */
