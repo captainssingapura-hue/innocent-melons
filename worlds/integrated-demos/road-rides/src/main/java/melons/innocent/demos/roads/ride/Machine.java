@@ -79,7 +79,9 @@ public enum Machine {
     /** One with two aisles, and long wings that bend. */
     TWO_AISLES("A 787-9 alike airliner", false, "787"),
     /** The largest with two engines, and six wheels to a leg. */
-    BIG_TWIN("A 777-300ER alike airliner", false, "777");
+    BIG_TWIN("A 777-300ER alike airliner", false, "777"),
+    /** The one with four engines and a hump. */
+    HUMPED("A 747-8 alike airliner", false, "747");
 
     private final String called;
     private final boolean roads;

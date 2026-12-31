@@ -39,6 +39,7 @@ class OnLegsTest {
     private static final int RATE = 120;
     private final Flying engine = new Flying();
     private boolean folding;
+    private boolean countering;
 
     private Sheet sheet() {
         final Section plain = new Section(5.7, 0, 0.28, 0.009, 0);
@@ -56,6 +57,9 @@ class OnLegsTest {
 
     private Leg leg(final double across, final double along, final boolean steers) {
         final Leg leg = new Leg(new Spot(across, 0.2, along), 0.2, 0.08, 0.15, steers, !steers);
+        if (countering && !steers) {
+            return leg.countering(0.4);
+        }
         return folding ? leg.folding(new Folds(new Spot(across, 0.9, along), new Spot(1, 0, 0), 1.5, 0.1)) : leg;
     }
 
@@ -79,6 +83,11 @@ class OnLegsTest {
         return now;
     }
 
+    /** How far to the right it points, of where it stood. */
+    private double turned(final Flight now) {
+        return Math.atan2(now.ahead().across(), now.ahead().along());
+    }
+
     private double pressed(final Flight now) {
         return now.rolls().stream().mapToDouble(Rolls::in).average().orElseThrow();
     }
@@ -100,6 +109,21 @@ class OnLegsTest {
         final Flight stops = held(rolls, new Controls(), 6);
         assertEquals(0, stops.moves().goes().length(), 0.05);
         assertTrue(Math.abs(stops.nought().across()) < 1.5, () -> "at " + stops.nought());
+    }
+
+    /** What is behind turned the other way in a sharp bend, it comes round sooner; going fast, it is left straight. */
+    @Test
+    void whatIsTurnedAgainstItsFrontWheelBringsItRoundSooner() {
+        final Controls round = new Controls(0, 0, 0.9, 0.3, 0, 0);
+        final double without = turned(held(stands(), round, 3));
+        countering = true;
+        final Flight turns = held(stands(), round, 3);
+        assertTrue(turned(turns) > 1.1 * without, () -> turned(turns) + " to " + without);
+        assertTrue(turns.rolls().getFirst().steered() < -0.05 && turns.rolls().getLast().steered() > 0.05);
+        final Flight fast = held(held(stands(), new Controls(0, 0, 0, 0.8, 0, 0), 7), new Controls(0, 0, 0.5, 0.8, 0,
+                0), 0.05);
+        assertTrue(fast.moves().goes().along() > 9, () -> "going " + fast.moves().goes());
+        assertEquals(0, fast.rolls().getFirst().steered(), 1e-9);
     }
 
     @Test

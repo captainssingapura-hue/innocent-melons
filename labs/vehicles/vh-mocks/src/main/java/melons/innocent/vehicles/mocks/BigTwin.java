@@ -69,8 +69,8 @@ record BigTwin() {
                         new Flown(180, 1, 1, 12, 10, 0.1, Math.toRadians(15), Math.toRadians(25), 1_500, 13_100), fed,
                         legs(), 2.5),
                 Optional.of(new Power(fed.limit(), 0, 1.9, 0)),
-                Stream.of(body(), new JetBoxes().engines(OUT, LOW, 2.1, 6.3, 12.9), surfaces(), wheels()).flatMap(
-                        List::stream).toList());
+                Stream.of(body(), new JetBoxes().engines(Block.Sort.BODY, "", OUT, LOW, 2.1, 6.3, 12.9), surfaces(),
+                        wheels()).flatMap( List::stream).toList());
     }
 
     private Feathered fan(final double out) {

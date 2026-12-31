@@ -132,6 +132,14 @@ public enum Design {
             return new Proxy(new Vehicles.Airliner(), new BigTwin().bigTwin(), Optional.empty(), new Spot(-0.53,
                     6.112, 31.189));
         }
+    },
+    /** The airliner with a hump. */
+    HUMPED("747-8 alike", "Four jets, a flight deck up in a hump, and four main legs, two of which steer.") {
+        @Override
+        public Proxy proxy() {
+            return new Proxy(new Vehicles.Airliner(), new Humped().humped(), Optional.empty(), new Spot(-0.53,
+                    8.352, 28.999));
+        }
     };
 
     private final String title;

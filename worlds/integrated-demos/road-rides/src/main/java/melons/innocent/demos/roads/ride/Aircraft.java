@@ -220,7 +220,7 @@ record Aircraft(Proxy of, Parted parts, Strips strips, boolean parked) implement
     @Override
     public Optional<DashboardSheet> dashboard() {
         return Optional.of(new Fitted(sheet().carried() instanceof Carried.OnWings, !of.gates().isEmpty(), hooks(),
-                sheet() .carried() instanceof Carried.OnWings by && by.fed() instanceof FanJet)
+                sheet().carried() instanceof Carried.OnWings by && by.fed() instanceof FanJet jet ? jet.many() : 0)
                 .sheet());
     }
 

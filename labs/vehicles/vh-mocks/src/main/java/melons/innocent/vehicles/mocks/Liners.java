@@ -1,6 +1,7 @@
 package melons.innocent.vehicles.mocks;
 
 import java.util.List;
+import java.util.Optional;
 
 import com.example.fxsuite.vulkan.space.Vec3;
 
@@ -68,5 +69,33 @@ record Liners() {
                         43, 30)), List.of(new Liner.Root(0.09, 1.52, 0.12), new Liner.Root(0.3, 0.88, 0.1)),
                 List.of(new Liner.Tip(0, 0, 0, 1, 0), new Liner.Tip(100, 12, 95, 0.7, 0), new Liner.Tip(195, 28, 235,
                         0.2, 0)), new Vec3(0, 733, -3_922));
+    }
+
+    /** That of the one with a hump, which its flight deck is in. */
+    Liner humped() {
+        final Tube hump = new Tube(List.of(new Tube.Ring(-250, 640, 120, 150), new Tube.Ring(100, 680, 215, 220), new
+                Tube.Ring(500, 718, 268, 270), new Tube.Ring(800, 734, 283, 285), new Tube.Ring(1_000, 737, 285, 288),
+                new Tube.Ring(2_520, 737, 285, 288), new Tube.Ring(2_801, 734, 262, 262), new Tube.Ring(2_921, 719, 226,
+                        220), new Tube.Ring(3_111, 660, 152, 128), new Tube.Ring(3_230, 590, 158, 126), new Tube.Ring(
+                                3_350, 520, 116, 88), new Tube.Ring(3_425, 490, 40, 30)));
+        final Tube main = new Tube(List.of(new Tube.Ring(-3_950, 660, 28, 40), new Tube.Ring(-3_300, 675, 135, 150), new
+                Tube.Ring(-2_600, 610, 225, 245), new Tube.Ring(-2_000, 555, 295, 308), new Tube.Ring(-1_450, 525, 325,
+                        325), new Tube.Ring(2_050, 525, 325, 325), new Tube.Ring(2_450, 500, 305, 262), new Tube.Ring(
+                                2_720, 468, 288, 228), new Tube.Ring(3_050, 450, 246, 202), new Tube.Ring(3_300, 442,
+                                        190, 172), new Tube.Ring(3_430, 436, 120, 114), new Tube.Ring(3_475, 432, 66,
+                                                64),
+                new Tube.Ring(3_490, 431, 8, 8)));
+        return new Liner(hump, new Vec3(0, 470, 1_376), 1.4,
+                List.of(new Rib(-1_150, 226, 315, 100, 220), new Rib(-720, 186, 425, 370, 392), new Rib(420, 186, 425,
+                        370, 392), new Rib(1_250, 186, 360, 215, 325), new Rib(1_700, 222, 315, 100, 220)),
+                List.of(new Rib(-3_250, 790, 834, 40, 15), new Rib(-2_850, 800, 896, 34, 10), new Rib(-2_450, 820, 898,
+                        24, 8), new Rib(-2_050, 845, 878, 10, 4)),
+                new Liner.Cabin(300, 2_600, 50.8, 17, List.of(1_250.0), 48, 3, 5), new Liner.Jet(390, 140),
+                List.of(new Liner.Wheels("left", 48, 62), new Liner.Wheels("right", 48, 62), new Liner.Wheels(
+                        "left body", 48, 62), new Liner.Wheels("right body", 48, 62), new Liner.Wheels("nose", 48, 36)),
+                List.of(new Liner.Root(0.11, 1.4, 0.12), new Liner.Root(0.33, 0.92, 0.1)),
+                List.of(new Liner.Tip(0, 0, 0, 1, 0), new Liner.Tip(95, 14, 118, 0.65, 0), new Liner.Tip(190, 30, 265,
+                        0.18, 0)), new Vec3(0, 660, -3_946), Optional.of(new Liner.Hull(main, new Liner.Cabin(-2_150,
+                                2_420, 50.8, 18, List.of(-2_270.0, -1_250.0, -150.0, 900.0, 2_250.0), 53, 2, 4))));
     }
 }

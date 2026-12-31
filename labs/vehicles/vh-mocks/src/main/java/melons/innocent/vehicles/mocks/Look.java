@@ -49,7 +49,8 @@ interface Look {
                         : has(mock, "cockpit") ? new Tumblers() : has(mock, "hold") ? new Freighters() : new Porters();
                 case Vehicles.Multicopter multicopter -> new Quadrotors(mock.engine().orElseGet(() -> new Engines().of(
                         kind).orElseThrow()));
-                case Vehicles.Airliner airliner -> new Airliners(has(mock, "long body") ? new Liners().bigTwin()
+                case Vehicles.Airliner airliner -> new Airliners(has(mock, "hump") ? new Liners().humped()
+                        : has(mock, "long body") ? new Liners().bigTwin()
                         : has(mock, "wide body") ? new Liners().twoAisles()
                         : new Liners().singleAisle());
                 case Vehicles.Airship airship -> new Airships();

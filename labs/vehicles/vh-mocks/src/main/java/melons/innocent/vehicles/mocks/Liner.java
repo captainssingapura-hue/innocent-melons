@@ -1,6 +1,7 @@
 package melons.innocent.vehicles.mocks;
 
 import java.util.List;
+import java.util.Optional;
 
 import com.example.fxsuite.vulkan.space.Vec3;
 
@@ -21,9 +22,26 @@ import com.example.fxsuite.vulkan.space.Vec3;
  *               of its depth back and of its thickness up, the first at the body and the next further out
  * @param tips   its wings' tips, cut by cut
  * @param tail   where the lamp at its tail is
+ * @param under  what its flight deck's body is only a hump on, if it is
  */
 record Liner(Tube tube, Vec3 deck, double roomy, List<Rib> belly, List<Rib> foot, Cabin cabin, Jet jet,
-             List<Wheels> wheels, List<Root> roots, List<Tip> tips, Vec3 tail) {
+             List<Wheels> wheels, List<Root> roots, List<Tip> tips, Vec3 tail, Optional<Hull> under) {
+
+    /** One without a hump. */
+    Liner(final Tube tube, final Vec3 deck, final double roomy, final List<Rib> belly, final List<Rib> foot,
+          final Cabin cabin, final Jet jet, final List<Wheels> wheels, final List<Root> roots, final List<Tip> tips,
+          final Vec3 tail) {
+        this(tube, deck, roomy, belly, foot, cabin, jet, wheels, roots, tips, tail, Optional.empty());
+    }
+
+    /**
+     * A body with a hump on it.
+     *
+     * @param tube  it
+     * @param cabin its windows and doors
+     */
+    record Hull(Tube tube, Cabin cabin) {
+    }
 
     /**
      * What is let into its sides.

@@ -113,6 +113,17 @@ class DashTest {
     }
 
     @Test
+    void fourJetsAreReadEachByItself() {
+        final AtDash at = new AtDash((Aircraft) new CarAsked().offRoad("747"));
+        at.flown(2);
+        final Map<String, Wire> wires = at.now().wires(0);
+        assertTrue(wires.get("fan 4").shows().share() > 0.2 && !wires.get("fails 4").shows().lit());
+        final List<String> all = new CarAsked().offRoad("747").dashboard().orElseThrow().panels().stream().flatMap(on ->
+                on.panel().fittings().stream()).map(Fitting::wired).toList();
+        assertTrue(all.containsAll(List.of("fan 3", "heat 4", "fails 3")) && !wires.containsKey("fan 5"));
+    }
+
+    @Test
     void besideWhatAHandWorksNothingIs() {
         final AtDash at = new AtDash(new Aircraft(new Vehicles.Aeroplane()));
         at.flown(1);

@@ -34,6 +34,10 @@ record Airliners(Liner liner) implements Look {
         final Tube tube = liner.tube();
         body(tube, to);
         windows(tube, to);
+        liner.under().ifPresent(hull -> {
+            to.put(Shape.Sort.BODY, "main body", hull.tube().skin((ring, corner) -> false));
+            rows("main deck's windows", "main deck's doors", hull.tube(), hull.cabin(), to);
+        });
         deck(to);
         final Wing wing = by.wings().getFirst();
         new Surfaces(wing, "wing", 0.13).drawn(to);
@@ -43,8 +47,8 @@ record Airliners(Liner liner) implements Look {
         tips(wing, to);
         final List<Mesh> pylons = new ArrayList<>();
         for (int k = 0; k < by.propellers().size(); k++) {
-            final FannedJet jet = new FannedJet(by.propellers().get(k).fan(), k == 0 ? "left engine" : "right engine",
-                    liner.jet().back(), liner.jet().front());
+            final FannedJet jet = new FannedJet(by.propellers().get(k).fan(), engine(k, by
+                    .propellers().size()), liner.jet().back(), liner.jet().front());
             jet.drawn(to);
             pylons.add(jet.pylon(high(wing, Math.abs(by.propellers().get(k).fan().at().across()))));
         }
@@ -54,6 +58,12 @@ record Airliners(Liner liner) implements Look {
             new Folding(by.legs().get(k), wheels.called(), wheels.wide(), wheels.apart()).drawn(to);
         }
         lamps(wing, to);
+    }
+
+    /** What the {@code k}th from the left is called, of so many. */
+    private String engine(final int k, final int many) {
+        final String side = 2 * k < many ? "left engine" : "right engine";
+        return many < 3 ? side : (k == 0 || k == many - 1 ? "outer " : "inner ") + side;
     }
 
     /** How high its wing is so far out, in centimetres. */
@@ -88,12 +98,12 @@ record Airliners(Liner liner) implements Look {
             frames.add(forms.bar(back.corner(corner, 0), back.corner(corner + 1, 0), 6));
         }
         to.put(Shape.Sort.BODY, "windows' frames", frames);
-        rows(tube, to);
+        rows("cabin's windows", "doors", tube, liner.cabin(), to);
     }
 
     /** Its cabin's windows and doors, down either side. */
-    private void rows(final Tube tube, final Shapes to) {
-        final Liner.Cabin cabin = liner.cabin();
+    private void rows(final String called, final String ways, final Tube tube, final Liner.Cabin cabin,
+                      final Shapes to) {
         final Forms forms = new Forms();
         final List<Mesh> panes = new ArrayList<>();
         for (double along = cabin.from(); along < cabin.to(); along += cabin.apart()) {
@@ -111,14 +121,14 @@ record Airliners(Liner liner) implements Look {
                         + 3), up + cabin.tall(), along + 12)));
             }
         }
-        to.put(Shape.Sort.GLASS, "cabin's windows", panes);
+        to.put(Shape.Sort.GLASS, called, panes);
         final List<Mesh> doors = new ArrayList<>();
         for (final double at : cabin.doors()) {
             doors.add(tube.patch(at - cabin.wide(), at + cabin.wide(), cabin.top(), cabin.foot(), 1.6));
             doors.add(tube.patch(at - cabin.wide(), at + cabin.wide(), Tube.CORNERS - cabin.foot(), Tube.CORNERS - cabin
                     .top(), 1.6));
         }
-        to.put(Shape.Sort.WING, "doors", doors);
+        to.put(Shape.Sort.WING, ways, doors);
     }
 
     private void deck(final Shapes to) {

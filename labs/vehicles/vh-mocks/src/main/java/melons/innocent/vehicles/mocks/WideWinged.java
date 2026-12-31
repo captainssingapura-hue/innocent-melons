@@ -66,8 +66,8 @@ record WideWinged() {
                         List.of(0.033, 0.167, 0.333, 0.5, 0.667, 0.833, 1.0)),
                         new Flown(180, 1, 1, 12, 10, 0.1, Math.toRadians(15), Math.toRadians(25), 1_500, 13_100), fed,
                         legs(), 2.5),
-                Optional.of(new Power(fed.limit(), 0, 0.88, 0)),
-                Stream.of(body(), new JetBoxes().engines(OUT, LOW, 1.85, 5, 10.4), surfaces(),
+                Optional.of(new Power(fed.limit(), 0, 1.4, 0)),
+                Stream.of(body(), new JetBoxes().engines(Block.Sort.BODY, "", OUT, LOW, 1.85, 5, 10.4), surfaces(),
                         wheels()).flatMap(List::stream).toList());
     }
 

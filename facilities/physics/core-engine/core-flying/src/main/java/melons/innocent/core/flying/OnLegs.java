@@ -31,6 +31,11 @@ final class OnLegs {
     /** How far the pedals turn a wheel they steer, in radians, going slowly; and how fast it goes for half of that. */
     private static final double STEERS = 0.6;
     private static final double HALF = 7;
+    /** One that counters does so from this much of the pedals on, going no faster than that, and less from so much
+     * slower. */
+    private static final double SHARP = 0.3;
+    private static final double SWIFT = 9;
+    private static final double SLOWER = 3;
     /** Rolling no faster than this, a wheel is held back by its brake as much as it goes. */
     private static final double HARDLY = 0.03;
     /** How quickly one that trails comes round to where it is drawn, for each of its radii it goes. */
@@ -130,7 +135,13 @@ final class OnLegs {
     /** How far it is steered to the right, going so fast: what is steered behind is turned the other way. */
     private double steers(final Leg leg, final Spot goes) {
         return leg.steers() ? Math.signum(leg.at().along()) * controls.yaw() * STEERS / (1 + Math.pow(goes.length()
-                / HALF, 2)) : 0;
+                / HALF, 2)) : leg.counters() > 0 ? -counters(goes) * leg.counters() * STEERS : 0;
+    }
+
+    /** How much one that counters is turned, of all it can be. */
+    private double counters(final Spot goes) {
+        return Math.signum(controls.yaw()) * Math.max(0, Math.abs(controls.yaw()) - SHARP) / (1 - SHARP) * Math.clamp((
+                SWIFT - goes.length()) / SLOWER, 0, 1);
     }
 
     /** How far to the right one that trails points, that pointed so far: soon where it is drawn, or straight back. */
