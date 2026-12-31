@@ -20,6 +20,9 @@ public record Hands(Figures of) {
     /** How quickly it comes to climb as it is to, and how fast its nose goes at the most. */
     private static final double BENDS = 0.9;
     private static final double NOSES = 0.12;
+    /** How easily it comes to that: one, never past it; and over how long it is seen how its way bends, in seconds. */
+    private static final double EASY = 0.8;
+    private static final double LATELY = 0.3;
     /** Going down faster than this near the ground, its nose is brought up faster. */
     private static final double SINKS = 3;
     private static final double HARDER = 1.6;
@@ -66,12 +69,14 @@ public record Hands(Figures of) {
         final double fast = Math.max(now.fast(), blown);
         final double hard = 0.5 * Air.USUAL * blown * blown;
         final double roll = roll(wanted, now, hard, fast);
-        final double pitch = pitch(wanted, now, hard, fast);
+        final double went = trims.went().orElse(now.path());
+        final double pitch = pitch(wanted, now, (now.path() - went) / LATELY, hard, fast);
         final double yaw = yaw(wanted, now, hard, fast);
         final double power = power(wanted, now);
         final Trims next = new Trims(found(trims.pitch(), pitch, FINDS * seconds), found(trims.roll(), roll, FINDS / 4
                 * seconds), found(trims.yaw(), yaw, FINDS / 2 * seconds), foundPower(trims.power(), power, (wanted
-                        .speed() - now.speed()) / wanted.speed(), seconds));
+                        .speed() - now.speed()) / wanted.speed(), seconds)).gone(went + (now.path() - went) * Math.min(
+                                1, seconds / LATELY));
         return new Does(new Controls(over(pitch + next.pitch()), over(roll + next.roll()), over(yaw + next.yaw()), Math
                 .clamp(power + next.power(), 0, 1), wanted.flaps(), 0), next);
     }
@@ -113,12 +118,17 @@ public record Hands(Figures of) {
                 .turned(hard).along();
     }
 
-    /** Its nose brought up as fast as bends its way to where it is to climb, and as it has to come up in a bend. */
-    private double pitch(final Wanted wanted, final Readings now, final double hard, final double fast) {
+    /**
+     * Its nose brought up as fast as bends its way to where it is to climb, and as it has to come up in a bend; held
+     * back while its way is {@code bent} there already, or what is long in coming after its nose would go past.
+     */
+    private double pitch(final Wanted wanted, final Readings now, final double bent, final double hard,
+                         final double fast) {
         final double path = Math.asin(Math.clamp(wanted.climbs() / fast, -0.5, 0.5));
         final double bends = G / fast * Math.tan(now.bank()) * Math.sin(now.bank());
-        final double noses = Math.clamp(BENDS * (path - now.path()), -NOSES, near(now) ? HARDER * NOSES : NOSES)
-                + bends;
+        final double eases = Math.max(0, 2 * EASY * Math.sqrt(BENDS * of.late(hard, fast)) - 1);
+        final double noses = Math.clamp(BENDS * (path - now.path()) - eases * bent, -NOSES, near(now) ? HARDER * NOSES
+                : NOSES) + bends;
         return (of.turning().across() * PITCHING * (noses - now.noses()) + hard * of.damps().across() * bends / fast)
                 / of.turned(hard).across();
     }

@@ -207,6 +207,7 @@ record RoughShown(Vec3 at, Vec3 middle, Turn turned, List<Of> wheels, double ste
                 case ROLL -> -one.side() * controls.roll();
                 case PITCH -> -controls.pitch();
                 case YAW -> -controls.yaw();
+                case SPOILS -> -controls.spoils();
             });
         }
     }

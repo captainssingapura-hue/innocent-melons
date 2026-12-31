@@ -10,11 +10,17 @@ package melons.innocent.core.wing;
  * @param tail  how far the whole of its tail is turned, where that turns: as the stick back would have it, one, or
  *              forward, less one
  */
-public record Levers(double pitch, double roll, double yaw, double flaps, double tail) {
+public record Levers(double pitch, double roll, double yaw, double flaps, double tail,
+                     double spoils) {
 
     /** With its tail as it was made. */
     public Levers(final double pitch, final double roll, final double yaw, final double flaps) {
         this(pitch, roll, yaw, flaps, 0);
+    }
+
+    /** With its spoilers shut. */
+    public Levers(final double pitch, final double roll, final double yaw, final double flaps, final double tail) {
+        this(pitch, roll, yaw, flaps, tail, 0);
     }
 
     /** How far what turns {@code strip}'s hinge moves it, more lift being more. */

@@ -19,8 +19,7 @@ public record Manager(Figures of) {
     private static final double IN = 15;
     private static final double NEARLY = 4;
     private static final double STRAIGHT = 0.05;
-    /** How tight it turns along the ground, how fast it goes there, and how slowly it comes to where it stands. */
-    private static final double TIGHT = 13;
+    /** How fast it goes along the ground, and how slowly it comes to where it stands. */
     private static final double TAXIES = 7;
     private static final double SLOWLY = 1.5;
     /** How long its power comes up for on its brakes, in seconds. */
@@ -32,6 +31,8 @@ public record Manager(Figures of) {
     /** How many times as fast as it would only just fly it lifts, and it comes in. */
     private static final double OFF = 1.1;
     private static final double NEARS = 1.3;
+    /** That where it is slippery, or it would float on far over the strip. */
+    private static final double NEARER = 1.23;
     /** Over the strip by this much it has left it, and by this much it may turn. */
     private static final double LEFT = 4;
     private static final double TURNS = 90;
@@ -42,6 +43,13 @@ public record Manager(Figures of) {
     /** How high over a strip the way straight in to it begins, and how far beyond its end it is aimed for. */
     private static final double FIX = 150;
     private static final double AIMS = 25;
+    /** Where it is slippery: that at the most, and as a share of how long the strip is; and how steeply it comes down
+     * on its way. */
+    private static final double FURTHER = 300;
+    private static final double SHARE = 0.08;
+    private static final double SHALLOW = Math.toRadians(2.8);
+    /** How long it comes straight in at the least, in seconds. */
+    private static final double STRAIGHT_IN = 75;
     /** How steeply it comes down on its way, and how far before the way in it goes level, and slows. */
     private static final double SINKS = Math.toRadians(4);
     private static final double LEVELS = 300;
@@ -140,7 +148,7 @@ public record Manager(Figures of) {
             return was.next(Phase.LINES_UP);
         }
         final Path path = was.path().orElseGet(() -> new Path(new Shortest(now.at(), now.heading(), from.at(IN), from
-                .heading(), TIGHT).pieces(), 0)).come(now.at());
+                .heading(), of.tight()).pieces(), 0)).come(now.at());
         return path.all(now.at()) < 0.5 ? new Journey(was.route()) : was.along(path);
     }
 
@@ -165,7 +173,7 @@ public record Manager(Figures of) {
     /** From where it is, as it goes, to the way straight in, and along that. */
     private Path path(final Route route, final Readings now) {
         final Airstrip.Way to = route.to();
-        final double out = FIX / Math.tan(to.use().glides()) - AIMS;
+        final double out = fix(route) / Math.tan(to.use().glides()) - aims(to);
         // as fast as it will truly go, and the wind behind it
         final double fast = route.speed() * now.fast() / Math.max(1, now.speed()) + now.wind().length();
         final double radius = fast * fast / (9.81 * Math.tan(LEANS * of.flown().banks()));
@@ -178,30 +186,49 @@ public record Manager(Figures of) {
     /** How high it is to be on its way: as high as it is to go, but where it has to come down to the way in. */
     private double high(final Journey journey, final Readings now) {
         final double left = journey.path().orElseThrow().left(now.at());
-        return Math.min(journey.route().high(), journey.route().to().from().up() + FIX + Math.max(0, left - LEVELS)
-                * Math.tan(SINKS));
+        return Math.min(journey.route().high(), journey.route().to().from().up() + fix(journey.route())
+                + Math.max(0, left - (of.slippery() ? slows(journey.route().speed()) : LEVELS)) * Math.tan(of
+                        .slippery() ? SHALLOW : SINKS));
+    }
+
+    /** How fast it comes in. */
+    private double in() {
+        return (of.slippery() ? NEARER : NEARS) * of.speeds().lands();
+    }
+
+    /** How high over the strip the way straight in to it begins: higher where it is slippery, no higher than it goes.
+     * */
+    private double fix(final Route route) {
+        final Airstrip.Way to = route.to();
+        return of.slippery() ? Math.min(Math.max(FIX, STRAIGHT_IN * in() * Math.tan(to.use().glides())), Math.max(FIX,
+                route.high() - to.from().up())) : FIX;
+    }
+
+    /** How far beyond its end it is aimed for. */
+    private double aims(final Airstrip.Way to) {
+        return of.slippery() ? Math.clamp(SHARE * to.far(), AIMS, FURTHER) : AIMS;
     }
 
     /** How high the slope it comes down is where it is. */
     private double slope(final Airstrip.Way to, final Readings now) {
-        return to.high(AIMS) + Math.max(0, AIMS - to.beyond(now.at())) * Math.tan(to.use().glides());
+        return to.high(aims(to)) + Math.max(0, aims(to) - to.beyond(now.at())) * Math.tan(to.use().glides());
     }
 
     private Held held(final Journey journey, final Readings now) {
         final Route route = journey.route();
-        final double in = NEARS * of.speeds().lands();
         return switch (journey.phase()) {
             case TAXIES, LINES_UP, RUNS, LIFTS, STOPS, CLIMBS -> new Held(left(journey).heading(), route.high(),
                     of.speeds().climbs());
             case GOES, SINKS -> new Held(way(journey, now), high(journey, now), journey.path().orElseThrow().left(now
-                    .at()) < slows(route.speed(), 1.15 * in) ? 1.15 * in : route.speed());
+                    .at()) < slows(route.speed()) ? 1.15 * in() : route.speed());
             case GLIDES -> new Held(way(journey, now), now.high(), of.speeds().climbs());
-            case COMES_IN, FLARES, ROLLS_OUT, STANDS -> new Held(route.to().heading(), slope(route.to(), now), in);
+            case COMES_IN, FLARES, ROLLS_OUT, STANDS -> new Held(route.to().heading(), slope(route.to(), now), in());
         };
     }
 
     /** How far before the way in it begins to go slower, as fast as it goes: no harder than the air alone slows it. */
-    private double slows(final double fast, final double to) {
+    private double slows(final double fast) {
+        final double to = 1.15 * in();
         return Math.max(SLOWS, (fast * fast - to * to) / 2 / SLOWED);
     }
 

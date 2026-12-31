@@ -74,6 +74,18 @@ public record Wings(List<Strip> strips) {
         return new Spot(Math.abs(way.across()), Math.abs(way.up()), Math.abs(way.along()));
     }
 
+    /** How much harder those that are not behind another lift for each radian it comes steeper at them, for each newton
+     * a square metre of the air's push. */
+    public double steeper() {
+        return strips.stream().filter(strip -> !strip.behind()).mapToDouble(strip -> strip.steeper() * Math.abs(strip
+                .faces().up())).sum();
+    }
+
+    /** Whether they have what spoils their lift. */
+    public boolean spoiled() {
+        return strips.stream().anyMatch(Strip::spoiled);
+    }
+
     /** How hard they hold it back from turning about each of its ways, for each radian a metre gone. */
     public Spot damps() {
         return strips.stream().map(Strip::damps).reduce(new Spot(0, 0, 0), Spot::plus);

@@ -25,6 +25,9 @@ final class OnWings implements Mover {
 
     /** How quickly a propeller comes to its speed, a second, with power, and how quickly it runs down with none. */
     private static final double COMES = 1.5;
+    /** How hard its jets are to work to hold it back, all of that turned ahead, and how much of their pull does. */
+    private static final double HARD = 0.75;
+    private static final double AHEAD = 0.35;
     private static final double RUNS_DOWN = 0.25;
     private static final double STOPS = 1;
     /** How many times as high as it is wide a wing still feels the ground, squared. */
@@ -87,13 +90,15 @@ final class OnWings implements Mover {
         body.pushed(body.way(does.pushed()));
         body.wrung(body.way(does.turned()));
         // a jet is told how far its lever is, and sees itself to what it can do for that
-        return supply instanceof Jets ? controls.power() * craft.watts() : each * turned.size() + readies;
+        return supply instanceof Jets ? Math.max(controls.power(), HARD * Math.max(0, 2 * controls.pushes() - 1))
+                * craft.watts() : each * turned.size() + readies;
     }
 
     /** {@code body} pulled by the {@code next}th of its {@code jets}, that behind {@code fan}. */
     private void streamed(final Body body, final Feathered fan, final Spin was, final Jets jets, final double seconds,
                           final List<Spin> next) {
-        final double pulls = jets.pulls(next.size());
+        // what is turned ahead holds it back, though less hard than it would pull
+        final double pulls = jets.pulls(next.size()) * (1 - (1 + AHEAD) * controls.pushes());
         final double turns = jets.turns(next.size()) * fan.turns();
         body.pushed(body.way(fan.fan().faces().times(pulls)), body.out(fan.fan().at()));
         next.add(new Spin(turns, was.round() + fan.fan().way() * turns * seconds, pulls));

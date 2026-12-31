@@ -93,7 +93,12 @@ public record Onboard(Figures of, By by, Held held, Wanted wanted, boolean turni
     /** A step of {@code seconds} on, flown {@code by} that, by hand as {@code moved}, going as {@code now}. */
     public Onboard stepped(final By next, final Moved moved, final Readings now, final double seconds) {
         final Onboard on = worked(next, moved, now, seconds);
-        return on.told(on.trims, on.controls.legged(legs(on.controls.flaps(), now)).tailed(tail(next, now, seconds)));
+        final Spoils spoils = new Spoils(of);
+        final Controls told = on.controls.flapped(new Stages(of.speeds().stops()).down(on.controls.flaps(), controls
+                .flaps())).legged(legs(on.controls.flaps(), now)).tailed(tail(next, now, seconds));
+        return on.told(on.trims, next == By.BARE && !now.rolling() ? told : told.pushing(spoils.pushes(told, now))
+                .spoiled(spoils.open(told,
+                controls, now, on.held.speed())));
     }
 
     /**
@@ -245,9 +250,9 @@ public record Onboard(Figures of, By by, Held held, Wanted wanted, boolean turni
         final Onboard flown = flown(By.EASED, new Held(now.heading(), now.high(), within(now.speed())), wants, false,
                 false, now, seconds);
         final Controls does = flown.controls;
-        return flown.told(new Trims(flown.trims.pitch(), flown.trims.roll(), flown.trims.yaw(), lever(moved, seconds)),
-                new Controls(does.pitch(), does.roll(), Math.clamp(does.yaw() + PEDALS * moved.yaw(), -1, 1), lever(
-                        moved, seconds), does.flaps(), braked(moved, now)));
+        return flown.told(flown.trims.powered(lever(moved, seconds)), new Controls(does.pitch(), does.roll(),
+                        Math.clamp(does.yaw() + PEDALS * moved.yaw(), -1, 1), lever( moved, seconds), does.flaps(),
+                                braked(moved, now)));
     }
 
     /**

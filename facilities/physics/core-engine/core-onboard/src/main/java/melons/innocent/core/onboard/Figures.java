@@ -24,7 +24,7 @@ import melons.innocent.core.vehicles.Flown;
  * @param bears   how many times its own weight its wings bear
  */
 public record Figures(double mass, Spot turning, Spot gives, double swings, Spot damps, Airspeeds speeds, Flown flown,
-                      Pulls pulls, double stands, double wheels, double bears) {
+                      Pulls pulls, double stands, double wheels, double bears, boolean spoiled, double steeper) {
 
     private static final double G = 9.81;
     /** How wide a turn there is room for, in metres, how much of what it leans at the most it leans in it, and how many
@@ -34,12 +34,16 @@ public record Figures(double mass, Spot turning, Spot gives, double swings, Spot
     private static final double FLIES = 1.35;
     /** How hard the air holds it back, slow, for how heavy it is. */
     private static final double HELD = 0.1;
+    /** How tight what is small turns along the ground, in metres; and how much wider than its wheels are apart. */
+    private static final double TIGHT = 13;
+    private static final double ROUNDS = 1.7;
 
     private Figures(final Craft craft, final MovedBy.Winged by) {
         this(craft.mass(), craft.turning(), by.wings().gives(), by.blown().map(one -> craft.mass() * G
                 * Math.sin(one.tilts()) * one.fan().at().length()).orElse(0.0), by.wings().damps(), by.speeds(),
                 craft.flown(), new Pulls(craft, by),
-                        new Stance(craft).pitch(), new Stance(craft).wheels(), by.bears());
+                        new Stance(craft).pitch(), new Stance(craft).wheels(), by.bears(), by.wings().spoiled(),
+                                by.wings().steeper());
     }
 
     /** Those of {@code craft}, which is an aeroplane. */
@@ -50,6 +54,22 @@ public record Figures(double mass, Spot turning, Spot gives, double swings, Spot
     /** How hard each control all the way over turns it, the air pushing so hard, in newtons a square metre. */
     Spot turned(final double hard) {
         return gives.times(hard).plus(new Spot(swings, 0, swings));
+    }
+
+    /** How tight it turns along the ground, in metres: no tighter than its wheels are apart allows. */
+    double tight() {
+        return Math.max(TIGHT, ROUNDS * Math.abs(wheels));
+    }
+
+    /** How long the way it goes is in coming after its nose, in seconds, the air pushing so hard: the heavier it is for
+     * its wings, and the slower, the longer. */
+    double late(final double hard, final double fast) {
+        return steeper > 0 ? mass * fast / hard / steeper : 0;
+    }
+
+    /** Whether it goes on far with its engines idling, and is long in slowing. */
+    boolean slippery() {
+        return pulls.jets().isPresent();
     }
 
     /** How fast it could climb by what its engines pull harder than it takes to go on, going as {@code now}. */

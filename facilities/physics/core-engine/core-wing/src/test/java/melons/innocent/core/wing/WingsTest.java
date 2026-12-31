@@ -89,12 +89,26 @@ class WingsTest {
     void aTailThatTurnsAsAWholeTurnsItsNoseAsItsStickDoes() {
         final Wings tailed = new Wings(strips().stream().map(strip -> new Strip(strip.at(), strip.faces(), strip
                 .ahead(), strip.area(), strip.chord(), strip.foil(), strip.ends(), strip.behind(), strip.hinged(), strip
-                        .washed(), strip.behind() ? 0.1 : 0)).toList());
+                        .washed(), strip.behind() ? 0.1 : 0, false)).toList());
         final Flow flow = new Flow(new Spot(0, 0, 40), new Spot(0, 0, 0), 1.225, List.of(0.0), 1);
         final double none = tailed.does(flow, NONE).turned().across();
         // positive about that way is its nose down
         assertTrue(tailed.does(flow, new Levers(0, 0, 0, 0, 1)).turned().across() < none);
         assertTrue(tailed.does(flow, new Levers(0, 0, 0, 0, -1)).turned().across() > none);
         assertEquals(none, wings.does(flow, new Levers(0, 0, 0, 0, 1)).turned().across(), 1e-6);
+    }
+
+    @Test
+    void whatSpoilsItsLiftOpenItLiftsLessAndIsHeldBackMore() {
+        final Wings spoiled = new Wings(strips().stream().map(strip -> new Strip(strip.at(), strip.faces(), strip
+                .ahead(), strip.area(), strip.chord(), strip.foil(), strip.ends(), strip.behind(), strip.hinged(), strip
+                        .washed(), 0, !strip.behind())).toList());
+        final Flow flow = new Flow(new Spot(0, -2, 40), new Spot(0, 0, 0), 1.225, List.of(0.0), 1);
+        final Levers open = new Levers(0, 0, 0, 0, 0, 1);
+        final Spot shut = spoiled.does(flow, NONE).pushed();
+        final Spot spoils = spoiled.does(flow, open).pushed();
+        assertTrue(spoils.up() < shut.up() / 2, () -> shut + " to " + spoils);
+        assertTrue(spoils.along() < shut.along() - 500, () -> shut + " to " + spoils);
+        assertEquals(shut.up(), wings.does(flow, open).pushed().up(), 1e-6);
     }
 }

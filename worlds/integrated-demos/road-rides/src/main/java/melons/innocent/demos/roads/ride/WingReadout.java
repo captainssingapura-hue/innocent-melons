@@ -31,10 +31,11 @@ record WingReadout() {
         final double foot = -0.94;
         final Controls controls = seen.now().controls();
         final List<String> lines = new ArrayList<>(List.of(seen.fed().petrol(), seen.fed().engine(),
-                String.format(Locale.ROOT, "Power %3.0f%%  ", 100 * controls.power()) + seen.fed().gives(seen.now())
+                String.format(Locale.ROOT, "Power %3.0f%%  ", 100 * controls.power()) + (controls.pushes() > 0.5
+                        ? "pushing back  " : "") + seen.fed().gives(seen.now())
                         + (folds(seen.now()) ? "" : "  " + lifting(seen.now()))));
         if (folds(seen.now())) {
-            lines.add(lifting(seen.now()) + legs(seen.now()));
+            lines.add(lifting(seen.now()) + legs(seen.now()) + spoils(seen.now()));
         }
         pilot.ramp().map(Ramp::said).ifPresent(lines::add);
         final double top = foot + lines.size() * LINE;
@@ -53,6 +54,12 @@ record WingReadout() {
 
     private boolean folds(final Flight now) {
         return now.craft().legs().stream().anyMatch(leg -> leg.leg().folds().isPresent());
+    }
+
+    /** How far its spoilers are open, where they are. */
+    private String spoils(final Flight now) {
+        final double open = now.controls().spoils();
+        return open > 0.05 ? String.format(Locale.ROOT, "  spoilers %3.0f%%", 100 * open) : "";
     }
 
     /** Where its legs are, that fold. */

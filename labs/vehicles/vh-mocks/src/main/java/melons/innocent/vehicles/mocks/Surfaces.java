@@ -12,6 +12,7 @@ import com.example.fxsuite.vulkan.form.Mesh;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.vehicles.Hinge;
 import melons.innocent.core.vehicles.Hung;
+import melons.innocent.core.vehicles.Spoilers;
 import melons.innocent.core.vehicles.Wing;
 
 /**
@@ -32,6 +33,8 @@ record Surfaces(Wing wing, String called, double thick) {
 
     /** How wide the gap before and beside what is hinged is, of how deep it is there and of how long it is. */
     private static final double GAP = 0.012;
+    /** Half how thick what lies on it is, in metres. */
+    private static final double PROUD = 0.02;
 
     void drawn(final Shapes to) {
         final List<Double> ends = new ArrayList<>(Stream.concat(Stream.of(0.0, 1.0), wing.hinges().stream().flatMap(
@@ -55,9 +58,31 @@ record Surfaces(Wing wing, String called, double thick) {
         final Hinge hinge = hung.hinge();
         final Vec3 at = vec(hung.at());
         final String side = !wing.both() ? "" : hung.side() > 0 ? "right " : "left ";
+        if (hinge.by() == Hinge.By.SPOILS) {
+            to.spinning(Shape.Sort.WING, side + called + "'s spoilers", List.of(plate(hung.side(), wing.spoils()
+                    .orElseThrow(), at)), at, Shape.Spins.SHAFT);
+            return;
+        }
         to.spinning(Shape.Sort.WING, side + called + "'s " + hinge.by().name().toLowerCase(Locale.ROOT), List.of(length(
                 hung.side(), hinge.from() + GAP / 2, hinge.to() - GAP / 2, 1 - hinge.deep(), 1, at)), at,
                 Shape.Spins.SHAFT);
+    }
+
+    /** What lies on its upper side, a little proud of it, seen from {@code by}. */
+    private Mesh plate(final int side, final Spoilers one, final Vec3 by) {
+        return new Slab(laid(side, one.from(), one, by), laid(side, one.to(), one, by)).mesh();
+    }
+
+    private List<Vec3> laid(final int side, final double share, final Spoilers one, final Vec3 by) {
+        final List<Vec3> all = new ArrayList<>();
+        final double last = one.starts() + one.deep();
+        for (final double[] corner : new double[][] {{one.starts(), PROUD}, {last, PROUD}, {last, -PROUD},
+                {one.starts(), -PROUD}}) {
+            final double deep = wing.deep(share);
+            all.add(vec(wing.sided(wing.at(share).plus(wing.ahead().times((0.25 - corner[0]) * deep)).plus(wing.faces()
+                    .times(thick / 2 * full(corner[0]) * deep + corner[1])), side)).minus(by));
+        }
+        return all;
     }
 
     /** From one share of the way to its tip to another, and from one of the way back to another, seen from {@code by}.

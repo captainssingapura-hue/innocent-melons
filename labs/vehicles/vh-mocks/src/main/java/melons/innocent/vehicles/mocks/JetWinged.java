@@ -20,6 +20,7 @@ import melons.innocent.core.vehicles.Power;
 import melons.innocent.core.vehicles.Section;
 import melons.innocent.core.vehicles.Sheet;
 import melons.innocent.core.vehicles.Weight;
+import melons.innocent.core.vehicles.Spoilers;
 import melons.innocent.core.vehicles.Wing;
 
 /** The sheets of what flies on swept wings by jets, in metres, kilograms, newtons and radians. */
@@ -57,7 +58,8 @@ record JetWinged() {
                 new Lump("left wing", 8_500, new Spot(-5.6, 2.5, -1)),
                 new Lump("right wing", 8_500, new Spot(5.6, 2.5, -1)),
                 new Lump("tail", 1_900, new Spot(0, 6, -17)))),
-                new Carried.OnWings(wings(), List.of(fan(-OUT), fan(OUT)), new Airspeeds(74, 61, 128, 150, 175, 0.79),
+                new Carried.OnWings(wings(), List.of(fan(-OUT), fan(OUT)), new Airspeeds(74, 61, 128, 150, 175, 0.79,
+                        List.of(0.025, 0.125, 0.25, 0.375, 0.625, 0.75, 1.0)),
                         new Flown(175, 1, 1, 12, 10, 0.1, Math.toRadians(15), Math.toRadians(25)), fed, legs(), 2.5),
                 Optional.of(new Power(fed.limit(), 0, 0.88, 0)),
                 Stream.of(body(), engines(), surfaces(), wheels()).flatMap(List::stream).toList());
@@ -86,7 +88,8 @@ record JetWinged() {
         return List.of(new Wing(new Spot(0, 2, 4.4), new Spot(REACH - TIPS, 3.9, 4.4 - 8.02), 5.75, 1.5,
                         Math.toRadians(1.8), wing, true, false, List.of(new Hinge(Hinge.By.FLAPS, 0.11, 0.72, 0.3,
                                 Math.toRadians(40), 0), new Hinge(Hinge.By.ROLL, 0.74, 0.97, 0.25, Math.toRadians(18),
-                                        Math.toRadians(24)))),
+                                        Math.toRadians(24)))).spoiled(new Spoilers(0.2, 0.7, 0.55, 0.12, Math
+                                                .toRadians(50))),
                 new Wing(new Spot(0, 4.75, -16.1), new Spot(7.17, 5.6, -20.24), 3.4, 1.16, Math.toRadians(-1), plain,
                         true, true, List.of(new Hinge(Hinge.By.PITCH, 0.12, 1, 0.3, Math.toRadians(22), Math.toRadians(
                                 28))), Math.toRadians(6)),

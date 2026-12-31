@@ -1,6 +1,7 @@
 package melons.innocent.demos.roads.ride;
 
 import java.util.List;
+import java.util.function.Predicate;
 
 import melons.innocent.core.air.Air;
 import melons.innocent.core.air.Weather;
@@ -17,10 +18,13 @@ import melons.innocent.core.free.Solids;
 import melons.innocent.core.index.Bounds;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.motion.Turn;
+import melons.innocent.core.onboard.Airstrip;
 import melons.innocent.core.onboard.By;
 import melons.innocent.core.onboard.Moved;
 import melons.innocent.core.onboard.Onboard;
+import melons.innocent.core.onboard.Phase;
 import melons.innocent.core.onboard.Readings;
+import melons.innocent.core.onboard.Route;
 import melons.innocent.core.scene.Frame;
 import melons.innocent.core.scene.Plain;
 import melons.innocent.core.scene.Scene;
@@ -44,13 +48,17 @@ class AirlinerTest {
 
     /** Flying level, so fast, that high over the sea and well clear of the ground. */
     private Flight going(final double fast, final double sea) {
-        final Craft craft = new FromSheet(sheet).craft();
+        return going(sheet, fast, sea);
+    }
+
+    private Flight going(final Sheet of, final double fast, final double sea) {
+        final Craft craft = new FromSheet(of).craft();
         final Scene level = new Scene().changes().rooted("land", new Plain(new Bounds(new Spot(-1e6, -1e3, -1e6), new
                 Spot(1e6, 0, 1e6))), new Frame()).scene();
-        final Round round = new Solids(level, new Spot(0, 0, 0), 9_000, "land"::equals, of -> new Hold(1, 0.1, 0.8, 0.1,
-                0.012, 0));
+        final Round round = new Solids(level, new Spot(0, 0, 0), 9_000, "land"::equals, one -> new Hold(1, 0.1, 0.8,
+                0.1, 0.012, 0));
         final Flight now = new Flight(craft, new Spot(0, 0, 0), new Turn(), 9.81, round).set(new Moves(new Spot(0, SEA,
-                0), new Turn(), new Spot(0, 0, fast), new Spot(0, 0, 0)), new Supply.Full(((Carried.OnWings) sheet
+                0), new Turn(), new Spot(0, 0, fast), new Spot(0, 0, 0)), new Supply.Full(((Carried.OnWings) of
                         .carried()).fed()).supply(), 9.81, round).in(round, new Air(new Weather().thick(sea), new
                                 Spot(0, 0, 0)));
         onboard = new Onboard(now);
@@ -88,9 +96,10 @@ class AirlinerTest {
     }
 
     @Test
-    void itIsLongInSlowingAndThenItsFlapsAndItsLegsComeDown() {
+    void itIsLongInSlowingItsSpoilersOpenAndThenItsFlapsAndItsLegsComeDown() {
         final Flight soon = flown(going(130, 0), new Moved(0, 0, 0, -1), List.of(), 10);
-        assertTrue(new Readings(soon).speed() > 122);
+        assertTrue(soon.controls().spoils() > 0.3 && new Readings(soon).speed() > 110, () -> "at " + new Readings(soon)
+                .speed());
         assertEquals(0, soon.controls().legs());
         final Flight slow = flown(flown(going(105, 0), new Moved(0, 0, 0, -1), List.of(), 30), new Moved(), List.of(),
                 15);
@@ -133,6 +142,48 @@ class AirlinerTest {
         now = flown(now, new Moved(1, 0, 0, 1), List.of(), 22);
         assertEquals(0, now.controls().legs());
         assertTrue(now.nought().up() > 80, "at " + now.nought().up());
+    }
+
+    /** As heavy as it may be, from a runway of 3,800 m and back to it. */
+    @Test
+    void itFliesAWholeFlightByItselfAndIsSetDownSoftlyAndStoppedInTime() {
+        final Sheet laden = sheet.laden();
+        final Craft.Standing stands = new FromSheet(laden).craft().standing();
+        final Flight set = going(laden, 1, 0);
+        final Flight still = set.set(new Moves(new Spot(0, stands.high(), 15), stands.turned()), set.supply(), 9.81, set
+                .round());
+        onboard = new Onboard(still);
+        final Flight ready = flown(still, new Moved(), List.of(), 1);
+        final Airstrip.Use use = new Airstrip.Use(Math.toRadians(3), true, true);
+        final Airstrip runway = new Airstrip("Main", new Spot(0, 0, 0), new Spot(0, 0, 3_800), 60, use, use);
+        final Airstrip.Way back = runway.way(false);
+        onboard = onboard.sent(new Route(runway.way(true), back, 450, 110), new Readings(ready));
+        final Flight up = until(ready, now -> !new Readings(now).rolling() && now.nought().along() > 200, 60);
+        assertEquals(2_000, new Readings(up).at().along(), 300);
+        final Flight low = until(up, now -> phase() == Phase.FLARES, 600);
+        final double sinks = new Readings(until(low, now -> new Readings(now).under().far() < 0.3, 40)).climbs();
+        assertTrue(sinks > -1.5 && sinks < 0, "at " + sinks);
+        final Flight rolls = until(low, now -> new Readings(now).speed() < 45, 60);
+        assertEquals(1, rolls.controls().spoils());
+        assertTrue(rolls.spins().getFirst().lifts() < -20_000, "its engines push it back");
+        final Readings stood = new Readings(until(rolls, now -> phase() == Phase.STANDS, 60));
+        assertEquals(0, back.beside(stood.at()), 1);
+        assertTrue(back.beyond(stood.at()) > 800 && back.beyond(stood.at()) < 1_800, () -> "stopped at " + stood.at());
+    }
+
+    private Phase phase() {
+        return onboard.journey().orElseThrow().phase();
+    }
+
+    /** Flown by itself till it is so, or that long. */
+    private Flight until(final Flight from, final Predicate<Flight> so, final double seconds) {
+        Flight now = from;
+        for (int k = 0; k < seconds * RATE && !so.test(now); k++) {
+            onboard = onboard.stepped(By.WHOLE, new Moved(), new Readings(now), 1.0 / RATE);
+            now = new Flying().simulated(now, new Tick(k, RATE), List.of(new Switched(true, List.of()), onboard
+                    .controls())).state();
+        }
+        return now;
     }
 
     @Test
