@@ -5,6 +5,7 @@ import melons.innocent.grounds.core.Grown;
 import melons.innocent.grounds.core.Housed;
 import melons.innocent.grounds.core.Refined;
 import melons.innocent.grounds.core.Relief;
+import melons.innocent.grounds.real.KeptLand;
 import melons.innocent.grounds.real.MappedWays;
 import melons.innocent.grounds.real.Place;
 import melons.innocent.grounds.real.RealLand;
@@ -36,7 +37,8 @@ class SilverstoneLandTest {
 
     @BeforeEach
     void fetched() {
-        Assumptions.assumeTrue(new Surveyed(place).had(), "the elevation cache has not the file");
+        Assumptions.assumeTrue(new Surveyed(place).had() && new KeptLand(place).had(),
+                "its heights are not in the cache, or its leaves have not been filled");
         land = new SilverstoneLand().land();
     }
 

@@ -1,5 +1,7 @@
 package melons.innocent.grounds.real;
 
+import melons.innocent.grounds.leaves.Cover;
+import melons.innocent.grounds.leaves.CoverGrid;
 import melons.innocent.grounds.core.Ground;
 import melons.innocent.grounds.core.Snowfall;
 
@@ -27,12 +29,11 @@ final class Covers {
     private final Edged edged;
     /** Whether the woods are bare: what lies under them is what fell from them, and no canopy. */
     private final boolean bare;
-    private final boolean mapped = !"rule".equals(System.getProperty("land.cover"));
     /** Whether snow lies: then all that is not too steep for it is under snow, but where there is water. */
     private final boolean snowed = new Snowfall().lies();
 
     /** Of {@code place}, its heights over {@code base} metres, by {@code seen}; its woods {@code bare}, or not. */
-    Covers(final Place place, final LandCover seen, final double base, final boolean bare) {
+    Covers(final Place place, final CoverGrid seen, final double base, final boolean bare) {
         this.covering = place.covering();
         this.rock = new BareRock(covering.stone());
         this.base = base;
@@ -48,7 +49,7 @@ final class Covers {
     /** What covers the very spot, on a land as high as {@code high} says. */
     Ground at(final double across, final double along, final double over, final double upward,
               final DoubleBinaryOperator high) {
-        final Cover said = mapped ? believed(edged.at(across, along), over, upward) : Cover.NONE;
+        final Cover said = believed(edged.at(across, along), over, upward);
         if (snowed && said != Cover.NONE && said != Cover.WATER) {
             return upward >= (said == Cover.TREES || said == Cover.MANGROVE ? CLIFF : STEEP) ? Ground.SNOW
                     : Ground.ROCK;
@@ -61,7 +62,7 @@ final class Covers {
 
     /** Whether the map has water at the very spot, and there can be. */
     boolean wet(final double across, final double along, final double over, final double upward) {
-        return mapped && upward >= HOLDS && believed(edged.at(across, along), over, upward) == Cover.WATER;
+        return upward >= HOLDS && believed(edged.at(across, along), over, upward) == Cover.WATER;
     }
 
     /** What the map has at a spot, but for what cannot be so there. */

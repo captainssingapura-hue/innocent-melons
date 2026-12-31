@@ -54,6 +54,17 @@ class DrawnTest {
     }
 
     @Test
+    void aPathTurnsWithinAFewMetresWhereARoadCannot() {
+        final Lanes narrow = new Lanes(1, 160, 20);
+        final End from = new End(new Pose(0, 0, 0, 0), new Grade(0), new Crossfall(0), new Curvature(0), narrow);
+        final End to = new End(new Pose(-1_000, 500, 0, 270), new Grade(0), new Crossfall(0), new Curvature(0), narrow);
+        final List<Corner> corner = List.of(new Corner(0, 500));
+        arrives(new Drawn("a road", from, to, corner, 0, 0, 0, 4, 0, 0));
+        final Drawn driven = new Drawn("a road", from, to, corner, 0, 0, 0, 30, 0, 0);
+        assertThrows(IllegalArgumentException.class, () -> driven.trace(flat -> List.of()));
+    }
+
+    @Test
     void itIsBankedInABendAndNotInAWideOne() {
         final List<Corner> corners = List.of(new Corner(0, 60_000), new Corner(-60_000, 60_000));
         for (final double wide : new double[] {10_000, 4_000}) {

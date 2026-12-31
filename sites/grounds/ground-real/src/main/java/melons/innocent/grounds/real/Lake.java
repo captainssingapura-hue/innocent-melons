@@ -1,5 +1,7 @@
 package melons.innocent.grounds.real;
 
+import melons.innocent.grounds.climate.Location;
+import melons.innocent.grounds.leaves.Tarn;
 import melons.innocent.grounds.core.Bowl;
 import melons.innocent.grounds.core.Dug;
 
@@ -21,6 +23,17 @@ public record Lake(String name, double north, double east, double length, double
                    double deepest) {
 
     private static final double CENTIMETRES = 100;
+
+    /** As the leaves of a land say it. */
+    Lake(final Tarn said) {
+        this(said.name(), said.middle().north(), said.middle().east(), said.length(), said.width(), said.way(), said
+                .surface(), said.deepest());
+    }
+
+    /** It as the leaves of a land say it. */
+    Tarn said() {
+        return new Tarn(name, new Location(north, east), length, width, way, surface, deepest);
+    }
 
     /** Its bed as it is dug in the land of {@code place}, whose height of nothing is {@code over} m over the sea. */
     public Dug bed(final Place place, final double over) {

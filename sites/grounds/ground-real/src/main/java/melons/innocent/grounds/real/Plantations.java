@@ -1,6 +1,7 @@
 package melons.innocent.grounds.real;
 
-import java.util.List;
+import melons.innocent.grounds.leaves.PlantedArea;
+import melons.innocent.grounds.leaves.PlantedAreas;
 
 /**
  * Where the trees of a place are oil palms that somebody planted. The land-cover map has a plantation as trees like any
@@ -11,9 +12,10 @@ final class Plantations {
 
     private final Squares squares;
 
-    Plantations(final Place place, final List<MappedWays.Way> ways) {
+    Plantations(final Place place, final PlantedAreas planted) {
         this.squares = new Squares(place);
-        ways.stream().filter(way -> way.sort() == MappedWays.Sort.PALMS).forEach(way -> squares.lay(way, 1));
+        planted.all().stream().filter(area -> area.with() == PlantedArea.Planting.OIL_PALMS).forEach(area -> squares
+                .filled(area.round(), 1));
     }
 
     /** Whether a tree at a spot is one of theirs. */

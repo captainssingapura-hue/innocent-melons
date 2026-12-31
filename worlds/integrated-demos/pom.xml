@@ -42,6 +42,7 @@
         <module>sepang</module>
         <module>silverstone</module>
         <module>the-ski-resort</module>
+        <module>the-leaves</module>
         <!-- A piece of the valley north of that ridge with everything on it: woods, fields, waters, a village. -->
         <module>the-mini-map</module>
         <!-- A walk with a map of its roads beside it; a variant of one of those that has a road: the ridge with that

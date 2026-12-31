@@ -1,5 +1,7 @@
 package melons.innocent.grounds.real;
 
+import melons.innocent.grounds.leaves.Cover;
+import melons.innocent.grounds.leaves.CoverGrid;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.plants.mocks.Growing;
 import melons.innocent.grounds.core.Grown;
@@ -21,7 +23,7 @@ import java.util.function.DoubleBinaryOperator;
  * @param bed   where the land bears anything low
  * @param bare  whether the woods are bare, as in winter: nothing stands under them then and nothing flowers
  */
-record LowPlants(Place place, LandCover cover, Bed bed, boolean bare) {
+record LowPlants(Place place, CoverGrid cover, Bed bed, boolean bare) {
 
     /** Whether the land bears anything low at a spot of it, so high and facing so much upward. */
     interface Bed {

@@ -1,8 +1,8 @@
 package melons.innocent.maps.real;
 
+import melons.innocent.grounds.leaves.NamedPeak;
 import melons.innocent.grounds.real.Mapped;
 import melons.innocent.grounds.real.Matched;
-import melons.innocent.grounds.real.Names;
 import melons.innocent.grounds.real.Place;
 import melons.innocent.grounds.real.RealLand;
 import melons.innocent.grounds.works.Base;
@@ -18,9 +18,6 @@ import melons.innocent.maps.land.Spot;
 import melons.innocent.tenancies.lettings.Lettings;
 import melons.innocent.towers.core.Generic;
 
-import java.io.IOException;
-import java.io.UncheckedIOException;
-import java.nio.file.Files;
 import java.util.List;
 
 /**
@@ -67,10 +64,12 @@ public record RealMap(RealLand real, Base base) {
 
     /** Its peaks by the names written there, in whatever letters; a summit's is found as a sign's is. */
     public Peaks written() {
-        final List<Names.Peak> written = fetched();
+        final List<NamedPeak> written = real.heights().leaves().peaks().all().stream().filter(peak -> !peak.written()
+                .isEmpty()).map(peak -> new NamedPeak(peak.at(), peak.written(), peak.written(), peak.metres()))
+                .toList();
         return new Peaks(base, new Matched(real.place(), written, real.heights().base()), written.stream().map(peak -> {
-            final Course.Point at = point(peak.north(), peak.east());
-            return new Spot(peak.name(), at.x(), at.z(), peak.metres());
+            final Course.Point at = point(peak.at().north(), peak.at().east());
+            return new Spot(peak.latin(), at.x(), at.z(), peak.metres());
         }).toList());
     }
 
@@ -99,18 +98,5 @@ public record RealMap(RealLand real, Base base) {
 
     private Chart topped(final Chart land, final Peaks peaks) {
         return land.with(peaks).credited(NAMES).with(new Composed(base));
-    }
-
-    /** The peaks' names where they have been fetched, and none where not: the map is then without them. */
-    private List<Names.Peak> fetched() {
-        final Names names = new Names(real.place());
-        if (!names.had()) {
-            return List.of();
-        }
-        try {
-            return new Written(Files.readString(names.file())).peaks();
-        } catch (final IOException failed) {
-            throw new UncheckedIOException(failed);
-        }
     }
 }

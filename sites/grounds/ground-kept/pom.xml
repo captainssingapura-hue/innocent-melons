@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>melons.innocent.grounds</groupId>
+        <artifactId>grounds</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>ground-kept</artifactId>
+    <packaging>jar</packaging>
+
+    <description>
+        The leaves of a land written to files and read from them again: what is a line or a word as text for people to
+        read, and what is a grid packed square by square. Whatever is read is taken for what it says and for nothing
+        more: a file that was cut short, changed or belongs to another filling is refused. It knows the leaves and
+        nothing of the land that is worked out from them, nor of where they were had from.
+    </description>
+
+    <dependencies>
+        <dependency>
+            <groupId>melons.innocent.grounds</groupId>
+            <artifactId>ground-leaves</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+</project>

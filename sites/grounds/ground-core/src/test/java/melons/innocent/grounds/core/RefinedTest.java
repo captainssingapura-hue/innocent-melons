@@ -26,7 +26,7 @@ class RefinedTest {
     }
 
     /** The slope measured finely over two kilometres each way: a wall 50 m high in it, and one spot that is a fault. */
-    private static final class Wall implements Refined.Finer {
+    private static final class Wall implements Refining.Finer {
 
         @Override
         public double high(final double across, final double along) {
@@ -43,8 +43,9 @@ class RefinedTest {
     }
 
     private final Slope slope = new Slope();
-    private final Refined refined = new Refined(slope, new Wall(), new Bounds(new Spot(-HALF, 0, -HALF),
+    private final Refining refining = new Refining(slope, new Wall(), new Bounds(new Spot(-HALF, 0, -HALF),
             new Spot(HALF, 0, HALF)), 200);
+    private final Refined refined = new Refined(slope, refining.grid(0));
 
     @Test
     void aWallBetweenTheLandsPointsStandsWhereItWasMeasured() {
@@ -68,7 +69,7 @@ class RefinedTest {
 
     @Test
     void aFaultOfTheMeasuringIsMendedFromWhatIsRoundIt() {
-        assertTrue(refined.mendedPoints() > 0);
+        assertTrue(refining.mendedPoints() > 0);
         assertEquals(slope.high(-40_000, 0), refined.high(-40_000, 0), 60);
         assertEquals(slope.high(-41_500, 300), refined.high(-41_500, 300), 60);
     }

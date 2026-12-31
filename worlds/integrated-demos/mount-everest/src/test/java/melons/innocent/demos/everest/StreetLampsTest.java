@@ -42,7 +42,7 @@ class StreetLampsTest {
 
     @BeforeAll
     void sitedOnce() {
-        Assumptions.assumeTrue(new Cached().has(), "the elevation cache has not the files");
+        Assumptions.assumeTrue(new Cached().has(), "Everest's leaves have not been filled");
         street = new Street();
         lamps = street.built().furniture().standing();
     }

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>melons.innocent.grounds</groupId>
+        <artifactId>grounds</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>ground-leaves</artifactId>
+    <packaging>jar</packaging>
+
+    <description>
+        What has to be known of a real place for its land to be worked out, and nothing of how: the leaves of the graph
+        that the land is, each an attribute with its kind of value, its unit, how far it matters and what it is where
+        nothing is said. The values are plain figures, words and lists. It knows no file and no function of the land's.
+    </description>
+
+    <dependencies>
+        <dependency>
+            <groupId>io.github.captainssingapura-hue.lang.ontology</groupId>
+            <artifactId>core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.core</groupId>
+            <artifactId>core-attributes</artifactId>
+        </dependency>
+        <!-- where on the Earth a place is, which its climate goes by too -->
+        <dependency>
+            <groupId>melons.innocent.grounds</groupId>
+            <artifactId>ground-climate</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+</project>

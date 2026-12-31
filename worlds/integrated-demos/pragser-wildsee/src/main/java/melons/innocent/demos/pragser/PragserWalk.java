@@ -5,15 +5,20 @@ import melons.innocent.grounds.works.Outing;
 
 import java.io.IOException;
 
-/** Pragser Wildsee, walked and flown over. */
+/** Pragser Wildsee with the path along its shore, walked and flown over. */
 public final class PragserWalk {
 
     public static void main(final String[] args) throws IOException {
         new PragserWalk().outing().run();
     }
 
+    /** The walk. */
+    public BaseWalk walk() {
+        return new BaseWalk(new PragserShoreBase().base());
+    }
+
     /** It made ready to go. */
     public Outing outing() {
-        return new BaseWalk(new PragserBase().base()).outing();
+        return walk().outing();
     }
 }

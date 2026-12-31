@@ -1,5 +1,7 @@
 package melons.innocent.maps.aotai.road;
 
+import melons.innocent.grounds.real.KeptLand;
+import melons.innocent.grounds.real.Place;
 import melons.innocent.grounds.works.Base;
 import melons.innocent.maps.aotai.AoTai;
 import melons.innocent.road.sections.End;
@@ -11,8 +13,6 @@ import melons.innocent.road.spec.Pose;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;
 
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -111,10 +111,7 @@ class WindingTest {
 
     @Test
     void itLiesOnTheLandOnceItHasComeDownToIt() {
-        final Path cache = Path.of(System.getProperty("elevation.cache", System.getProperty("user.home")
-                + "/.innocent-melons/elevation/copernicus-glo30"));
-        Assumptions.assumeTrue(Files.isRegularFile(cache.resolve("Copernicus_DSM_COG_10_N33_00_E107_00_DEM.tif")),
-                "the elevation cache has not the file");
+        Assumptions.assumeTrue(new KeptLand(new Place("aotai")).had(), "the ridge's leaves have not been filled");
         final Base ridge = new AoTai().chart().base();
         final OverLand over = new OverLand(ridge.natural(), ridge.called().datum());
         for (final Winding winding : windings) {

@@ -23,7 +23,7 @@ class CampTest {
         final Place where = new Place("everest");
         Assumptions.assumeTrue(elevation.has(where.southmost(), where.westmost()) && elevation.has(
                 where.northmost(), where.eastmost()), "the elevation cache has not the files");
-        final RealLand real = new RealLand(where);
+        final RealLand real = new Gathering(where).land(0);
         final Sited sited = new Camp(real).sited();
         assertEquals(1, sited.plots().size());
         final Sited.Plot plot = sited.plots().getFirst();

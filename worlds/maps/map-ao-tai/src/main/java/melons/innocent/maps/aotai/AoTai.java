@@ -1,8 +1,8 @@
 package melons.innocent.maps.aotai;
 
-import melons.innocent.demos.aotai.AoTaiLakes;
+import melons.innocent.demos.aotai.AoTaiBase;
 import melons.innocent.demos.aotai.OnAoTai;
-import melons.innocent.grounds.real.Place;
+import melons.innocent.grounds.real.KeptLand;
 import melons.innocent.grounds.real.RealLand;
 import melons.innocent.grounds.real.Start;
 import melons.innocent.maps.land.Chart;
@@ -30,7 +30,7 @@ public record AoTai(RealMap map, Peaks peaks, Profile crest) {
     private static final double TAI_EAST = 107.7652754;
 
     public AoTai() {
-        this(new RealLand(new Place("aotai"), new AoTaiLakes().all()));
+        this(new KeptLand(new AoTaiBase().place()).land(0));
     }
 
     private AoTai(final RealLand real) {

@@ -1,5 +1,7 @@
 package melons.innocent.grounds.real;
 
+import melons.innocent.grounds.climate.Location;
+import melons.innocent.grounds.leaves.RunningWater;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.grounds.core.Still;
 
@@ -18,9 +20,9 @@ import java.util.function.DoubleBinaryOperator;
  * first sight of the streams, not their model.
  *
  * @param place the place
- * @param all   the map's waters there
+ * @param all   the waters that run there
  */
-record Streams(Place place, List<MappedWaters.Water> all) {
+record Streams(Place place, List<RunningWater> all) {
 
     /** How far apart a line is walked, how far to either side the lowest ground is looked for, and how finely. */
     private static final double STEP = 800;
@@ -40,36 +42,38 @@ record Streams(Place place, List<MappedWaters.Water> all) {
      */
     List<Still.Lying> waters(final DoubleBinaryOperator high) {
         final List<Still.Lying> waters = new ArrayList<>();
-        for (final MappedWaters.Water water : all) {
-            if (water.lies() == MappedWaters.Lies.RUNNING) {
-                for (final List<Spot> run : runs(water)) {
-                    if (Thread.currentThread().isInterrupted()) {
-                        throw new CancellationException("the streams of " + place.name() + " are not wanted any more");
-                    }
-                    waters.addAll(laid(settled(run, high), water.sort()));
+        for (final RunningWater water : all) {
+            for (final List<Spot> run : runs(water)) {
+                if (Thread.currentThread().isInterrupted()) {
+                    throw new CancellationException("the streams of " + place.name() + " are not wanted any more");
                 }
+                waters.addAll(laid(settled(run, high), water.runs()));
             }
         }
         return waters;
     }
 
-    /** Half the width a water of a sort is taken to have, in centimetres. */
-    double half(final String sort) {
-        return "river".equals(sort) ? 400 : "stream".equals(sort) ? 120 : 80;
+    /** Half the width a water is taken to have, by what it runs as, in centimetres. */
+    double half(final RunningWater.Runs as) {
+        return switch (as) {
+            case RIVER -> 400;
+            case STREAM -> 120;
+            case DITCH -> 80;
+        };
     }
 
     /** How deep its middle is taken to be. */
-    double deep(final String sort) {
-        return "river".equals(sort) ? 150 : 50;
+    double deep(final RunningWater.Runs as) {
+        return as == RunningWater.Runs.RIVER ? 150 : 50;
     }
 
     /** A water's line within the place, a point every step, in as many runs as it leaves and enters the place. */
-    private List<List<Spot>> runs(final MappedWaters.Water water) {
+    private List<List<Spot>> runs(final RunningWater water) {
         final List<List<Spot>> runs = new ArrayList<>();
         List<Spot> run = new ArrayList<>();
         Spot before = null;
         double owed = 0;
-        for (final MappedWaters.At at : water.points()) {
+        for (final Location at : water.line()) {
             final Spot here = new Spot((at.east() - place.east()) * place.eastward() * 100, 0, (at.north() - place
                     .north()) * place.northward() * 100);
             final boolean within = Math.abs(here.across()) < place.wide() * 50 - REACH && Math.abs(here.along())
@@ -139,7 +143,7 @@ record Streams(Place place, List<MappedWaters.Water> all) {
     }
 
     /** A settled run as sheets: its top worked out from its lower end up, then two strips of pieces either side. */
-    private List<Still.Lying> laid(final List<Spot> run, final String sort) {
+    private List<Still.Lying> laid(final List<Spot> run, final RunningWater.Runs as) {
         final double[] top = new double[run.size()];
         for (int at = run.size() - 1; at >= 0; at--) {
             final double own = run.get(at).up() + LIFT;
@@ -149,9 +153,9 @@ record Streams(Place place, List<MappedWaters.Water> all) {
         for (int from = 0; from + 1 < run.size(); from += RUN) {
             final List<Still.Wet> pieces = new ArrayList<>();
             for (int at = from; at < Math.min(run.size() - 1, from + RUN); at++) {
-                for (final double side : new double[] {-half(sort), half(sort)}) {
+                for (final double side : new double[] {-half(as), half(as)}) {
                     pieces.add(new Still.Wet(List.of(edge(run, top, at, side), edge(run, top, at, 0), edge(run, top,
-                            at + 1, 0), edge(run, top, at + 1, side)), List.of(0.0, deep(sort), deep(sort), 0.0)));
+                            at + 1, 0), edge(run, top, at + 1, side)), List.of(0.0, deep(as), deep(as), 0.0)));
                 }
             }
             laid.add(new Still.Lying(edge(run, top, from, 0), pieces));

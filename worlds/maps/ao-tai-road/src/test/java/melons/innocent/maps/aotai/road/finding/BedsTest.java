@@ -4,6 +4,8 @@ import melons.innocent.grounds.core.Ground;
 import melons.innocent.grounds.core.Heights;
 import melons.innocent.grounds.core.Relief;
 import melons.innocent.grounds.core.Strip;
+import melons.innocent.grounds.real.KeptLand;
+import melons.innocent.grounds.real.Place;
 import melons.innocent.grounds.works.Base;
 import melons.innocent.grounds.works.under.BoxTunnel;
 import melons.innocent.grounds.works.under.Bridge;
@@ -28,8 +30,6 @@ import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -57,12 +57,7 @@ class BedsTest {
 
     @Test
     void everyGroundworkFitsItsSectionAndTheRidgeAndIsFoundAgain() {
-        final Path cache = Path.of(System.getProperty("elevation.cache", System.getProperty("user.home")
-                + "/.innocent-melons/elevation/copernicus-glo30"));
-        for (final String file : new String[] {"N33", "N34"}) {
-            Assumptions.assumeTrue(Files.isRegularFile(cache.resolve("Copernicus_DSM_COG_10_" + file
-                    + "_00_E107_00_DEM.tif")), "the elevation cache has not the files");
-        }
+        Assumptions.assumeTrue(new KeptLand(new Place("aotai")).had(), "the ridge's leaves have not been filled");
         final Base ridge = new AoTai().chart().base();
         final double datum = ridge.called().datum();
         final PiersClear clear = new PiersClear(new MapWorks(new RidgeRoads().map()));

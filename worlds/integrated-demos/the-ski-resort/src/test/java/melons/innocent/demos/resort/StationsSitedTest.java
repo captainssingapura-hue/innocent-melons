@@ -1,6 +1,7 @@
 package melons.innocent.demos.resort;
 
 import melons.innocent.core.motion.Spot;
+import melons.innocent.grounds.real.KeptLand;
 import melons.innocent.grounds.real.RealLand;
 import melons.innocent.grounds.real.Surveyed;
 import melons.innocent.grounds.works.Borne;
@@ -21,7 +22,8 @@ class StationsSitedTest {
     @Test
     void eachStationsGroundworkLevelsItsGroundDigsItsBayAndBearsItsPosts() throws IOException {
         final ResortOpen open = new ResortOpen();
-        assumeTrue(new Surveyed(open.place()).had(), "the resort's elevation is in the cache");
+        assumeTrue(new Surveyed(open.place()).had() && new KeptLand(open.place()).had(),
+                "its heights are not in the cache, or its leaves have not been filled");
         final RealLand land = new ResortBase().land();
         final ResortLifts lifts = new ResortLifts(open.place(), land.relief());
         final List<Sited.Asked> asked = lifts.stations(lifts.ropeways(List.of("帅索")));

@@ -1,5 +1,8 @@
 package melons.innocent.demos.aotai;
 
+import melons.innocent.grounds.leaves.LandLeaves;
+import melons.innocent.grounds.real.Gathering;
+import melons.innocent.grounds.real.KeptLand;
 import melons.innocent.grounds.real.Mapped;
 import melons.innocent.grounds.real.Place;
 import melons.innocent.grounds.real.RealLand;
@@ -18,9 +21,19 @@ public record AoTaiBase() {
     /** How many halvings finer than its points the land is drawn near the eye and walked on, unless said. */
     private static final int FINE = 5;
 
+    /** Where it is. */
+    public Place place() {
+        return new Place("aotai");
+    }
+
+    /** What its leaves are filled with, out of what was downloaded: all that is known of it, with its lakes. */
+    public LandLeaves leaves() {
+        return new Gathering(place()).sized(new AoTaiLakes().all()).leaves();
+    }
+
     /** Its land. */
     public RealLand land() {
-        return new RealLand(new Place("aotai"), new AoTaiLakes().all(), FINE);
+        return new KeptLand(place()).land(FINE);
     }
 
     public Base base() {

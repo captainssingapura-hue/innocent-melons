@@ -1,5 +1,7 @@
 package melons.innocent.maps.aotai.road;
 
+import melons.innocent.grounds.real.KeptLand;
+import melons.innocent.grounds.real.Place;
 import melons.innocent.maps.aotai.AoTai;
 import melons.innocent.maps.land.Profile;
 import melons.innocent.road.sections.End;
@@ -16,8 +18,6 @@ import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -155,7 +155,7 @@ class RidgeRoadsTest {
 
     @Test
     void overTheLandEachKeepsToItsSideOfTheCrestAndNearTheGround() {
-        Assumptions.assumeTrue(hasLand(), "the elevation cache has not the files");
+        Assumptions.assumeTrue(hasLand(), "the ridge's leaves have not been filled");
         final AoTai ridge = new AoTai();
         final OverLand over = new OverLand(ridge.chart().base().natural(), ridge.chart().base().called().datum());
         for (int k = 1; k <= many; k++) {
@@ -209,10 +209,7 @@ class RidgeRoadsTest {
     }
 
     private boolean hasLand() {
-        final Path cache = Path.of(System.getProperty("elevation.cache", System.getProperty("user.home")
-                + "/.innocent-melons/elevation/copernicus-glo30"));
-        return Files.isRegularFile(cache.resolve("Copernicus_DSM_COG_10_N33_00_E107_00_DEM.tif")) && Files
-                .isRegularFile(cache.resolve("Copernicus_DSM_COG_10_N34_00_E107_00_DEM.tif"));
+        return new KeptLand(new Place("aotai")).had();
     }
 
     private MapChecks checks(final MapWorks works) {
@@ -225,7 +222,7 @@ class RidgeRoadsTest {
         final Trace round = turn.turned("round");
         meets(turn.westward(false), round.from());
         meets(turn.westward(true), out(round));
-        Assumptions.assumeTrue(hasLand(), "the elevation cache has not the files");
+        Assumptions.assumeTrue(hasLand(), "the ridge's leaves have not been filled");
         final AoTai ridge = new AoTai();
         final Profile.Stop top = ridge.crest().stops().getLast();
         final Deck deck = new OverLand(ridge.chart().base().natural(), ridge.chart().base().called().datum()).deck(

@@ -62,7 +62,7 @@ class ReflectionCostsTest {
         final Place where = new Place("everest");
         Assumptions.assumeTrue(elevation.has(where.southmost(), where.westmost()) && elevation.has(
                 where.northmost(), where.eastmost()), "the elevation cache has not the files");
-        final RealLand real = new RealLand(where);
+        final RealLand real = new Gathering(where).land(0);
         final double[] summit = real.heights().summit();
         final Vec3 eye = new Vec3(summit[0] - 600_000, summit[1] - 150_000, summit[2] - 600_000);
         final Daylight day = new Daylight();
@@ -162,7 +162,7 @@ class ReflectionCostsTest {
         final Place where = new Place("everest");
         Assumptions.assumeTrue(elevation.has(where.southmost(), where.westmost()) && elevation.has(
                 where.northmost(), where.eastmost()), "the elevation cache has not the files");
-        final RealLand real = new RealLand(where);
+        final RealLand real = new Gathering(where).land(0);
         final Composed composed = new Composed(new Camp(real).sited());
         final InScene setting = new InScene(composed.scene(), false);
         final Vec3 eye = new Vec3(-667_200, 231_600, 174_000);

@@ -24,9 +24,4 @@ record RuledTallness(double line, DoubleBinaryOperator land) implements Tallness
         final double under = Math.clamp((line - land.applyAsDouble(east, north)) / LESSENS, 0, 1);
         return OptionalDouble.of(LAST + (GROWN - LAST) * under);
     }
-
-    @Override
-    public boolean measured() {
-        return false;
-    }
 }

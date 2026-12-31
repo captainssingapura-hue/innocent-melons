@@ -1,5 +1,9 @@
 package melons.innocent.grounds.real;
 
+import melons.innocent.grounds.leaves.CoverGrid;
+import melons.innocent.grounds.leaves.Numbers;
+import java.util.stream.IntStream;
+import melons.innocent.grounds.leaves.Cover;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Locale;
@@ -17,6 +21,8 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class LandCover {
 
     private static final int DEGREES = 3;
+    /** How far round a place its cover is wanted too, in metres: an edge wanders, and a block looks over its own. */
+    private static final double ROUND = 500;
 
     private final Path cache = Path.of(System.getProperty("cover.cache", Path.of(System.getProperty("user.home"),
             ".innocent-melons", "cover", "esa-worldcover").toString()));
@@ -44,6 +50,25 @@ public final class LandCover {
     /** Whether the file that holds a latitude and longitude is there. */
     public boolean had(final double north, final double east) {
         return Files.isRegularFile(file(north, east));
+    }
+
+    /** All of a place and a little round it, as a leaf of its land; nothing known, where its file is not there. */
+    CoverGrid over(final Place place) {
+        if (!had(place.north(), place.east())) {
+            return new CoverGrid();
+        }
+        final int west = square(place.east(-place.wide() / 2 - ROUND));
+        final int south = square(place.north(-place.deep() / 2 - ROUND));
+        final int columns = square(place.east(place.wide() / 2 + ROUND)) + 1 - west;
+        final int rows = square(place.north(place.deep() / 2 + ROUND)) + 1 - south;
+        final byte[] written = new byte[columns * rows];
+        IntStream.range(0, written.length).parallel().forEach(at -> written[at] = (byte) at((south + at / columns + 0.5)
+                / CoverGrid.SQUARES, (west + at % columns + 0.5) / CoverGrid.SQUARES).written());
+        return new CoverGrid(west, south, columns, rows, new Numbers(written));
+    }
+
+    private int square(final double degrees) {
+        return (int) Math.floor(degrees * CoverGrid.SQUARES);
     }
 
     /** What covers a spot; none, where its file is not there or the map says nothing. */

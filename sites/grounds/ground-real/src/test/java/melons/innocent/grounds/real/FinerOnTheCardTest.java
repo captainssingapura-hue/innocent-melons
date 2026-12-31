@@ -100,7 +100,7 @@ class FinerOnTheCardTest {
         final Place place = new Place("aotai");
         Assumptions.assumeTrue(elevation.has(place.southmost(), place.westmost()) && elevation.has(
                 place.northmost(), place.eastmost()), "the elevation cache has not the files");
-        final Sampled heights = new Sampled(place, 3_125, elevation);
+        final Sampled heights = new Sampled(new Gathering(place).leaves());
         final RealLand fine = new RealLand(place, heights, Integer.getInteger("land.fine", 5));
         final List<Eye> eyes = eyes(fine.relief(), (Smoothed) fine.shape());
         final Optional<Path> pictures = Optional.ofNullable(System.getProperty("bench.pictures")).map(Path::of);

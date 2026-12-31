@@ -11,6 +11,7 @@ import com.example.fxsuite.vulkan.space.Vec3;
 import com.example.fxsuite.vulkan.view.Camera;
 import com.example.fxsuite.vulkan.worked.Picture;
 import melons.innocent.grounds.real.Cut;
+import melons.innocent.grounds.real.KeptLand;
 import melons.innocent.grounds.real.Mapped;
 import melons.innocent.grounds.real.RealLand;
 import melons.innocent.grounds.real.Valley;
@@ -41,7 +42,7 @@ class WinterMeasuredOnTheCardTest {
     void theWoodsFromWhereItIsAsked() throws IOException {
         Assumptions.assumeTrue(Boolean.getBoolean("bench.measure"), "run with -Dbench.measure=true");
         final String[] cut = System.getProperty("winter.cut", "").split(",");
-        final RealLand real = cut.length < 3 ? new RealLand(new Valley().place(), List.of(), 5) : new Cut(new Valley()
+        final RealLand real = cut.length < 3 ? new KeptLand(new Valley().place()).land(5) : new Cut(new Valley()
                 .place(), "a hillside", Double.parseDouble(cut[0]), Double.parseDouble(cut[1]),
                         Double.parseDouble(cut[2]),
                 Double.parseDouble(cut[2])).land(5);

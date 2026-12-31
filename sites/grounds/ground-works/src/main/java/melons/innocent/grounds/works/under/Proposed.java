@@ -22,15 +22,21 @@ import java.util.Optional;
  * @param land     the land as it lies
  * @param datum    how high over the sea the land's height of nothing is, in centimetres
  * @param taken    what its earth is to keep off where it is banked up
+ * @param gentle   how far out any of its sides goes, in metres, before a steeper one is tried there
  */
-public record Proposed(String name, List<Part> supports, List<Strip> under, Relief land, double datum, Taken taken) {
+public record Proposed(String name, List<Part> supports, List<Strip> under, Relief land, double datum, Taken taken,
+                       double gentle) {
 
     private static final double METRE = 100;
-    /** How steep its sides are, gentle before steep: as much up as out, or rock, or a wall; and banked up likewise. */
+    private static final double GENTLE = 20;
+    /**
+     * How steep its sides are, gentle before steep: as much up as out, or rock, or a wall, or hewn all but upright in
+     * the foot of a cliff; and banked up likewise, at the steepest with a wall laid of stones.
+     */
     private static final List<Tried.Lean> DUG = List.of(new Tried.Lean(1, 20), new Tried.Lean(2, 20), new Tried.Lean(4,
-            20));
+            20), new Tried.Lean(12, 3));
     private static final List<Tried.Lean> BANKED = List.of(new Tried.Lean(0.667, 20), new Tried.Lean(1, 15), new Tried
-            .Lean(4, 20));
+            .Lean(4, 20), new Tried.Lean(12, 3));
     /** How far past the land its sides go, so that they surely meet it, in centimetres. */
     private static final double PAST = 30;
     /** How far apart along it its sides are told at most. */
@@ -39,6 +45,12 @@ public record Proposed(String name, List<Part> supports, List<Strip> under, Reli
     /** How far apart its sides are looked at for what they are to keep off, along them and out, in centimetres. */
     private static final double LOOKED = 100;
 
+    /** One with sides as gentle as those of any road. */
+    public Proposed(final String name, final List<Part> supports, final List<Strip> under, final Relief land,
+                    final double datum, final Taken taken) {
+        this(name, supports, under, land, datum, taken, GENTLE);
+    }
+
     /** One with nothing else near it. */
     public Proposed(final String name, final List<Part> supports, final List<Strip> under, final Relief land,
                     final double datum) {
@@ -46,15 +58,15 @@ public record Proposed(String name, List<Part> supports, List<Strip> under, Reli
     }
 
     public Earthwork found() {
-        final Strip bed = new Bed(work(new double[] {0}, new Tried(DUG, 1), new Tried(BANKED, 1), 1), under).strip();
+        final Strip bed = new Bed(work(new double[] {0}, tried(DUG, 1), tried(BANKED, 1), 1), under).strip();
         final List<Double> along = bed.along();
         final int many = (int) Math.max(1, Math.ceil(along.getLast() / METRE / APART)) + 1;
         final double[] told = new double[many];
         for (int k = 0; k < many; k++) {
             told[k] = Math.rint(along.getLast() / METRE * k / (many - 1) * 10) / 10;
         }
-        final Tried dug = new Tried(DUG, many);
-        final Tried banked = new Tried(BANKED, many);
+        final Tried dug = tried(DUG, many);
+        final Tried banked = tried(BANKED, many);
         settle(bed, told, dug, banked, dug, 1);
         settle(bed, told, dug, banked, banked, -1);
         for (boolean[][] over = over(bed, told, dug, banked); any(over[0]) || any(over[1]); over = over(bed, told, dug,
@@ -67,6 +79,11 @@ public record Proposed(String name, List<Part> supports, List<Strip> under, Reli
             high = Math.max(high, new Rim(land, datum).over(corner));
         }
         return work(told, dug, banked, Math.ceil(high / METRE) + 1);
+    }
+
+    private Tried tried(final List<Tried.Lean> leans, final int places) {
+        return new Tried(leans.stream().map(lean -> new Tried.Lean(lean.steep(), Math.min(gentle, lean.furthest())))
+                .toList(), places);
     }
 
     /** Goes on with {@code sides} wherever they do not meet the land, until they do everywhere. */

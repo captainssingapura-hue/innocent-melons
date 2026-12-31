@@ -1,7 +1,10 @@
 package melons.innocent.demos.silverstone;
 
+import melons.innocent.grounds.leaves.LandLeaves;
 import melons.innocent.grounds.real.Covering;
 import melons.innocent.grounds.real.Farming;
+import melons.innocent.grounds.real.Gathering;
+import melons.innocent.grounds.real.KeptLand;
 import melons.innocent.grounds.real.Place;
 import melons.innocent.grounds.real.RealLand;
 import melons.innocent.grounds.real.Stone;
@@ -30,11 +33,19 @@ public record SilverstoneLand() {
     }
 
     /**
+     * What its leaves are filled with, out of what was downloaded: all that is known of it, with its country's own
+     * survey of its ground.
+     */
+    public LandLeaves leaves() {
+        return new Gathering(place()).surveyed(FINE).leaves();
+    }
+
+    /**
      * Its land: as it is measured, made smooth between the points, and round the circuit as finely as the country has
      * surveyed it, the banks beside the track and the bed it lies in among it; with no circuit on it yet.
      */
     public RealLand land() {
-        return new RealLand(place(), FINE).refined();
+        return new KeptLand(place()).land(FINE);
     }
 
     /** Where a walk of it begins: 120 m over the south end of where the circuit is, facing north along it. */

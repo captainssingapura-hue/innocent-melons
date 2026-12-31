@@ -1,5 +1,8 @@
 package melons.innocent.grounds.real;
 
+import melons.innocent.grounds.leaves.Cover;
+import melons.innocent.grounds.leaves.PlantedArea;
+import melons.innocent.grounds.leaves.PlantedAreas;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -66,7 +69,9 @@ class MappedWaysTest {
 
     @Test
     void aTreeIsAPalmWithinAPlantationAndNowhereElse() {
-        final Plantations palms = new Plantations(place, ways());
+        final Plantations palms = new Plantations(place, new PlantedAreas(ways().stream().filter(way -> way.sort()
+                == MappedWays.Sort.PALMS).map(way -> new PlantedArea(PlantedArea.Planting.OIL_PALMS, way.points()
+                        .stream().map(MappedWaters.At::location).toList())).toList()));
         assertTrue(palms.at(place.north(700), place.east(300)));
         assertFalse(palms.at(place.north(700), place.east(450)));
         assertFalse(palms.at(place.north(1), place.east(0)));

@@ -1,6 +1,9 @@
 package melons.innocent.demos.pragser;
 
+import melons.innocent.grounds.leaves.LandLeaves;
 import melons.innocent.grounds.real.Covering;
+import melons.innocent.grounds.real.Gathering;
+import melons.innocent.grounds.real.KeptLand;
 import melons.innocent.grounds.real.Place;
 import melons.innocent.grounds.real.RealLand;
 import melons.innocent.grounds.real.Sounded;
@@ -41,11 +44,19 @@ public record PragserWildsee() {
     }
 
     /**
+     * What its leaves are filled with, out of what was downloaded: all that is known of it, with the province's own
+     * survey of its ground and the depth of its lake.
+     */
+    public LandLeaves leaves() {
+        return new Gathering(place()).surveyed(FINE).sounded(List.of(LAKE)).leaves();
+    }
+
+    /**
      * Its land: as it is measured, made smooth between the points, and round the lake as finely as the province has
      * surveyed it; with the lake and its bed in it.
      */
     public RealLand land() {
-        return new RealLand(place(), FINE).refined().laked(List.of(LAKE));
+        return new KeptLand(place()).land(FINE);
     }
 
     /** Where a walk of it begins: 60 m over the lake's north end, facing the Seekofel down the length of it. */

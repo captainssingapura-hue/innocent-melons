@@ -2,8 +2,7 @@ package melons.innocent.grounds.pieces;
 
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.grounds.core.Relief;
-import melons.innocent.grounds.real.LandCover;
-import melons.innocent.grounds.real.MappedWaters;
+import melons.innocent.grounds.real.KeptLand;
 import melons.innocent.grounds.real.Place;
 import melons.innocent.grounds.real.Valley;
 import melons.innocent.grounds.works.Opened;
@@ -48,8 +47,7 @@ class SiblingsTest {
     @Test
     void eachJoinsTheNextAtTheVerySameHeightAllAlongTheirEdgeAndAllStandOnOneFoot() {
         final Place valley = new Valley().place();
-        Assumptions.assumeTrue(new MappedWaters(valley).had() && new LandCover().had(valley.north(), valley.east()),
-                "the valley's data is not in the cache");
+        Assumptions.assumeTrue(new KeptLand(valley).had(), "the valley's leaves have not been filled");
         final Map<Siblings.At, Opened> all = new Siblings(new Piece(Cutting.HILL, 250, Set.of()), 1).opened();
         final Relief middle = land(all, 0, 0);
         for (double along = -12_500; along <= 12_500; along += 625) {

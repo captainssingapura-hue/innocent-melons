@@ -1,5 +1,10 @@
 package melons.innocent.grounds.real;
 
+import melons.innocent.grounds.climate.Location;
+import melons.innocent.grounds.leaves.Cover;
+import melons.innocent.grounds.leaves.CoverGrid;
+import melons.innocent.grounds.leaves.PlantedArea;
+import melons.innocent.grounds.leaves.PlantedAreas;
 import melons.innocent.plants.mocks.Growing;
 import melons.innocent.grounds.core.Grown;
 import org.junit.jupiter.api.Assumptions;
@@ -20,11 +25,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class FieldsTest {
 
     private final Place place = new Place("valley", 34.055, 107.56, 8_000, 4_000, new Covering(9_999, 3_500, 3_300));
-    private final LandCover cover = new LandCover();
+    private final CoverGrid cover = new LandCover().over(place);
 
     @Test
     void theValleyHasTreesFieldsOfEveryCropAndGrassTheSameEveryTimeAndNothingOnACliff() {
-        Assumptions.assumeTrue(cover.had(place.north(), place.east()), "the land-cover file is not in the cache");
+        Assumptions.assumeTrue(cover.known(), "the land-cover file is not in the cache");
         final List<Grown> grown = new Fields(place, cover, 1_000).grown((across, along) -> 0);
         final Map<Growing, Integer> counted = new EnumMap<>(Growing.class);
         grown.forEach(one -> counted.merge(one.sort(), 1, Integer::sum));
@@ -43,7 +48,7 @@ class FieldsTest {
 
     @Test
     void whatIsWildLiesInPatchesOfItsOwnUnderTheTreesAndAtTheirEdgesAndNowhereTheBedBearsNothing() {
-        Assumptions.assumeTrue(cover.had(place.north(), place.east()), "the land-cover file is not in the cache");
+        Assumptions.assumeTrue(cover.known(), "the land-cover file is not in the cache");
         final Fields fields = new Fields(place, cover, 1_000);
         final Set<Grown> all = fields.grown((across, along) -> 0).stream().filter(one -> !one.sort().tree()).filter(
                 one -> Math.abs(one.foot().across() - 40_000) <= 60_000 && Math.abs(one.foot().along()) <= 60_000)
@@ -77,7 +82,7 @@ class FieldsTest {
 
     @Test
     void alpineWoodsAreSpruceWithMoreLarchTheHigherAndStandCloser() {
-        Assumptions.assumeTrue(cover.had(place.north(), place.east()), "the land-cover file is not in the cache");
+        Assumptions.assumeTrue(cover.known(), "the land-cover file is not in the cache");
         final Map<Growing, Integer> low = alpine(1_300);
         final Map<Growing, Integer> high = alpine(2_300);
         assertEquals(Set.of(Growing.SPRUCE, Growing.LARCH), low.keySet());
@@ -100,11 +105,11 @@ class FieldsTest {
 
     @Test
     void wherePalmsArePlantedATreeIsOneAndStandsInLineWithItsRow() {
-        Assumptions.assumeTrue(cover.had(place.north(), place.east()), "the land-cover file is not in the cache");
-        final MappedWays.Way all = new MappedWays.Way(MappedWays.Sort.PALMS, 0, List.of(at(0, -2_000), at(4_000,
-                -2_000), at(4_000, 2_000), at(0, 2_000)));
+        Assumptions.assumeTrue(cover.known(), "the land-cover file is not in the cache");
+        final PlantedAreas all = new PlantedAreas(List.of(new PlantedArea(PlantedArea.Planting.OIL_PALMS, List.of(at(0,
+                -2_000), at(4_000, -2_000), at(4_000, 2_000), at(0, 2_000)))));
         final Fields fields = new Fields(place, cover, 1_000, Optional.empty(), new LowPlants(place, cover, (across,
-                along, high, upward) -> true, false), Optional.of(new Plantations(place, List.of(all))));
+                along, high, upward) -> true, false), Optional.of(new Plantations(place, all)));
         final List<Grown> trees = fields.trees(0, 0, 200_000, (across, along) -> 0);
         final List<Grown> palms = trees.stream().filter(tree -> tree.sort() == Growing.OIL_PALM).toList();
         assertTrue(palms.size() > 100 && palms.size() < trees.size(), palms.size() + " of " + trees.size());
@@ -115,6 +120,6 @@ class FieldsTest {
                 - 500) <= 1), "in rows ten metres apart");
     }
 
-    private MappedWaters.At at(final double east, final double north) {
-        return new MappedWaters.At(place.north(north), place.east(east));    }
+    private Location at(final double east, final double north) {
+        return new Location(place.north(north), place.east(east));    }
 }

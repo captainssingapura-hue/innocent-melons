@@ -15,8 +15,7 @@ import melons.innocent.core.motion.Spot;
 import melons.innocent.core.scene.Frame;
 import melons.innocent.core.scene.Path;
 import melons.innocent.core.scene.Scene;
-import melons.innocent.grounds.real.Place;
-import melons.innocent.grounds.real.RealLand;
+import melons.innocent.grounds.real.KeptLand;
 import melons.innocent.grounds.works.Sited;
 import melons.innocent.tenancies.lettings.Tenanted;
 import melons.innocent.testkit.umbrella.AtWork;
@@ -41,7 +40,7 @@ final class Street {
     private final Scene scene;
 
     Street() {
-        built = new OnEverest(new RealLand(new Place("everest")), new Tower());
+        built = new OnEverest(new KeptLand(new EverestLand().place()).land(0), new Tower());
         sited = new Sited(built.camp().real().relief(), built.kinds(), built.composed(), built.lettings(),
                 built.furniture());
         scene = sited.scene();

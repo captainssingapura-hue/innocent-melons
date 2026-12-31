@@ -13,7 +13,6 @@ import com.example.fxsuite.vulkan.onfoot.SurfaceWalk;
 import com.example.fxsuite.vulkan.onfoot.Underneath;
 import com.example.fxsuite.vulkan.space.Vec3;
 import java.io.IOException;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
@@ -21,6 +20,8 @@ import java.util.Locale;
 import java.util.Optional;
 import melons.innocent.core.driving.Course;
 import melons.innocent.demos.aotai.road.AoTaiRoadBase;
+import melons.innocent.grounds.real.KeptLand;
+import melons.innocent.grounds.real.Place;
 import melons.innocent.grounds.works.Base;
 import melons.innocent.grounds.works.Composed;
 import org.junit.jupiter.api.Assumptions;
@@ -47,12 +48,7 @@ class TogetherTest {
 
     @BeforeAll
     void theRoadsBase() {
-        final Path cache = Path.of(System.getProperty("elevation.cache", System.getProperty("user.home")
-                + "/.innocent-melons/elevation/copernicus-glo30"));
-        for (final String file : new String[] {"N33", "N34"}) {
-            Assumptions.assumeTrue(Files.isRegularFile(cache.resolve("Copernicus_DSM_COG_10_" + file
-                    + "_00_E107_00_DEM.tif")), "the elevation cache has not the files");
-        }
+        Assumptions.assumeTrue(new KeptLand(new Place("aotai")).had(), "the ridge's leaves have not been filled");
         base = new AoTaiRoadBase().base();
         composed = new Composed(base);
         road = new Ridge().road(base.called().datum());
