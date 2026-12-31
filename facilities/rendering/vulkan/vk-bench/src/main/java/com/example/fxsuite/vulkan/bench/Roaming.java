@@ -148,6 +148,14 @@ public interface Roaming {
     default void stopped(final Optional<Pointing> by) {
     }
 
+    /**
+     * Whether something was asked for elsewhere, as in a console, that a step is to be told: standing still, the run is
+     * let take that one step, so that it is seen. Nothing is, of most.
+     */
+    default boolean waits() {
+        return false;
+    }
+
     /** Whether the mouse is left free to click, not taken to turn with. */
     default boolean pointing() {
         return false;

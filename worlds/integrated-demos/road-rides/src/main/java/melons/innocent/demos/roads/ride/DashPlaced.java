@@ -15,7 +15,7 @@ record DashPlaced(DashboardSheet sheet, double aspect) {
 
     /** How much of the picture's width it takes at most, and how high it is at most. */
     private static final double WIDE = 0.93;
-    private static final double HIGH = 0.85;
+    private static final double HIGH = 1.1;
     private static final double FOOT = -0.96;
 
     /** How many of the picture's units a centimetre of it is. */

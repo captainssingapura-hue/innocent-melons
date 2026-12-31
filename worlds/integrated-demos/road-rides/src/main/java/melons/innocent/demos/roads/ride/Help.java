@@ -28,9 +28,9 @@ import melons.innocent.core.flying.UpAndDown;
 record Help(int ground, int up, int round) {
 
     /** What a step holds for each that is chosen, its number after it. */
-    private static final String GROUND = "HELP-GROUND-";
-    private static final String UP = "HELP-UP-";
-    private static final String ROUND = "HELP-ROUND-";
+    static final String GROUND = "HELP-GROUND-";
+    static final String UP = "HELP-UP-";
+    static final String ROUND = "HELP-ROUND-";
 
     /** As {@code step} holds it. */
     Help(final Step step) {

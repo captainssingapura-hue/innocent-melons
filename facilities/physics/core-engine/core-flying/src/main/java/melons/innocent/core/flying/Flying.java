@@ -1,7 +1,6 @@
 package melons.innocent.core.flying;
 
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
@@ -80,8 +79,7 @@ public record Flying(Explaining explaining) implements Engine<Machine, Flight, W
 
     /** What is under it, as far as it looks, and how far under what it stands on. */
     private Optional<Near> below(final Flight before) {
-        return before.round().near(before.nought(), asks(before.craft())).stream().filter(near ->
-                near.out().up() > LEVEL).min(Comparator.comparingDouble(Near::far));
+        return before.round().nearest(before.nought(), asks(before.craft()), near -> near.out().up() > LEVEL);
     }
 
     /**

@@ -53,6 +53,11 @@ final class OneThread implements Simulating {
     }
 
     @Override
+    public void once() {
+        blend = roaming.stepped(Clock.STEP);
+    }
+
+    @Override
     public Held hold() {
         return new Unheld();
     }

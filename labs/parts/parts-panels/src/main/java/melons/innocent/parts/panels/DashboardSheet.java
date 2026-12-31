@@ -1,5 +1,6 @@
 package melons.innocent.parts.panels;
 
+import java.util.stream.Stream;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -44,6 +45,15 @@ public record DashboardSheet(List<Placed> panels) {
             return new DashboardSheet(placed.stream().map(one -> new Placed(one.panel(), one.across() - end / 2, 0))
                     .toList());
         }
+    }
+
+    /** This over {@code other}, each in its middle. */
+    public DashboardSheet over(final DashboardSheet other) {
+        final double up = (other.high() + GAP) / 2;
+        final double down = (high() + GAP) / 2;
+        return new DashboardSheet(Stream.concat(panels.stream().map(one -> new Placed(one.panel(), one.across(), one
+                .up() + up)), other.panels.stream().map(one -> new Placed(one.panel(), one.across(), one.up()
+                        - down))).toList());
     }
 
     /** How wide it is altogether. */

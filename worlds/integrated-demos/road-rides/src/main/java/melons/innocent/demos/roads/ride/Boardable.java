@@ -42,7 +42,7 @@ final class Boardable implements Mount {
     /** Higher than this over what is under it, in metres, it flies. */
     private static final double FLIES = 1;
 
-    private final String name;
+    private String name;
     private final RoughDriven run;
     private final InScene setting;
     private boolean in;
@@ -52,6 +52,16 @@ final class Boardable implements Mount {
         this.name = name;
         this.run = run;
         this.setting = setting;
+    }
+
+    /**
+     * {@code other} from now on, in this one's place and as it stands or is gone about in; no longer in the scene, by
+     * {@code parked}, till it is told that it stands there.
+     */
+    void becomes(final Fleet.Called other, final Parked parked) {
+        parked.told(this, false);
+        name = other.name();
+        run.becomes(other.car());
     }
 
     @Override

@@ -1,5 +1,6 @@
 package melons.innocent.demos.roads.ride;
 
+import java.util.stream.Stream;
 import com.example.fxsuite.vulkan.bench.play.Step;
 import java.util.Optional;
 import java.util.HashSet;
@@ -10,7 +11,8 @@ import java.util.Set;
 import melons.innocent.core.onboard.Held;
 
 /**
- * What an aeroplane's autopilot is set to in the console, as a step holds it: each only once it has been moved from
+ * What an aeroplane's autopilot, or whatever flies another aircraft, is set to in the console or on a dashboard, as a
+ * step holds it: each only once it has been moved from
  * where its dial begins, and from then on.
  *
  * @param held    what it is set to, each as a step holds it
@@ -49,14 +51,36 @@ record Settings(Set<String> held, Optional<Set<String>> console, Set<String> now
         final Settings worked = new Settings(Set.copyOf(step.pressed()));
         final Set<String> all = new HashSet<>();
         final Set<String> just = new HashSet<>();
-        for (final String what : List.of(HEADING, HEIGHT, SPEED, TO)) {
+        for (final String what : words()) {
             if (worked.word(what).isPresent()) {
                 just.add(what);
             }
             final Optional<String> kept = holds.word(what).equals(before.word(what)) ? word(what) : holds.word(what);
             worked.word(what).or(() -> kept).ifPresent(all::add);
         }
+        if (just.contains(Hop.FAR)) {
+            // where it is to go is said by the one or the other
+            all.removeIf(one -> one.startsWith(TO));
+        }
         return new Settings(all, Optional.of(step.held()), just);
+    }
+
+    /** What each of them begins with, as a step holds it. */
+    private List<String> words() {
+        return List.of(HEADING, HEIGHT, SPEED, TO, Hop.FAR, Help.GROUND, Help.UP, Help.ROUND);
+    }
+
+    /** {@code step} holding these, whatever the console has it hold of them. */
+    Step on(final Step step) {
+        final Set<String> all = new HashSet<>(step.held());
+        all.removeIf(one -> words().stream().anyMatch(one::startsWith));
+        all.addAll(held);
+        return step.with(all, step.pressed());
+    }
+
+    /** Whether a dashboard has just set one of {@code any}. */
+    boolean just(final String... any) {
+        return Stream.of(any).anyMatch(now::contains);
     }
 
     /** Whether a dashboard has just set any of it. */
@@ -90,6 +114,11 @@ record Settings(Set<String> held, Optional<Set<String>> console, Set<String> now
     /** Which of the strips it is to land on; none, less than nothing. */
     int to() {
         return (int) of(TO).orElse(-1);
+    }
+
+    /** How far on one that stands in the air is to go, by its number ({@link Hop}). */
+    int far() {
+        return (int) of(Hop.FAR).orElse(0);
     }
 
     /**

@@ -1,5 +1,6 @@
 package melons.innocent.demos.roads.ride;
 
+import java.util.Map;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.Queue;
 import com.example.fxsuite.taxonomy.Node;
@@ -44,6 +45,7 @@ final class Controls {
     private final Garage garage;
     private final Optional<Dial> vehicle;
     private final Queue<String> worked = new ConcurrentLinkedQueue<>();
+    private final SlotDials slots;
     private long done;
     private long viewed;
     private int driven;
@@ -59,6 +61,7 @@ final class Controls {
     Controls(final Garage garage) {
         this.garage = garage;
         this.air = new AirDials(garage.strips());
+        this.slots = garage.slots().dials();
         this.vehicle = garage.dial();
         this.driven = vehicle.map(Dial::step).orElse(0);
     }
@@ -70,8 +73,8 @@ final class Controls {
 
     /** It as a console shows it. */
     Panel panel() {
-        return new Panel(Stream.of(vehicle.stream(), Stream.of(asks, views, tyre), air.dials().stream()).flatMap(some ->
-                some).toList(), this::reads);
+        return new Panel(Stream.of(vehicle.stream(), slots.dials().stream(), Stream.of(asks, views, tyre),
+                air.dials().stream()).flatMap(some -> some).toList(), this::reads);
     }
 
     /** What tyres it is on now. */
@@ -112,15 +115,27 @@ final class Controls {
         worked.addAll(told);
     }
 
+    /** Whether something has been asked for in the console that no step has been told yet. */
+    boolean waits() {
+        return asks.asks() != done || views.asks() != viewed || vehicle.map(Dial::step).orElse(driven) != driven ||
+                slots .waits();
+    }
+
+    /** What stands in the slots from {@code step} on, each by its place among them, where that tells of another. */
+    Map<Integer, Fleet.Called> others(final Step step) {
+        return garage.slots().told(step);
+    }
+
     /** {@code step} with what has been asked for in the console since the last, as if its key were pressed. */
     private Step asked(final Step step) {
         final long asked = asks.asks();
         final long seen = views.asks();
         final int chosen = vehicle.map(Dial::step).orElse(driven);
-        if (asked == done && seen == viewed && chosen == driven && worked.isEmpty()) {
+        if (!waits() && worked.isEmpty()) {
             return step;
         }
         final List<String> pressed = new ArrayList<>(step.pressed());
+        pressed.addAll(slots.told());
         if (chosen != driven) {
             pressed.add(VEHICLE + chosen);
         }

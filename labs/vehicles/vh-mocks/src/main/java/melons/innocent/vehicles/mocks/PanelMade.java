@@ -17,34 +17,44 @@ public enum PanelMade {
     AUTOPILOT("Autopilot", 36, List.of(
             new Fitting(Fitting.Sort.BUTTON, "autopilot", "HOLD", -14.5, 2.4, 5.6, 2.8),
             new Fitting(Fitting.Sort.BUTTON, "flight", "WHOLE FLIGHT", -14.5, -3, 5.6, 2.8)),
-            List.of("heading", "height", "speed", "to"), List.of("HEADING", "METRES UP", "KM/H", "LAND ON")),
+            -7.4, List.of("heading", "height", "speed", "to"), List.of("HEADING", "METRES UP", "KM/H", "LAND ON")),
+    /** What flies one that stands in the air by itself, and where to. */
+    BY_ITSELF("By itself", 36, List.of(
+            new Fitting(Fitting.Sort.BUTTON, "flight", "FLY THERE", -14.5, 2.4, 5.6, 2.8),
+            new Fitting(Fitting.Sort.BUTTON, "land", "LAND HERE", -14.5, -3, 5.6, 2.8)),
+            -7.4, List.of("heading", "height", "speed", "to"), List.of("HEADING", "METRES OVER", "KM/H", "GO TO")),
+    /** How much is done for whoever flies one by hand. */
+    HELP("Help by hand", 21.4, List.of(), -6.9, List.of("over", "rises", "turns"), List.of("OVER GROUND", "UP AND DOWN",
+            "TURNING")),
     /** How it goes. */
     FLIGHT("Flight", 23, List.of(
             new Fitting(Fitting.Sort.GAUGE, "goes", "KM/H", -7.4, 1, 6.8, 6.8),
             new Fitting(Fitting.Sort.GAUGE, "up", "METRES UP", 0, 1, 6.8, 6.8),
-            new Fitting(Fitting.Sort.GAUGE, "climbs", "M/S UP", 7.4, 1, 6.8, 6.8)), List.of(), List.of()),
+            new Fitting(Fitting.Sort.GAUGE, "climbs", "M/S UP", 7.4, 1, 6.8, 6.8)), 0, List.of(), List.of()),
     /** What drives it. */
     ENGINES("Engines", 19, List.of(
             new Fitting(Fitting.Sort.GAUGE, "power", "POWER", -5.4, 1.6, 5.6, 5.6),
             new Fitting(Fitting.Sort.LAMP, "fails", "FAILURE", 4.6, 1.8, 3, 3),
-            new Fitting(Fitting.Sort.SCREEN, "fuel", "", 0, -4.8, 18, 2)), List.of(), List.of()),
+            new Fitting(Fitting.Sort.SCREEN, "fuel", "", 0, -4.8, 18, 2)), 0, List.of(), List.of()),
     /** What it lets down behind. */
     RAMP("Ramp", 9, List.of(new Fitting(Fitting.Sort.SWITCH, "ramp", "", 0, 1, 4, 6),
-            new Fitting(Fitting.Sort.SCREEN, "ramp", "", 0, -4.8, 8.4, 2)), List.of(), List.of());
+            new Fitting(Fitting.Sort.SCREEN, "ramp", "", 0, -4.8, 8.4, 2)), 0, List.of(), List.of()),
+    /** What takes what hangs under it, and lets it go. */
+    HOOK("Hook", 9, List.of(new Fitting(Fitting.Sort.SWITCH, "hook", "", 0, 1, 4, 6),
+            new Fitting(Fitting.Sort.SCREEN, "hook", "", 0, -4.8, 8.4, 2)), 0, List.of(), List.of());
 
     private static final double HIGH = 14;
-    /** From how far to the right a panel's knobs are, how far apart, and how high the screens over them. */
-    private static final double KNOBS = -7.4;
+    /** How far apart a panel's knobs are, and how high the screens over them. */
     private static final double APART = 6.9;
     private static final double SCREENS = 3.6;
 
     private final PanelSheet sheet;
 
-    PanelMade(final String title, final double wide, final List<Fitting> fittings, final List<String> knobs,
-              final List<String> labels) {
+    PanelMade(final String title, final double wide, final List<Fitting> fittings, final double first,
+              final List<String> knobs, final List<String> labels) {
         this.sheet = new PanelSheet(title, wide, HIGH, Stream.concat(fittings.stream(), IntStream.range(0, knobs
-                .size()).boxed().flatMap(k -> Stream.of(new Fitting(Fitting.Sort.SCREEN, knobs.get(k), "", KNOBS + k
-                        * APART, SCREENS, 6.4, 2), new Fitting(Fitting.Sort.KNOB, knobs.get(k), labels.get(k), KNOBS
+                .size()).boxed().flatMap(k -> Stream.of(new Fitting(Fitting.Sort.SCREEN, knobs.get(k), "", first + k
+                        * APART, SCREENS, 6.4, 2), new Fitting(Fitting.Sort.KNOB, knobs.get(k), labels.get(k), first
                                 + k * APART, -1.6, 5, 5)))).toList());
     }
 
@@ -56,8 +66,11 @@ public enum PanelMade {
     String about() {
         return switch (this) {
             case AUTOPILOT -> "What an aeroplane's autopilot is told by: on or off, a whole flight, and what it holds.";
-            case FLIGHT -> "How fast an aeroplane goes, how high it is and how fast it climbs.";
+            case BY_ITSELF -> "What sends a helicopter somewhere by itself, or has it land where it is.";
+            case HELP -> "How much is done for whoever flies a helicopter by hand, over the ground, up and round.";
+            case FLIGHT -> "How fast an aircraft goes, how high it is and how fast it climbs.";
             case ENGINES -> "How hard an aircraft's engines work, whether one fails, and what is left to burn.";
+            case HOOK -> "The switch of a helicopter's hook, and whether something is on it.";
             case RAMP -> "The switch of a freighter's ramp, and how that stands.";
         };
     }

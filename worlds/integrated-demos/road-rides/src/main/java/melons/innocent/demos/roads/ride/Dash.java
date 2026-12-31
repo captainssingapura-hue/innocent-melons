@@ -40,6 +40,12 @@ final class Dash {
         return shown;
     }
 
+    /** It left for another: what was worked on it and not yet told is not told. */
+    void left() {
+        worked.clear();
+        shown = Optional.empty();
+    }
+
     /** The mouse over it, so; or the run going on, told what has been worked. */
     void stopped(final Optional<Pointing> by, final Optional<DashboardSheet> sheet, final Map<String, Wire> now) {
         if (by.isEmpty() || sheet.isEmpty()) {

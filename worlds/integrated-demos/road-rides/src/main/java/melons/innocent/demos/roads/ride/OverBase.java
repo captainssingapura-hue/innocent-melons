@@ -1,5 +1,6 @@
 package melons.innocent.demos.roads.ride;
 
+import java.util.function.DoubleFunction;
 import melons.innocent.figures.walked.Picked;
 import com.example.fxsuite.vulkan.onfoot.Engines;
 import com.example.fxsuite.vulkan.flight.SelfDrawn;
@@ -105,6 +106,11 @@ record OverBase(BaseWalk over, Optional<Function<Opened, BiFunction<Card, Laid, 
 
     /** The run with a figure on foot at {@code from} and {@code cars} standing by, one at least. */
     Walk afoot(final Frame from, final List<Fleet.Called> cars) {
+        return afoot(from, cars, Optional.empty());
+    }
+
+    /** The same, they in line on a {@code road}, as that lies so many metres on. */
+    Walk afoot(final Frame from, final List<Fleet.Called> cars, final Optional<DoubleFunction<Frame>> road) {
         final Open open = open(cars.getFirst().car(), from, false);
         final InScene setting = open.opened().setting();
         final Engines walking = open.opened().walking();
@@ -114,7 +120,7 @@ record OverBase(BaseWalk over, Optional<Function<Opened, BiFunction<Card, Laid, 
         return new Walk(over.base().title() + ", on foot, by land and by air", placed(open, Optional.of(walking)), new
                 Fleet(open.there(), cars, open.controls(), garage.strips(), over.base().natural()::high, setting,
                         walking, over.base().over().apply(new Underneath(setting, FOOT)), drawn, () -> ticked(
-                                setting)));
+                                setting), road));
     }
 
     /** What moves there of itself moved on by a step. */

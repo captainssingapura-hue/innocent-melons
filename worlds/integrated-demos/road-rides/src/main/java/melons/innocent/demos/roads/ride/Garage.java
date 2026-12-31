@@ -18,6 +18,7 @@ final class Garage {
     private final List<CompletableFuture<Driveable>> made = new ArrayList<>();
     private final int first;
     private final Strips strips;
+    private Slots slots = new Slots();
 
     /** With nothing to choose: {@code only} is driven. */
     Garage(final Driveable only) {
@@ -31,6 +32,17 @@ final class Garage {
     Garage(final Strips strips) {
         this.first = 0;
         this.strips = strips;
+    }
+
+    /** With none to choose from for the one driven, but one of each type standing by, in {@code slots}. */
+    Garage(final Strips strips, final Slots slots) {
+        this(strips);
+        this.slots = slots;
+    }
+
+    /** The slots there are for one of each type; none, unless said. */
+    Slots slots() {
+        return slots;
     }
 
     /** The same where there are no strips. */

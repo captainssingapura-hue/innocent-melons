@@ -91,6 +91,21 @@ class TickerTest {
     }
 
     @Test
+    void pausedItTakesOneStepWhereThatIsAskedForAndNoneOfItsTicksIsLostForIt() {
+        final Moved wall = new Moved();
+        final Counted run = new Counted(new Played(), false);
+        final Ticker ticker = new Ticker(run, new Gauges(wall::now), wall);
+        ticker.ticked();
+        ticker.paused(true);
+        ticker.once();
+        ticker.ticked();
+        assertEquals(2, run.steps());
+        ticker.paused(false);
+        ticker.ticked();
+        assertEquals(3, run.steps());
+    }
+
+    @Test
     void aPictureIsDrawnAsFarOnAsTheWallClockIsIntoTheTickAfterTheLastMade() {
         final Moved wall = new Moved();
         final Ticker ticker = new Ticker(new Counted(new Played(), false), new Gauges(wall::now), wall);

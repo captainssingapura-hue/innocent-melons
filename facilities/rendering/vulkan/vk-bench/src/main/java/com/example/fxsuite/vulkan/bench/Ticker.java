@@ -158,6 +158,17 @@ final class Ticker implements Simulating {
         hold.let();
     }
 
+    /** Beside the ticks: none of them has its turn sooner or later for it. */
+    @Override
+    public void once() {
+        hold.held();
+        try {
+            roaming.stepped(Clock.STEP);
+        } finally {
+            hold.let();
+        }
+    }
+
     @Override
     public Held hold() {
         return hold;

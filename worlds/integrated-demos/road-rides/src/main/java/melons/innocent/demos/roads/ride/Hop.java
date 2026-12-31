@@ -27,6 +27,8 @@ record Hop(Trip trip, Asked asks, boolean lets) {
     private static final int FIRST = 1_000;
     private static final int SECOND = 3_000;
     private static final int THIRD = 10_000;
+    /** The number of the way back; those after it are the ways that strips are landed. */
+    static final int BACK = 3;
     private static final double KMH = 3.6;
     /** How high over what is in its way it goes, unless that is set, in metres, and how fast, of its most. */
     private static final double HIGH = 60;
@@ -54,6 +56,9 @@ record Hop(Trip trip, Asked asks, boolean lets) {
                     one.substring(FAR.length()))).findFirst().orElse(0);
             final double way = asked.way(Math.atan2(now.ahead().across(), now.ahead().along()));
             final double off = far == 0 ? FIRST : far == 1 ? SECOND : THIRD;
+            if (far > BACK && far - BACK <= strips.landed().size()) {
+                return strips.stands(strips.landed().get(far - BACK - 1));
+            }
             return far > 2 ? begun : now.nought().plus(new Spot(off * Math.sin(way), 0, off * Math.cos(way)));
         }
     }
@@ -61,6 +66,12 @@ record Hop(Trip trip, Asked asks, boolean lets) {
     /** It told once more that it is to fly by itself: it comes down where it is. */
     Hop down(final Flight now) {
         return new Hop(trip.down(now.nought()), asks, false);
+    }
+
+    /** On its way as before, but so high and so fast as {@code other} goes. */
+    Hop eased(final Hop other) {
+        return new Hop(new Trip(trip.to(), other.trip.over(), other.trip.speed(), trip.leg(), trip.since(),
+                trip.sweep(), trip.clearing()), asks, lets);
     }
 
     boolean over() {

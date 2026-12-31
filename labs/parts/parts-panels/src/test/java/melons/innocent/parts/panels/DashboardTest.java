@@ -35,6 +35,15 @@ class DashboardTest {
     }
 
     @Test
+    void oneOverAnotherTheyAreOneToo() {
+        final DashboardSheet two = both.over(new DashboardSheet.Row().with(one).made());
+        assertEquals(30.8, two.wide(), 1e-9);
+        assertEquals(24.8, two.high(), 1e-9);
+        assertEquals("heading", two.at(0, -6.4).orElseThrow().fitting().wired(), "the lower's, in the middle");
+        assertEquals("on", two.at(both.panels().getLast().across() + 5, 6.4).orElseThrow().fitting().wired());
+    }
+
+    @Test
     void whatDoesNotFitOnAPanelOrIsInAnothersPlaceIsRefused() {
         assertThrows(IllegalArgumentException.class, () -> new PanelSheet("Small", 3, 12, List.of(knob)));
         assertThrows(IllegalArgumentException.class, () -> new PanelSheet("Two", 10, 12, List.of(knob, new Fitting(

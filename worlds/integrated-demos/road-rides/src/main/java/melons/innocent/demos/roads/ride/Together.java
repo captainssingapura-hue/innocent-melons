@@ -307,6 +307,12 @@ final class Together implements Roaming {
         hand().stopped(by);
     }
 
+    /** Whatever is in hand, the console is the machines' too. */
+    @Override
+    public boolean waits() {
+        return mounts.stream().anyMatch(mount -> mount.roaming().waits());
+    }
+
     @Override
     public double tops(final Vec3 eye) {
         return hand().tops(eye);

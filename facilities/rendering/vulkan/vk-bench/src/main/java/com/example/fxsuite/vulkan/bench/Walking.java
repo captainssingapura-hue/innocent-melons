@@ -165,6 +165,9 @@ final class Walking {
             });
         }
         simulating.paused(deck.paused());
+        if (deck.paused() && roaming.waits()) {
+            simulating.once();
+        }
         grasped(!deck.paused() && !roaming.pointing() && !roaming.ends() && settle < 0);
     }
 

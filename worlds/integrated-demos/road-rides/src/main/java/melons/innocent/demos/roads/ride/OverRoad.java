@@ -26,6 +26,11 @@ public record OverRoad(Base base, Ridable road, String title) {
         return new RoughRide(new BaseWalk(base), road, title).outing();
     }
 
+    /** With a figure on foot, and one machine of each type, free to leave the road, those {@code asked} for first. */
+    public Outing slots(final Set<Machine> asked) {
+        return new RoughRide(new BaseWalk(base), road, title).slots(asked);
+    }
+
     /** On or in {@code machine}, with nobody else there, kept to the road. */
     public Outing alone(final Machine machine) {
         return switch (machine) {

@@ -1,5 +1,7 @@
 package melons.innocent.demos.roads.ride;
 
+import java.util.Set;
+import java.util.Map;
 import melons.innocent.core.onboard.Leg;
 import melons.innocent.core.onboard.Lookout;
 import melons.innocent.core.motion.Spot;
@@ -30,9 +32,10 @@ import melons.innocent.core.driving.Machine;
  * @param hop    how it flies by itself, while it does
  * @param now    how it goes
  * @param hook   what its hook is told, if anything
+ * @param set    what is set for it, in the console or on its dashboard
  */
 record Flier(AirKeys keys, Asked sticks, boolean pad, Helped helped, Spot begun, Strips strips, Optional<Hop> hop,
-             Optional<Flight> now, Optional<Hooked> hook) implements AtControls {
+             Optional<Flight> now, Optional<Hooked> hook, Settings set) implements AtControls {
 
     /** What a step holds pressed for its hook to take what is there, or to let it go. */
     static final String HOOK = "H";
@@ -41,7 +44,7 @@ record Flier(AirKeys keys, Asked sticks, boolean pad, Helped helped, Spot begun,
     /** By the keys, none held; set down where it was {@code begun}, among {@code strips}. */
     Flier(final Spot begun, final Strips strips) {
         this(new AirKeys(), new Asked(), false, new Helped(), begun, strips, Optional.empty(), Optional.empty(),
-                Optional.empty());
+                Optional.empty(), new Settings(Set.of()));
     }
 
     /** Where there are none. */
@@ -55,11 +58,34 @@ record Flier(AirKeys keys, Asked sticks, boolean pad, Helped helped, Spot begun,
         final boolean typed = keys.touched(step);
         final boolean padded = !typed && (pad || !asks.equals(new Asked()));
         final boolean taken = typed || !asks.equals(new Asked());
-        final boolean told = step.pressed().contains(Pilot.GIVEN) || step.pressed().contains(Pilot.GIVES);
-        final Optional<Hop> flies = (taken ? Optional.<Hop>empty() : told ? Optional.of(given(step, flying)) : hop).map(
-                one -> one.stepped(flying, lies, seconds));
-        return new Flier(keys.stepped(step, seconds), asks, padded, flies.isPresent() ? new Helped() : new Help(step)
-                .helped(padded), begun, strips, flies, Optional.ofNullable(flying), hooked(step, flying, flies));
+        final Settings asked = set.next(step);
+        final Step told = asked.on(step);
+        final Optional<Hop> flies = (taken || step.pressed().contains(PilotWires.LETS) ? Optional.<Hop>empty() : sent(
+                told, asked, flying)).map(one -> one.stepped(flying, lies, seconds));
+        return new Flier(keys.stepped(step, seconds), asks, padded, flies.isPresent() ? new Helped() : new Help(told)
+                .helped(padded), begun, strips, flies, Optional.ofNullable(flying), hooked(step, flying, flies), asked);
+    }
+
+    /** How it flies by itself after a step: told to, sent somewhere, down where it is, or as before. */
+    private Optional<Hop> sent(final Step step, final Settings asked, final Flight flying) {
+        final List<String> pressed = step.pressed();
+        final boolean goes = hop.filter(one -> !one.over()).isPresent();
+        if (pressed.contains(FlierWires.LANDS)) {
+            // standing, it is down already
+            return flying.stands() ? hop : Optional.of(new Hop(step, flying, begun, strips).down(flying));
+        }
+        if (pressed.contains(PilotWires.FLIES) || goes && asked.just(Settings.HEADING, Settings.TO, Hop.FAR)) {
+            return Optional.of(new Hop(step, flying, begun, strips));
+        }
+        if (goes && asked.just(Settings.HEIGHT, Settings.SPEED)) {
+            return hop.map(one -> one.eased(new Hop(step, flying, begun, strips)));
+        }
+        return pressed.contains(Pilot.GIVEN) || pressed.contains(Pilot.GIVES) ? Optional.of(given(step, flying)) : hop;
+    }
+
+    @Override
+    public Map<String, Wire> wires(final Seen seen) {
+        return new FlierWires(this, seen).wires();
     }
 
     /** Its hook told by whoever flies it to take what is there, or to let go. */

@@ -22,9 +22,11 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** A figure on level land, and vehicles and aircraft it walks up to, gets into, goes about in and leaves. */
@@ -38,18 +40,20 @@ class FleetTest {
     }
 
     private Hands hands(final Strips strips, final Machine... machines) {
+        return hands(strips, new Controls(new Garage(strips)), Stream.of(machines).map(one -> new Fleet.Called(one.name(),
+                made(one, strips))).toList());
+    }
+
+    private Hands hands(final Strips strips, final Controls controls, final List<Fleet.Called> cars) {
         final Steered steered = new Steered(Long.MAX_VALUE);
         final InScene setting = new InScene(new Scene().changes().rooted(Stacked.LAND, new Plain(new Bounds(new Spot(
                 -200_000, -1_000, -200_000), new Spot(200_000, 0, 200_000))), new Frame()).scene(), false);
         final Engines engines = new Engines(setting, List.of(new SurfaceWalk(setting), new FourWalk(setting)));
-        final Controls controls = new Controls(new Garage(strips));
         final Underneath below = new Underneath(setting, -30_000);
-        final List<Fleet.Called> cars = Stream.of(machines).map(one -> new Fleet.Called(one.name(), made(one, strips)))
-                .toList();
         final SetDown begins = new SetDown(cars.getFirst().car(), new Frame(), false, new Around(setting::scene, new
                 Touches().table(), controls, new GroundIs("dry")), below);
         return new Hands(new Fleet(begins, cars, controls, strips, (across, along) -> 0, setting, engines, below,
-                Optional.empty(), () -> { }).together(steered, Optional.empty(), Optional.empty()), steered);
+                Optional.empty(), () -> { }, Optional.empty()).together(steered, Optional.empty(), Optional.empty()), steered);
     }
 
     private Driveable made(final Machine machine, final Strips strips) {
@@ -147,5 +151,52 @@ class FleetTest {
         assertTrue(keyed.turn() > 0 && keyed.flies());
         final Hands hands = hands(new Strips(), Machine.QUAD);
         assertEquals("QUAD", at(hands.run().mounts().getFirst(), hands).pressed("PAD-BACK").run().inHand());
+    }
+
+    @Test
+    void whatStandsInASlotIsChangedForAnotherOfItsTypeAndSoIsWhatIsDriven() {
+        final Strips strips = strip();
+        final Slots slots = new Slots(Set.of(Machine.CHINOOK, Machine.SALOON), strips);
+        final Controls controls = new Controls(new Garage(strips, slots));
+        final Hands hands = hands(strips, controls, slots.cars());
+        final Together run = hands.held(1).run();
+        assertEquals(Set.of("THE TURBO PORTER AEROPLANE", "THE MOTORCYCLE", "THE RETRO SALOON", "THE TRUCK",
+                "THE CHINOOK HELICOPTER", "THE MANNED QUADROTOR"), names(run));
+        assertFalse(run.waits());
+        chosen(controls, Slot.HELICOPTERS, Machine.KA_52);
+        assertTrue(run.waits(), "stopped, it is to take a step for it to be seen");
+        final Mount helicopter = named(run, "THE CHINOOK HELICOPTER");
+        final Vec3 stood = helicopter.at();
+        hands.held(1);
+        assertFalse(run.waits());
+        assertEquals("THE KA-52 HELICOPTER", helicopter.name());
+        assertTrue(apart(helicopter.at(), stood) < 300, "where the other stood");
+        final Mount car = named(run, "THE RETRO SALOON");
+        at(car, hands).pressed("T");
+        assertEquals("THE RETRO SALOON", run.inHand());
+        chosen(controls, Slot.CARS, Machine.BUGGY);
+        final Vec3 began = hands.held(SECOND).run().foot(1);
+        assertEquals("THE DUNE BUGGY", run.inHand(), "whoever sat in the one sits in the other");
+        hands.held(3 * SECOND, "W");
+        assertTrue(apart(run.foot(1), began) > 500, "and drives it");
+    }
+
+    private Set<String> names(final Together run) {
+        return run.mounts().stream().map(Mount::name).collect(Collectors.toSet());
+    }
+
+    private Mount named(final Together run, final String name) {
+        return run.mounts().stream().filter(one -> one.name().equals(name)).findFirst().orElseThrow();
+    }
+
+    private void chosen(final Controls controls, final Slot slot, final Machine machine) {
+        controls.panel().dials().stream().filter(dial -> dial.name().equals(slot.called())).findFirst().orElseThrow().set(
+                slot.all().indexOf(machine));
+    }
+
+    @Test
+    void everyMachineHasASlotAndOnlyOne() {
+        assertEquals(List.of(Machine.values()), Stream.of(Slot.values()).flatMap(slot -> slot.all().stream()).sorted()
+                .toList());
     }
 }

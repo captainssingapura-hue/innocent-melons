@@ -80,11 +80,25 @@ final class RoughDriven implements Roaming {
     /** One of several, whose steps are told what the console asks already, standing with nobody in it. */
     RoughDriven(final Source source, final SetDown begins, final Controls controls) {
         this(source, Optional.empty(), Optional.empty(), begins, controls, now -> { }, step -> step);
+        held(false, false);
+        settled();
+    }
+
+    /** Come down on its wheels, with nobody in it. */
+    private void settled() {
         for (int each = 0; each < SETTLES; each++) {
             now = now.settling(begins.around(), new Tick(each, Ridable.RATE));
         }
         before = now;
-        held(false, false);
+    }
+
+    /** {@code other} in its place from now on, standing there if nobody is in it. */
+    void becomes(final Driveable other) {
+        changed(other);
+        if (empty) {
+            settled();
+        }
+        looked = looking;
     }
 
     private RoughDriven(final Source source, final Optional<Keeping> keeping, final Optional<Skies> skies,
@@ -161,6 +175,8 @@ final class RoughDriven implements Roaming {
         now = other.underway(begins.instead(now.it()));
         sound.by(other.voices(), now.running());
         looking = looking.of(other);
+        // what was worked on the dashboard of one is not for another
+        dash.left();
     }
 
     /** The step kept, and checked against one kept before. */
@@ -345,6 +361,11 @@ final class RoughDriven implements Roaming {
     @Override
     public void stopped(final Optional<Pointing> by) {
         dash.stopped(by, car().dashboard(), by.isEmpty() ? Map.of() : now.wires(high()));
+    }
+
+    @Override
+    public boolean waits() {
+        return controls.waits();
     }
 
     @Override
