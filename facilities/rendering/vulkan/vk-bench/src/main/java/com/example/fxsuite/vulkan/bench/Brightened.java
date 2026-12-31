@@ -61,7 +61,11 @@ final class Brightened {
         for (final Node idle : List.of(follows, stops, glow, exposure, glowing, lights)) {
             idle.disableProperty().bind(truly.selectedProperty().not());
         }
-        return List.of(truly, follows, exposure, stops, glowing, glow, new HBox(GAP, new Label("Lights"), lights),
+        final CheckBox spread = new CheckBox("Skin's light spread under it");
+        spread.setSelected(asked.spread());
+        spread.setOnAction(ticked -> asked.spread(spread.isSelected()));
+        return List.of(truly, follows, spread, exposure, stops, glowing, glow,
+                new HBox(GAP, new Label("Lights"), lights),
                 new Separator());
     }
 

@@ -3,15 +3,13 @@ package com.example.fxsuite.vulkan.device;
 import com.example.fxsuite.vulkan.layout.Filling;
 import org.lwjgl.system.MemoryStack;
 import org.lwjgl.vulkan.VkCommandBuffer;
-import org.lwjgl.vulkan.VkDevice;
 import org.lwjgl.vulkan.VkRect2D;
 import org.lwjgl.vulkan.VkRenderingAttachmentInfo;
 import org.lwjgl.vulkan.VkRenderingInfo;
-import org.lwjgl.vulkan.VkSamplerCreateInfo;
 import org.lwjgl.vulkan.VkViewport;
 
 import java.nio.ByteBuffer;
-import java.nio.LongBuffer;
+import java.util.List;
 import java.util.Optional;
 
 import static org.lwjgl.vulkan.VK13.*;
@@ -36,6 +34,7 @@ public final class Wide implements AutoCloseable {
     private final int many;
     private final Meter meter;
     private final Kept<Of.Sampler> sampler;
+    private final Reworked reworked;
     private Optional<Levels> levels = Optional.empty();
     private Filling downward;
     private Filling upward;
@@ -82,24 +81,23 @@ public final class Wide implements AutoCloseable {
         this.last = last;
         this.many = many;
         this.meter = new Meter(reach, first, reduce);
-        this.sampler = sampler();
+        this.sampler = new Sampling(reach).blended("the reading of wide colours");
+        this.reworked = new Reworked(reach);
     }
 
-    /** Reading between pixels, the four nearest blended; and at the edge, the edge's own colours. */
-    private Kept<Of.Sampler> sampler() {
-        final VkDevice device = reach.device();
-        try (MemoryStack stack = MemoryStack.stackPush()) {
-            final VkSamplerCreateInfo asked = VkSamplerCreateInfo.calloc(stack).sType$Default()
-                    .magFilter(VK_FILTER_LINEAR).minFilter(VK_FILTER_LINEAR)
-                    .mipmapMode(VK_SAMPLER_MIPMAP_MODE_NEAREST)
-                    .addressModeU(VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE)
-                    .addressModeV(VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE)
-                    .addressModeW(VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE);
-            final LongBuffer made = stack.mallocLong(1);
-            new Checked("vkCreateSampler").of(vkCreateSampler(device, asked, null, made));
-            return reach.owner().kept("the reading of wide colours", made.get(0),
-                    raw -> vkDestroySampler(device, raw, null));
-        }
+    /**
+     * Its scene worked over, from the next frame on, once it is drawn and before anything is made of it: by each of
+     * {@code looks} in turn, told what {@code each} holds for it. A look reads two pictures, the scene's colours as
+     * the look before left them and its depths as numbers, one for the nearest there is down to nothing, and writes
+     * wide colours; they come two at a time. With none, as a picture always was.
+     */
+    public Wide reworked(final List<Covering> looks, final List<Filling> each) {
+        reworked.asked(looks, each);
+        return this;
+    }
+
+    Reworked reworking() {
+        return reworked;
     }
 
     /**
@@ -207,7 +205,18 @@ public final class Wide implements AutoCloseable {
             meter.forgotten();
             levels = Optional.of(new Levels(reach, strokes, this, sampler, width, height, times > 1));
         }
+        reworked.begun();
         return levels.get().ground();
+    }
+
+    /** What a look of the frame being drawn reads of what was drawn before it. */
+    Past past() {
+        return levels.orElseThrow().past();
+    }
+
+    /** The frame being drawn parted where it has come to, by {@code strokes}, drawing on it having ended. */
+    void parted(final Strokes strokes) {
+        reworked.parted(strokes, levels.orElseThrow());
     }
 
     /**
@@ -220,6 +229,7 @@ public final class Wide implements AutoCloseable {
         final Levels at = levels.orElseThrow();
         final Strokes strokes = new Strokes(commands);
         strokes.moved(at.scene().image(), Move.TO_BE_SAMPLED);
+        reworked.done(this, commands, strokes, at);
         if (times > 1) {
             gathered(commands, strokes, at);
             if (time < times - 1) {
@@ -314,6 +324,7 @@ public final class Wide implements AutoCloseable {
         levels.ifPresent(Levels::close);
         levels = Optional.empty();
         meter.close();
+        reworked.close();
         sampler.close();
     }
 }

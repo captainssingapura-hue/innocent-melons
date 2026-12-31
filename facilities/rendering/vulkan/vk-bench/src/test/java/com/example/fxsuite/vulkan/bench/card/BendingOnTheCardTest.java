@@ -7,6 +7,7 @@ import com.example.fxsuite.vulkan.form.Bending;
 import com.example.fxsuite.vulkan.form.Cuboid;
 import com.example.fxsuite.vulkan.form.Follows;
 import com.example.fxsuite.vulkan.form.Mesh;
+import com.example.fxsuite.vulkan.render.Bender;
 import com.example.fxsuite.vulkan.render.Framed;
 import com.example.fxsuite.vulkan.render.Looked;
 import com.example.fxsuite.vulkan.render.Shaded;
@@ -138,6 +139,51 @@ class BendingOnTheCardTest {
             }
             assertEquals(List.of(), card.heard(), "the validation layer has nothing to say");
         }
+    }
+
+    @Test
+    void bentByTheCardItIsThePictureThatBendingItInJavaGivesShadowAndAll() {
+        try (Card card = new Card(); Canvas canvas = card.canvas(WIDTH, HEIGHT)) {
+            final Laid laid = new Laid().asking(card.rays());
+            try (Shaded shadows = new Shaded(card, laid, PIXELS);
+                 Looked ground = new Looked(card, new Look(laid, grey));
+                 Looked paint = new Looked(card, new Look(laid, red));
+                 Shaped level = new Shaped(card, laid, box);
+                 Bender bender = new Bender(card, laid.point());
+                 Shaped inJava = new Shaped(card, bound(laid));
+                 Shaped onTheCard = new Shaped(card, bound(laid), bender);
+                 Shaped another = new Shaped(card, bound(laid), bender)) {
+                final Framed framed = new Framed(laid, camera, day.light());
+                final List<Mat4> pose = List.of(new Mat4(new Vec3(0.3, 0, 0.2)), new Mat4(new Vec3(-1.5, 0, 0.4)));
+                final List<Mat4> aside = List.of(new Mat4(new Vec3(2.5, 0, 0)), new Mat4(new Vec3(2.5, 0.4, 0)));
+                inJava.bent(pose);
+                // two at once, each told its own pose: the second stands elsewhere and is not in this picture's way
+                bender.bent(List.of(onTheCard, another), List.of(pose, aside));
+                for (final Shadowing by : Shadowing.values()) {
+                    final int[] java = seen(canvas, shadows, framed, by, ground, paint, level, inJava);
+                    final int[] carded = seen(canvas, shadows, framed, by, ground, paint, level, onTheCard);
+                    int differing = 0;
+                    for (int pixel = 0; pixel < java.length; pixel++) {
+                        differing += java[pixel] == carded[pixel] ? 0 : 1;
+                    }
+                    assertTrue(differing <= 4, by + ": " + differing + " pixels differ from Java's bending");
+                }
+                assertThrows(IllegalStateException.class, () -> onTheCard.bent(pose),
+                        "a form the card bends is not bent in Java");
+            }
+            assertEquals(List.of(), card.heard(), "the validation layer has nothing to say");
+        }
+    }
+
+    private int[] seen(final Canvas canvas, final Shaded shadows, final Framed framed, final Shadowing by,
+                       final Looked ground, final Looked paint, final Shaped level, final Shaped bends) {
+        final Consumer<Pass> standing = pass -> paint.drawn(pass, bends, stands, camera, 1);
+        shadows.drawn(canvas, day.sky(), framed, by, beam, standing, pass -> {
+            ground.drawn(pass, level, new Mat4(new Vec3(0, -50, 0)).times(new Sized(4000, 100, 4000).matrix()),
+                    camera, 1);
+            standing.accept(pass);
+        });
+        return canvas.pixels();
     }
 
     /** How bright the picture is where {@code point} of the world falls in it: its red, green and blue together. */

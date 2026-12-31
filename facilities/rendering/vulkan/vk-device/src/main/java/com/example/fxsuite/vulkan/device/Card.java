@@ -7,6 +7,7 @@ import com.example.fxsuite.vulkan.shade.Laid;
 import com.example.fxsuite.vulkan.shade.Shader;
 import org.lwjgl.vulkan.VkInstance;
 
+import java.nio.ByteBuffer;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Supplier;
@@ -43,6 +44,7 @@ public final class Card implements AutoCloseable {
      * when it is given no other.
      */
     private final Read nothing;
+    private final Unseen unseen;
     /** The pictures kept for things to wear, once any is wanted, or a look that reads one. */
     private Optional<Prints> prints = Optional.empty();
     private boolean closed;
@@ -84,9 +86,10 @@ public final class Card implements AutoCloseable {
             final String wanted = System.getProperty("vulkan.card", "");
             this.reach = new Reach(new Choosing(instance, wanted).chosen(), shown, own, theirs);
             this.recording = new Recording(reach, own);
-            this.nothing = new Read(new Depths(reach, recording, 1),
-                    reach.rays() ? Optional.of(new Standing(reach, recording)) : Optional.empty(), new Lamps(reach),
-                    false);
+            this.unseen = new Unseen(reach, recording);
+            final Depths empty = new Depths(reach, recording, 1);
+            this.nothing = new Read(empty, reach.rays() ? Optional.of(new Standing(reach, recording))
+                    : Optional.empty(), new Lamps(reach), false, unseen.past(empty));
         } catch (final RuntimeException refused) {
             theirs.swept();
             own.swept();
@@ -295,6 +298,22 @@ public final class Card implements AutoCloseable {
         return made(() -> new Sent(reach, recording, mesh, true, List.of(), true));
     }
 
+    /**
+     * A rule the card works meshes' points out by ({@link Working}): {@code rule} is run for each point, and reads
+     * what {@link Working} says.
+     */
+    public Working working(final Shader rule) {
+        return made(() -> new Working(reach, recording, compiler, rule));
+    }
+
+    /**
+     * {@code mesh} sent to the card for {@code by} to work its points out: with {@code more} said of each point
+     * besides, and the rule told {@code telling} bytes each time ({@link Working#done}). Drawn from as any other.
+     */
+    public Sent sentWorked(final Packed mesh, final Working by, final ByteBuffer more, final int telling) {
+        return made(() -> new Sent(reach, recording, mesh, by, more, telling));
+    }
+
     /** The card as the kit reaches it: for the kit, and for its tests to misuse the card with. */
     Reach reach() {
         open();
@@ -337,6 +356,7 @@ public final class Card implements AutoCloseable {
         nothing.lamps().close();
         nothing.standing().ifPresent(Standing::close);
         nothing.depths().close();
+        unseen.close();
         final List<String> left = theirs.swept();
         own.swept();
         final List<String> unheard = said.heard();

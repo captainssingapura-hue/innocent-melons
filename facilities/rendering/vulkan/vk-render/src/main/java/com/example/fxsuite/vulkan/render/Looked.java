@@ -17,6 +17,7 @@ import com.example.fxsuite.vulkan.space.Vec3;
 import com.example.fxsuite.vulkan.term.Colour;
 import com.example.fxsuite.vulkan.term.Reckoning;
 import com.example.fxsuite.vulkan.term.Seen;
+import com.example.fxsuite.vulkan.term.Sunward;
 import com.example.fxsuite.vulkan.term.Tint;
 import com.example.fxsuite.vulkan.term.Worn;
 import com.example.fxsuite.vulkan.view.Camera;
@@ -109,8 +110,8 @@ public final class Looked implements AutoCloseable {
         final Reckoning colour = new Reckoning(of.node());
         Vec3 sum = new Vec3(0, 0, 0);
         for (int place = 0; place < PLACES; place++) {
-            final double[] there = colour.at(new Worn().given(new Tint().given(new Seen().sample(new Vec3(37.0
-                    * place, 53.0 * place, 71.0 * place), AFAR), 1, 1, 1), worn));
+            final double[] there = colour.at(new Worn().given(new Tint().given(new Sunward().unlit(new Seen()
+                    .sample(new Vec3(37.0 * place, 53.0 * place, 71.0 * place), AFAR)), 1, 1, 1), worn));
             sum = sum.plus(new Vec3(there[0], there[1], there[2]));
         }
         return sum.times(1.0 / PLACES);

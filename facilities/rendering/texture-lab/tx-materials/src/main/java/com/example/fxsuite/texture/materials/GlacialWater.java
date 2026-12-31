@@ -15,7 +15,11 @@ import java.util.List;
  * from it, as any water does. A point of it says how deep the bed lies under it, in centimetres, by the third number
  * of where on the thing it is; the first two are where it is on the level.
  *
- * <p>It stands still: nothing here knows the time, so it has no ripples that move, and light is not bent in it.
+ * <p>Drawn with a look laid out to read what is behind it, in a frame that keeps that, it goes by what is truly
+ * behind it and not by what its points say: so whatever stands in it is seen through it by its own depth, and its
+ * edge is clear wherever its bed comes up to it. Elsewhere it is as its points say.
+ *
+ * <p>It stands still: nothing here knows the time, so it has no ripples that move.
  */
 public record GlacialWater() {
 
@@ -31,6 +35,6 @@ public record GlacialWater() {
         final Real deeper = new Real(1).less(deep.over(DEEPENS * 4).plus(new Real(1)).raised(-4));
         return new Surface(new Colour(0.30, 0.62, 0.60), List.of(new Term("depth", new Colour(0.07, 0.44, 0.47),
                 deeper, DEEPENS)), new Colour("#ffffff"), 420).mirroring(new Colour(0.02, 0.02, 0.02))
-                .glancing(new Colour(0.92, 0.95, 0.97)).clear(THROUGH).sunk(HIDES);
+                .glancing(new Colour(0.92, 0.95, 0.97)).clear(THROUGH).sunk(HIDES).bending();
     }
 }

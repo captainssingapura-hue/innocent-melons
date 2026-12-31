@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
+import java.util.function.Function;
 
 import static org.lwjgl.vulkan.KHRAccelerationStructure.*;
 import static org.lwjgl.vulkan.KHRRayTracingPositionFetch.VK_BUILD_ACCELERATION_STRUCTURE_ALLOW_DATA_ACCESS_KHR;
@@ -38,6 +39,9 @@ public final class Sent implements AutoCloseable {
     private final Optional<Structured> solid;
     private final List<Part> groups;
     private final Optional<Recording> bends;
+    /** What it keeps for the rule its points are worked out by on the card, where they are. */
+    private final Optional<Posed> posed;
+    private final int many;
 
     Sent(final Reach reach, final Recording recording, final Packed mesh) {
         this(reach, recording, mesh, true);
@@ -63,6 +67,23 @@ public final class Sent implements AutoCloseable {
     /** The same; where {@code bending}, its points are to be filled again as it bends ({@link #bent}). */
     Sent(final Reach reach, final Recording recording, final Packed mesh, final boolean standing,
          final List<Part> groups, final boolean bending) {
+        this(reach, recording, mesh, standing, groups, bending, Optional.empty());
+    }
+
+    /**
+     * A mesh whose points the card works out by {@code by}, with {@code more} said of each point besides, the rule
+     * told {@code telling} bytes each time: its points are drawn from the card's own memory, and never filled by
+     * Java again.
+     */
+    Sent(final Reach reach, final Recording recording, final Packed mesh, final Working by, final ByteBuffer more,
+         final int telling) {
+        this(reach, recording, mesh, true, List.of(), true, Optional.of(points -> new Posed(reach, recording, by,
+                mesh.points(), more, telling, points)));
+    }
+
+    private Sent(final Reach reach, final Recording recording, final Packed mesh, final boolean standing,
+                 final List<Part> groups, final boolean bending, final Optional<Function<Bytes, Posed>> worked) {
+        this.many = mesh.mesh().points().size();
         this.bends = bending ? Optional.of(recording) : Optional.empty();
         this.layout = mesh.layout();
         this.count = mesh.mesh().corners().size();
@@ -81,11 +102,35 @@ public final class Sent implements AutoCloseable {
         // in the card's own memory, which is far the faster to draw from; or, asked for, where Java reaches them
         final boolean carded = !"host".equals(System.getProperty("vulkan.meshes", "card"));
         this.points = held(reach, recording, "a mesh's points", mesh.points(),
-                VK_BUFFER_USAGE_VERTEX_BUFFER_BIT | read, carded && !bending);
+                VK_BUFFER_USAGE_VERTEX_BUFFER_BIT | read | (worked.isPresent() ? VK_BUFFER_USAGE_STORAGE_BUFFER_BIT
+                        : 0), worked.isPresent() || carded && !bending);
         this.corners = held(reach, recording, "a mesh's corners", mesh.corners(),
                 VK_BUFFER_USAGE_INDEX_BUFFER_BIT | read, carded);
         this.solid = kept ? Optional.of(solid(reach, recording, mesh.mesh().points().size()))
                 : Optional.empty();
+        this.posed = worked.map(made -> made.apply(points));
+    }
+
+    /** How many points it has. */
+    int many() {
+        return many;
+    }
+
+    /** Its rule, which is {@code rule}, told {@code bytes} for the next time it is run. */
+    void told(final Working rule, final ByteBuffer bytes) {
+        posed.orElseThrow(() -> new IllegalStateException("a mesh's points are worked out on the card only if it "
+                + "was sent to be")).told(rule, bytes);
+    }
+
+    /** What its rule reads, bound. */
+    Kept<Of.Bound> worked() {
+        return posed.orElseThrow().bound();
+    }
+
+    /** Its triangles for rays fitted again to its points as they now are, by {@code strokes}. */
+    void refitted(final Strokes strokes) {
+        solid.ifPresent(triangles -> triangles.refitted(strokes, groups.stream().mapToInt(group -> group.many() / 3)
+                .toArray()));
     }
 
     /**
@@ -153,8 +198,9 @@ public final class Sent implements AutoCloseable {
      * is drawn. Only one sent to bend takes it.
      */
     public void bent(final ByteBuffer posed) {
-        final Recording recording = bends.orElseThrow(() -> new IllegalStateException(
-                "a mesh sent once is not bent: it is sent to bend, or sent again"));
+        final Recording recording = bends.filter(any -> this.posed.isEmpty()).orElseThrow(
+                () -> new IllegalStateException("a mesh sent once is not bent, nor one the card works out: it is "
+                        + "sent to bend, or sent again"));
         points.filled(posed);
         if (solid.isPresent()) {
             solid.get().refitted(recording.begun(), groups.stream().mapToInt(group -> group.many() / 3).toArray());
@@ -192,6 +238,7 @@ public final class Sent implements AutoCloseable {
 
     @Override
     public void close() {
+        posed.ifPresent(Posed::close);
         solid.ifPresent(Structured::close);
         corners.close();
         points.close();
