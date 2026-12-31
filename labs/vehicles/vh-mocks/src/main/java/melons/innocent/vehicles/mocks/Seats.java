@@ -30,6 +30,7 @@ public record Seats() {
             case Vehicles.CoaxialHelicopter helicopter -> new Spot(-0.45, 2.142, 2.449);
             case Vehicles.TiltRotor rotor -> new Spot(0.5, 2.322, 5.349);
             case Vehicles.Aeroplane aeroplane -> new Spot(-0.32, 2.122, 1.169);
+            case Vehicles.Airliner airliner -> new Spot(-0.53, 3.62, 15.35);
             case Vehicles.Airship airship -> new Spot(0.5, 2.262, 11.849);
             default -> null;
         });

@@ -41,6 +41,14 @@ public record Onboard(Figures of, By by, Held held, Wanted wanted, boolean turni
     private static final double SLOWEST = 1.25;
     /** How fast it is to go up as it is pulled off the ground, in metres a second. */
     private static final double RISES = 2;
+    /** Its flaps so far down it comes in; no further than so, it goes on; and climbing so fast it has left. */
+    private static final double COMES_IN = 0.6;
+    private static final double GOES_ON = 0.3;
+    private static final double AWAY = 2;
+    /** How much of all the way its tail is turned in a second, its stick held all the way over. */
+    private static final double TURNS = 0.1;
+    /** No nearer the ground than this, in metres, are its legs folded. */
+    private static final double CLEAR = 10;
     /** With less of its power on than this it is being brought down. */
     private static final double IDLES = 0.05;
 
@@ -84,6 +92,36 @@ public record Onboard(Figures of, By by, Held held, Wanted wanted, boolean turni
 
     /** A step of {@code seconds} on, flown {@code by} that, by hand as {@code moved}, going as {@code now}. */
     public Onboard stepped(final By next, final Moved moved, final Readings now, final double seconds) {
+        final Onboard on = worked(next, moved, now, seconds);
+        return on.told(on.trims, on.controls.legged(legs(on.controls.flaps(), now)).tailed(tail(next, now, seconds)));
+    }
+
+    /**
+     * How far its tail is to be turned, where that turns: a little further all the while its stick is held off its
+     * middle, till it stands there by itself. As it is left, flown by hand alone or rolling fast; and as it was made,
+     * standing.
+     */
+    private double tail(final By next, final Readings now, final double seconds) {
+        if (now.rolling()) {
+            return now.speed() < of.speeds().lands() / 2 ? 0 : controls.tail();
+        }
+        return next == By.BARE ? controls.tail() : Math.clamp(controls.tail() + TURNS * controls.pitch() * seconds, -1,
+                1);
+    }
+
+    /**
+     * How far its legs are to be down, where they fold: up once it is well off the ground and climbs away or goes fast;
+     * down again as it comes in, slow, its flaps nearly all down, or goes no faster than it lands; and between those as
+     * they were.
+     */
+    private double legs(final double flaps, final Readings now) {
+        if (now.rolling() || now.speed() < of.speeds().lands() || flaps > COMES_IN && now.climbs() < FLAT) {
+            return 1;
+        }
+        return now.under().far() > CLEAR && (flaps < GOES_ON || now.climbs() > AWAY) ? 0 : controls.legs();
+    }
+
+    private Onboard worked(final By next, final Moved moved, final Readings now, final double seconds) {
         if (now.rolling() && next != By.BARE && next != By.WHOLE) {
             return rolled(next, moved, now, seconds);
         }
@@ -138,9 +176,11 @@ public record Onboard(Figures of, By by, Held held, Wanted wanted, boolean turni
                 within(held .speed() + moved.power() * FASTER * seconds));
         final Autopilot autopilot = new Autopilot(of);
         final Wanted goes = autopilot.wanted(kept, now);
+        final double speed = of.sensibly(kept.speed(), now);
         final double rises = moved.pitch() * (moved.pitch() > 0 ? of.flown().climbs() : of.flown().sinks());
         final Wanted wants = new Wanted(turns ? moved.roll() * of.flown().banks() : goes.bank(), climbs ?
-                autopilot.kept( rises, kept.speed(), now, goes.flaps()) : goes.climbs(), kept.speed(), goes.flaps());
+                autopilot.kept(rises, speed, now, goes.flaps()) : goes.climbs(), climbs ? speed +
+                        autopilot.hurried(rises) : goes.speed(), goes.flaps());
         return flown(By.HELPED, kept, lands(moved, now) ? landing(wants, moved, now) : wants, turns, climbs, now,
                 seconds);
     }

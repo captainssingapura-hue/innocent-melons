@@ -1,0 +1,159 @@
+package melons.innocent.demos.roads.ride;
+
+import java.util.List;
+
+import melons.innocent.core.air.Air;
+import melons.innocent.core.air.Weather;
+import melons.innocent.core.flying.Craft;
+import melons.innocent.core.flying.Flight;
+import melons.innocent.core.flying.Flying;
+import melons.innocent.core.flying.FromSheet;
+import melons.innocent.core.flying.Jets;
+import melons.innocent.core.flying.Supply;
+import melons.innocent.core.flying.Switched;
+import melons.innocent.core.free.Moves;
+import melons.innocent.core.free.Round;
+import melons.innocent.core.free.Solids;
+import melons.innocent.core.index.Bounds;
+import melons.innocent.core.motion.Spot;
+import melons.innocent.core.motion.Turn;
+import melons.innocent.core.onboard.By;
+import melons.innocent.core.onboard.Moved;
+import melons.innocent.core.onboard.Onboard;
+import melons.innocent.core.onboard.Readings;
+import melons.innocent.core.scene.Frame;
+import melons.innocent.core.scene.Plain;
+import melons.innocent.core.scene.Scene;
+import melons.innocent.core.tick.Tick;
+import melons.innocent.core.touch.Hold;
+import melons.innocent.core.vehicles.Carried;
+import melons.innocent.core.vehicles.Sheet;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/** An airliner by hand, high up and low down. */
+class AirlinerTest {
+
+    private static final int RATE = 120;
+    private static final double SEA = 1_500;
+    private static final double HIGH = 11_000;
+    private final Sheet sheet = ((Aircraft) new CarAsked().offRoad("airliner")).sheet();
+    private Onboard onboard;
+
+    /** Flying level, so fast, that high over the sea and well clear of the ground. */
+    private Flight going(final double fast, final double sea) {
+        final Craft craft = new FromSheet(sheet).craft();
+        final Scene level = new Scene().changes().rooted("land", new Plain(new Bounds(new Spot(-1e6, -1e3, -1e6), new
+                Spot(1e6, 0, 1e6))), new Frame()).scene();
+        final Round round = new Solids(level, new Spot(0, 0, 0), 9_000, "land"::equals, of -> new Hold(1, 0.1, 0.8, 0.1,
+                0.012, 0));
+        final Flight now = new Flight(craft, new Spot(0, 0, 0), new Turn(), 9.81, round).set(new Moves(new Spot(0, SEA,
+                0), new Turn(), new Spot(0, 0, fast), new Spot(0, 0, 0)), new Supply.Full(((Carried.OnWings) sheet
+                        .carried()).fed()).supply(), 9.81, round).in(round, new Air(new Weather().thick(sea), new
+                                Spot(0, 0, 0)));
+        onboard = new Onboard(now);
+        return now;
+    }
+
+    private Flight flown(final Flight from, final Moved moved, final List<Integer> failed, final double seconds) {
+        Flight now = from;
+        for (int k = 0; k < seconds * RATE; k++) {
+            onboard = onboard.stepped(By.HELPED, moved, new Readings(now), 1.0 / RATE);
+            now = new Flying().simulated(now, new Tick(k, RATE), List.of(new Switched(true, failed),
+                    onboard.controls())) .state();
+        }
+        return now;
+    }
+
+    private double pulls(final Flight now) {
+        return ((Jets) now.supply()).pulls() / 1_000;
+    }
+
+    @Test
+    void itCruisesAsFastAndAsHighAsKnownOnAboutAsMuchPull() {
+        final Flight now = flown(going(233, HIGH), new Moved(), List.of(), 40);
+        final Readings reads = new Readings(now);
+        assertEquals(0.79, reads.mach(), 0.01);
+        assertEquals(SEA, now.nought().up(), 8);
+        assertEquals(40, pulls(now), 4);
+        assertEquals(2_200, ((Jets) now.supply()).burnt() * 3_600, 250);
+    }
+
+    @Test
+    void askedToGoFasterThereItStaysWellUnderSound() {
+        final Flight now = flown(going(233, HIGH), new Moved(0, 0, 0, 1), List.of(), 40);
+        assertTrue(new Readings(now).mach() < 0.83, () -> "at " + new Readings(now).mach());
+    }
+
+    @Test
+    void itIsLongInSlowingAndThenItsFlapsAndItsLegsComeDown() {
+        final Flight soon = flown(going(130, 0), new Moved(0, 0, 0, -1), List.of(), 10);
+        assertTrue(new Readings(soon).speed() > 122);
+        assertEquals(0, soon.controls().legs());
+        final Flight slow = flown(flown(going(105, 0), new Moved(0, 0, 0, -1), List.of(), 30), new Moved(), List.of(),
+                15);
+        assertEquals(1, slow.controls().flaps(), 0.05);
+        assertEquals(1, slow.controls().legs());
+        assertEquals(SEA, slow.nought().up(), 15);
+        assertTrue(new Readings(slow).speed() < 80 && slow.nears() < 0.5, () -> "at " + new Readings(slow).speed());
+    }
+
+    @Test
+    void withOneEngineItClimbsOnStraight() {
+        final Flight up = flown(flown(going(130, 0), new Moved(1, 0, 0, 0), List.of(), 10), new Moved(1, 0, 0, 0), List
+                .of(1), 30);
+        final Readings reads = new Readings(up);
+        assertTrue(reads.climbs() > 5, () -> "climbing at " + reads.climbs());
+        assertEquals(0, reads.heading(), 0.1);
+        assertEquals(0, reads.bank(), 0.1);
+    }
+
+    @Test
+    void withNoneItGlidesAsFarAsOneIsKnownTo() {
+        final Flight now = flown(going(115, 0), new Moved(), List.of(0, 1), 30);
+        final Readings reads = new Readings(now);
+        assertEquals(17, reads.speed() / -reads.climbs(), 3);
+    }
+
+    @Test
+    void itIsOffTheGroundWithinAThousandMetresOrSoAndFoldsItsLegsAsItClimbs() {
+        final Craft.Standing stands = new FromSheet(sheet).craft().standing();
+        final Flight on = going(1, 0);
+        final Flight still = on.set(new Moves(new Spot(0, stands.high(), 0), stands.turned()), on.supply(), 9.81, on
+                .round());
+        onboard = new Onboard(still);
+        Flight now = flown(still, new Moved(1, 0, 0, 1), List.of(), 15);
+        while (new Readings(now).rolling() && now.nought().along() < 2_000) {
+            now = flown(now, new Moved(1, 0, 0, 1), List.of(), 0.5);
+        }
+        assertEquals(1_000, now.nought().along(), 200);
+        assertEquals(1, now.controls().legs());
+        now = flown(now, new Moved(1, 0, 0, 1), List.of(), 22);
+        assertEquals(0, now.controls().legs());
+        assertTrue(now.nought().up() > 80, "at " + now.nought().up());
+    }
+
+    @Test
+    void itsFlapsDownItComesDownAsAskedItsStickStandingEasyAndIsSetDownSoftly() {
+        final Flight high = going(85, 0);
+        final Flight comes = high.set(new Moves(new Spot(0, 300, 0), new Turn(), new Spot(0, 0, 85), new Spot(0, 0, 0)),
+                high.supply(), 9.81, high.round());
+        onboard = new Onboard(comes);
+        final Flight down = flown(flown(comes, new Moved(0, 0, 0, -1), List.of(), 15), new Moved(-1, 0, 0, -1), List
+                .of(), 13);
+        assertEquals(1, down.controls().flaps(), 0.01);
+        assertEquals(1, down.controls().legs());
+        assertEquals(-10, new Readings(down).climbs(), 1.5);
+        assertTrue(Math.abs(down.controls().pitch()) < 0.6, "held at " + down.controls().pitch());
+        Flight now = down;
+        double sinks = 0;
+        for (int k = 0; k < 600 && !new Readings(now).rolling(); k++) {
+            sinks = new Readings(now).climbs();
+            now = flown(now, new Moved(-1, 0, 0, -1), List.of(), 0.1);
+        }
+        assertTrue(new Readings(now).rolling());
+        assertTrue(sinks > -1.5, "at " + sinks);
+    }
+}

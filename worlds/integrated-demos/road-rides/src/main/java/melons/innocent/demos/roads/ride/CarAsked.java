@@ -51,6 +51,7 @@ record CarAsked() {
             case "ka-52" -> new Aircraft(new Vehicles.CoaxialHelicopter());
             case "tiltrotor" -> new Aircraft(new Vehicles.TiltRotor());
             case "airship" -> new Aircraft(new Vehicles.Airship());
+            case "airliner" -> new Aircraft(new Vehicles.Airliner());
             case "porter" -> new Aircraft(new Vehicles.Aeroplane());
             case "twin-otter" -> new Aircraft(Design.TWIN_OTTER.proxy());
             case "hercules" -> new Aircraft(Design.FREIGHTER.proxy());

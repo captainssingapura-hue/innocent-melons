@@ -52,8 +52,14 @@ record MockAtWheels(Map<PartAt, Shape> shapes) implements AtWheels {
     }
 
     private Mat4 fanned(final Vec3 at, final Shape.Spins spins, final RoughShown.Fanned fan) {
-        final Mat4 own = turnedAt(at, turned(spins, fan));
-        return fan.on().map(on -> turnedAt(on.hub(), about(on.faces(), on.round())).times(own)).orElse(own);
+        final Mat4 own = new Mat4(new Vec3(0, fan.up(), 0)).times(turnedAt(at, turned(spins, fan)));
+        return fan.on().map(on -> carried(on).times(own)).orElse(own);
+    }
+
+    /** What goes round with {@code on}, and that with whatever it is on itself. */
+    private Mat4 carried(final RoughShown.Fanned on) {
+        final Mat4 own = turnedAt(on.hub(), about(on.faces(), on.round()));
+        return on.on().map(next -> carried(next).times(own)).orElse(own);
     }
 
     private Mat4 turnedAt(final Vec3 at, final Mat4 turned) {

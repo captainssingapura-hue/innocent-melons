@@ -48,7 +48,7 @@ final class Working {
         this.before = before;
         this.below = below;
         this.asked = asked;
-        this.supply = before.supply().in(before.air());
+        this.supply = before.supply().in(before.air(), before.through().length());
         this.body = new Body(before.craft().mass(), before.craft().turning(), before.moves());
         this.scraping = new Scraping(met);
         this.legs = new OnLegs(before);
@@ -92,6 +92,7 @@ final class Working {
         supply = supply.given(watts, seconds);
         body.pushed(new Spot(0, -before.gravity() * before.craft().mass(), 0));
         body.pushed(through.times(-0.5 * before.air().thick() * before.craft().drag() * through.length()));
+        body.pushed(through.times(-0.5 * before.air().thick() * legs.holds(controls.legs()) * through.length()));
         legs.pushed(body, braked(), seconds);
         hanging.ifPresent(one -> one.pulled(body));
         hanging.ifPresent(one -> one.step(wind, before.air().thick(), before.gravity(), seconds));

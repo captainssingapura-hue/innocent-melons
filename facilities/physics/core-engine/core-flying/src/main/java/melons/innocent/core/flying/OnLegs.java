@@ -10,6 +10,7 @@ import melons.innocent.core.free.Near;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.motion.Turn;
 import melons.innocent.core.touch.Hold;
+import melons.innocent.core.vehicles.Folds;
 import melons.innocent.core.vehicles.Leg;
 
 /**
@@ -34,6 +35,9 @@ final class OnLegs {
     private static final double HARDLY = 0.03;
     /** How quickly one that trails comes round to where it is drawn, for each of its radii it goes. */
     private static final double TRAILS = 3;
+
+    /** Let down less than this, one that folds bears nothing. */
+    private static final double DOWN = 0.99;
 
     private final List<Sprung> legs;
     private final List<Optional<Under>> under;
@@ -74,7 +78,8 @@ final class OnLegs {
         for (int k = 0; k < legs.size(); k++) {
             final Rolls was = rolls.get(k);
             final Sprung leg = legs.get(k);
-            next.add(under.get(k).map(on -> pushed(body, leg, on, was, seconds)).orElseGet(() -> loose(was, seconds)));
+            next.add(under.get(k).filter(on -> leg.leg().folds().isEmpty() || controls.legs() >= DOWN).map(on ->
+                    pushed(body, leg, on, was, seconds)).orElseGet(() -> loose(was, seconds)));
         }
         rolls = next;
     }
@@ -82,6 +87,11 @@ final class OnLegs {
     /** Off the ground, its wheel runs down. */
     private Rolls loose(final Rolls was, final double seconds) {
         return new Rolls(0, was.round() + was.turns() * seconds, was.turns() * (1 - 0.5 * seconds), 0);
+    }
+
+    /** How large a plate holds the aircraft back as much as those do that are out only for a landing, so far down. */
+    double holds(final double down) {
+        return down * legs.stream().flatMap(one -> one.leg().folds().stream()).mapToDouble(Folds::drag).sum();
     }
 
     private Rolls pushed(final Body body, final Sprung sprung, final Under on, final Rolls was, final double seconds) {

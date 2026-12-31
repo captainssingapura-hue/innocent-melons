@@ -1,5 +1,6 @@
 package melons.innocent.core.onboard;
 
+import melons.innocent.core.air.Air;
 import melons.innocent.core.flying.Craft;
 import melons.innocent.core.flying.MovedBy;
 import melons.innocent.core.motion.Spot;
@@ -17,13 +18,13 @@ import melons.innocent.core.vehicles.Flown;
  * @param damps   how hard the air holds it back from turning, for each radian a metre gone
  * @param speeds  how fast it goes at what
  * @param flown   how it is to be flown
- * @param watts   how much power it has
+ * @param pulls   how hard its engines pull
  * @param stands  how far its nose is up as it stands on its wheels; nought, where it has none
  * @param wheels  how far from its other wheels the one is that the pedals steer; nought, where none is
  * @param bears   how many times its own weight its wings bear
  */
-public record Figures(double mass, Spot turning, Spot gives, double swings, Spot damps, Airspeeds speeds, Flown flown, double watts,
-                      double stands, double wheels, double bears) {
+public record Figures(double mass, Spot turning, Spot gives, double swings, Spot damps, Airspeeds speeds, Flown flown,
+                      Pulls pulls, double stands, double wheels, double bears) {
 
     private static final double G = 9.81;
     /** How wide a turn there is room for, in metres, how much of what it leans at the most it leans in it, and how many
@@ -31,11 +32,14 @@ public record Figures(double mass, Spot turning, Spot gives, double swings, Spot
     private static final double ROUND = 1_500;
     private static final double LEANS = 0.8;
     private static final double FLIES = 1.35;
+    /** How hard the air holds it back, slow, for how heavy it is. */
+    private static final double HELD = 0.1;
 
     private Figures(final Craft craft, final MovedBy.Winged by) {
         this(craft.mass(), craft.turning(), by.wings().gives(), by.blown().map(one -> craft.mass() * G
-                * Math.sin(one.tilts()) * one.fan().at().length()).orElse(0.0), by.wings().damps(), by.speeds(), craft.flown(), craft
-                .watts(), new Stance(craft).pitch(), new Stance(craft).wheels(), by.bears());
+                * Math.sin(one.tilts()) * one.fan().at().length()).orElse(0.0), by.wings().damps(), by.speeds(),
+                craft.flown(), new Pulls(craft, by),
+                        new Stance(craft).pitch(), new Stance(craft).wheels(), by.bears());
     }
 
     /** Those of {@code craft}, which is an aeroplane. */
@@ -48,6 +52,11 @@ public record Figures(double mass, Spot turning, Spot gives, double swings, Spot
         return gives.times(hard).plus(new Spot(swings, 0, swings));
     }
 
+    /** How fast it could climb by what its engines pull harder than it takes to go on, going as {@code now}. */
+    double spares(final Readings now) {
+        return Math.max(0, pulls.all(now) * now.run() / mass / G - HELD) * now.fast();
+    }
+
     /** Slower than this it does not fly, so much of its flaps down. */
     public double stalls(final double flaps) {
         return speeds.stalls() + (speeds.lands() - speeds.stalls()) * flaps;
@@ -58,5 +67,11 @@ public record Figures(double mass, Spot turning, Spot gives, double swings, Spot
     public double near() {
         return Math.min(speeds.cruises(), Math.max(FLIES * speeds.stalls(), Math.sqrt(ROUND * G * Math.tan(LEANS * flown
                 .banks()))));
+    }
+
+    /** How fast it is to go, asked to go at {@code speed}, going as {@code now}: high up, as the air lets it. */
+    double sensibly(final double speed, final Readings now) {
+        return Math.min(speed, speeds.sonic() * new Air(Air.USUAL * now.thin(), new Spot(0, 0, 0)).sound() * Math.sqrt(
+                now.thin()));
     }
 }

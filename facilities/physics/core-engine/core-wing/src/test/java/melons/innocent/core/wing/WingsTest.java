@@ -83,4 +83,18 @@ class WingsTest {
         assertEquals(0, straight.turned().along(), 1e-6);
         assertTrue(turning.turned().along() < -2_000, () -> "its right wing: " + turning.turned());
     }
+
+    /** The whole of it turned as its hinge would be: its nose brought up for the stick back, down for it forward. */
+    @Test
+    void aTailThatTurnsAsAWholeTurnsItsNoseAsItsStickDoes() {
+        final Wings tailed = new Wings(strips().stream().map(strip -> new Strip(strip.at(), strip.faces(), strip
+                .ahead(), strip.area(), strip.chord(), strip.foil(), strip.ends(), strip.behind(), strip.hinged(), strip
+                        .washed(), strip.behind() ? 0.1 : 0)).toList());
+        final Flow flow = new Flow(new Spot(0, 0, 40), new Spot(0, 0, 0), 1.225, List.of(0.0), 1);
+        final double none = tailed.does(flow, NONE).turned().across();
+        // positive about that way is its nose down
+        assertTrue(tailed.does(flow, new Levers(0, 0, 0, 0, 1)).turned().across() < none);
+        assertTrue(tailed.does(flow, new Levers(0, 0, 0, 0, -1)).turned().across() > none);
+        assertEquals(none, wings.does(flow, new Levers(0, 0, 0, 0, 1)).turned().across(), 1e-6);
+    }
 }

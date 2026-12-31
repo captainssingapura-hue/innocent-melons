@@ -17,7 +17,8 @@ import melons.innocent.core.wing.Flow;
 import melons.innocent.core.wing.Wings;
 
 /**
- * Moved by propellers, and by what the air does to its wings and its tail. Nothing here keeps it level or in the air:
+ * Moved by propellers or jets, and by what the air does to its wings and its tail. Nothing here keeps it level or in
+ * the air:
  * that is for whoever has its controls.
  */
 final class OnWings implements Mover {
@@ -72,7 +73,10 @@ final class OnWings implements Mover {
                 * craft.watts() / spins.size()) - readies);
         final List<Double> washes = new ArrayList<>();
         final List<Spin> next = new ArrayList<>();
-        for (int k = 0; k < spins.size(); k++) {
+        for (int k = 0; k < spins.size() && supply instanceof Jets jets; k++) {
+            streamed(body, by.propellers().get(k), spins.get(k), jets, seconds, next);
+        }
+        for (int k = 0; k < spins.size() && !(supply instanceof Jets); k++) {
             final Feathered propeller = by.propellers().get(k);
             final Spin spin = spun(propeller, spins.get(k), turned.contains(k), seconds);
             washes.add(pulled(body, propeller, spin, turned.contains(k) ? each : 0,
@@ -82,7 +86,17 @@ final class OnWings implements Mover {
         final Wings.Does does = by.wings().does(new Flow(goes, turns, thick, washes, near()), controls.levers());
         body.pushed(body.way(does.pushed()));
         body.wrung(body.way(does.turned()));
-        return each * turned.size() + readies;
+        // a jet is told how far its lever is, and sees itself to what it can do for that
+        return supply instanceof Jets ? controls.power() * craft.watts() : each * turned.size() + readies;
+    }
+
+    /** {@code body} pulled by the {@code next}th of its {@code jets}, that behind {@code fan}. */
+    private void streamed(final Body body, final Feathered fan, final Spin was, final Jets jets, final double seconds,
+                          final List<Spin> next) {
+        final double pulls = jets.pulls(next.size());
+        final double turns = jets.turns(next.size()) * fan.turns();
+        body.pushed(body.way(fan.fan().faces().times(pulls)), body.out(fan.fan().at()));
+        next.add(new Spin(turns, was.round() + fan.fan().way() * turns * seconds, pulls));
     }
 
     /** Whether each propeller has an engine to itself. */

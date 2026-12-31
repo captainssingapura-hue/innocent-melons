@@ -10,6 +10,7 @@ import melons.innocent.core.driving.Going;
 import melons.innocent.core.driving.Machine;
 import melons.innocent.core.flying.Flight;
 import melons.innocent.core.flying.Flying;
+import melons.innocent.core.flying.Jets;
 import melons.innocent.core.flying.Pistons;
 import melons.innocent.core.flying.Switched;
 import melons.innocent.core.flying.Turbines;
@@ -125,6 +126,7 @@ record Aloft(InHand hand, Rough stood, Flight now, AtControls flier, Why why) im
             case Generating generating -> new Generated(generating, now);
             case Turbines turbines -> new Shafted(turbines, now);
             case Pistons pistons -> new Cranked(pistons, now);
+            case Jets jets -> new Streaming(jets, now);
             default -> throw new IllegalStateException("nothing turns its rotors: " + now.supply());
         };
     }
@@ -181,8 +183,7 @@ record Aloft(InHand hand, Rough stood, Flight now, AtControls flier, Why why) im
     public List<String> said() {
         return List.of(String.format(Locale.ROOT, "%.0f km/h, %+.1f m/s up", now.moves().goes().length() * 3.6, now
                 .moves().goes().up()),
-                String.format(Locale.ROOT, "Turned at %.0f rpm, taking %.0f of %.0f kW", now.rpm(), now.watts() / 1_000,
-                        now.craft().watts() / 1_000),
+                String.format(Locale.ROOT, "Turned at %.0f rpm, ", now.rpm()) + fed().gives(now).strip(),
                 now.stands() ? now.moves().goes().length() > ROLLS ? "On its wheels" : "Standing" : "Flying",
                         flier.said(), fed().engine(), fed().battery(), fed().petrol());
     }
@@ -191,9 +192,9 @@ record Aloft(InHand hand, Rough stood, Flight now, AtControls flier, Why why) im
     public String logged() {
         final Spot at = now.nought();
         return String.format(Locale.ROOT, "at %.1f %.1f %.1f  %5.1f km/h  up %+5.1f m/s  leans %3.0f  rotors %4.0f rpm"
-                + "  %3.0f kW  %s; %s  %s; %s", at.across(), at.up(), at.along(), now.moves().goes().length() * 3.6,
+                + "  %s  %s; %s  %s; %s", at.across(), at.up(), at.along(), now.moves().goes().length() * 3.6,
                         now.moves() .goes().up(), Math.toDegrees(Math.acos(Math.clamp(now.over().up(), -1, 1))),
-                                now.rpm(), now .watts() / 1_000, fed().engine(), fed().battery(),
+                                now.rpm(), fed().gives(now), fed().engine(), fed().battery(),
                                         why, flier.said());
     }
 }

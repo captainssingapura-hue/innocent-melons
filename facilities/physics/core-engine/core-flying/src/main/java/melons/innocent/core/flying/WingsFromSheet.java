@@ -59,9 +59,10 @@ record WingsFromSheet(List<Wing> all, List<Feathered> propellers, Spot middle) {
         final Spot at = wing.sided(wing.at(along).minus(middle), side);
         final Section section = wing.section();
         return new Strip(at, wing.sided(wing.faces(), side), wing.ahead(), (to - from) * wing.span() * deep, deep, new
-                Foil(section.slope(), section .zero(), section.stall(), section.drag(), section.pitch()), 1 / (Math.PI
+                Foil(section.slope() * wing.swept(), section.zero(), section.stall(), section.drag(), section.pitch(),
+                        section.breaks() / wing.swept(), section.slats()), 1 / (Math.PI
                         * wing.slender() * SPREAD),
-                wing.behind(), hinged(wing, along), washed(at));
+                wing.behind(), hinged(wing, along), washed(at), wing.turns());
     }
 
     private Hinged hinged(final Wing wing, final double along) {

@@ -20,6 +20,7 @@ import melons.innocent.core.vehicles.Carried;
 import melons.innocent.core.vehicles.Fan;
 import melons.innocent.core.vehicles.Feathered;
 import melons.innocent.core.vehicles.Flown;
+import melons.innocent.core.vehicles.Folds;
 import melons.innocent.core.vehicles.Leg;
 import melons.innocent.core.vehicles.Power;
 import melons.innocent.core.vehicles.Section;
@@ -37,6 +38,7 @@ class OnLegsTest {
 
     private static final int RATE = 120;
     private final Flying engine = new Flying();
+    private boolean folding;
 
     private Sheet sheet() {
         final Section plain = new Section(5.7, 0, 0.28, 0.009, 0);
@@ -53,7 +55,8 @@ class OnLegsTest {
     }
 
     private Leg leg(final double across, final double along, final boolean steers) {
-        return new Leg(new Spot(across, 0.2, along), 0.2, 0.08, 0.15, steers, !steers);
+        final Leg leg = new Leg(new Spot(across, 0.2, along), 0.2, 0.08, 0.15, steers, !steers);
+        return folding ? leg.folding(new Folds(new Spot(across, 0.9, along), new Spot(1, 0, 0), 1.5, 0.1)) : leg;
     }
 
     private Flight stands() {
@@ -114,5 +117,15 @@ class OnLegsTest {
                 new Spot(0, -1.5, 20), new Spot(0, 0, 0)), set.supply(), 9.81, set.round()), new Controls(), 7);
         assertEquals(1, after.over().up(), 0.01);
         assertEquals(0, after.moves().goes().length(), 0.05);
+    }
+
+    @Test
+    void itsLegsFoldedUnderItWhileItStandsItSettlesOnItsBelly() {
+        folding = true;
+        final Flight stands = held(stands(), new Controls(), 2);
+        assertTrue(pressed(stands) > 0);
+        final Flight down = held(stands, new Controls().legged(0), 3);
+        assertEquals(0, pressed(down));
+        assertTrue(down.nought().up() < stands.nought().up() - 0.2, "at " + down.nought().up());
     }
 }

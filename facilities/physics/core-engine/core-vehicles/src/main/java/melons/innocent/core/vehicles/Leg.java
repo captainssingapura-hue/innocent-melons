@@ -1,5 +1,7 @@
 package melons.innocent.core.vehicles;
 
+import java.util.Optional;
+
 import melons.innocent.core.motion.Spot;
 
 /**
@@ -11,13 +13,31 @@ import melons.innocent.core.motion.Spot;
  * @param gives  how far it can be pressed in from there
  * @param steers whether the pedals steer it
  * @param brakes whether it has a brake
+ * @param folds  how it folds away in the air, if it does
  */
-public record Leg(Spot at, double radius, double stands, double gives, boolean steers, boolean brakes) {
+public record Leg(Spot at, double radius, double stands, double gives, boolean steers, boolean brakes,
+                  Optional<Folds> folds) {
+
+    /** One that stays out. */
+    public Leg(final Spot at, final double radius, final double stands, final double gives, final boolean steers,
+               final boolean brakes) {
+        this(at, radius, stands, gives, steers, brakes, Optional.empty());
+    }
 
     public Leg {
         if (!(radius > 0 && stands > 0 && gives > 0)) {
             throw new IllegalArgumentException("a leg has a wheel, and gives: " + radius + ", " + stands + ", "
                     + gives);
         }
+    }
+
+    /** The same, folding so. */
+    public Leg folding(final Folds how) {
+        return new Leg(at, radius, stands, gives, steers, brakes, Optional.of(how));
+    }
+
+    /** The same, all of it from {@code middle}. */
+    public Leg from(final Spot middle) {
+        return new Leg(at.minus(middle), radius, stands, gives, steers, brakes, folds.map(one -> one.from(middle)));
     }
 }

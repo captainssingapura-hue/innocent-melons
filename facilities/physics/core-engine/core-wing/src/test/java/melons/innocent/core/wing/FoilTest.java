@@ -13,7 +13,7 @@ class FoilTest {
     private static final double ENDS = 1 / (Math.PI * 8);
 
     private Foil.Does at(final double degrees, final double turned) {
-        return foil.at(Math.toRadians(degrees), turned, ENDS);
+        return foil.at(Math.toRadians(degrees), turned, ENDS, 0);
     }
 
     @Test
@@ -51,12 +51,29 @@ class FoilTest {
         double most = 0;
         double at = 0;
         for (double off = 0; off < 0.6; off += 0.005) {
-            final double lift = foil.at(off, 0, 0.05).lift();
+            final double lift = foil.at(off, 0, 0.05, 0).lift();
             at = lift > most ? off : at;
             most = Math.max(most, lift);
         }
-        final double nears = foil.nears(at, 0, 0.05);
+        final double nears = foil.nears(at, 0, 0.05, 0);
         assertTrue(nears > 0.75 && nears < 1.1, () -> "at its most it is as near as " + nears);
-        assertTrue(foil.nears(0.05, 0, 0.05) < 0.5);
+        assertTrue(foil.nears(0.05, 0, 0.05, 0) < 0.5);
+    }
+
+    @Test
+    void withItsSlatsOutItStallsLater() {
+        final Foil slatted = new Foil(6, Math.toRadians(-3), Math.toRadians(16), 0.009, 0, 0.8, Math.toRadians(10));
+        final double steep = Math.toRadians(24);
+        assertTrue(slatted.at(steep, 0, ENDS, 0).still() < 0.3, "stalled");
+        assertTrue(slatted.at(steep, 0, ENDS, 1).still() > 0.8, "not stalled");
+    }
+
+    @Test
+    void nearlyAsFastAsSoundItIsHeldBackSharplyMoreAndSoonerTheMoreItLifts() {
+        final Foil fast = new Foil(6, 0, Math.toRadians(16), 0.007, 0, 0.8, 0);
+        assertEquals(0, fast.broken(0.55, 0.5));
+        assertTrue(fast.broken(0.74, 0.5) < 0.004);
+        assertTrue(fast.broken(0.86, 0.5) > 0.006);
+        assertTrue(fast.broken(0.78, 0.8) > fast.broken(0.78, 0.2));
     }
 }

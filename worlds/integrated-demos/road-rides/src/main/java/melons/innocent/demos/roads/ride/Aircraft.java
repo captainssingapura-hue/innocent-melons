@@ -10,6 +10,7 @@ import melons.innocent.core.driving.Steering;
 import melons.innocent.core.flying.Craft;
 import melons.innocent.core.flying.Flight;
 import melons.innocent.core.flying.MovedBy;
+import melons.innocent.core.flying.Jets;
 import melons.innocent.core.flying.Pistons;
 import melons.innocent.core.flying.Supply;
 import melons.innocent.core.flying.Turbines;
@@ -26,6 +27,7 @@ import melons.innocent.core.vehicles.Block;
 import melons.innocent.core.vehicles.Blown;
 import melons.innocent.core.vehicles.Carried;
 import melons.innocent.core.vehicles.Fan;
+import melons.innocent.core.vehicles.FanJet;
 import melons.innocent.core.vehicles.Feathered;
 import melons.innocent.core.vehicles.Handling;
 import melons.innocent.core.vehicles.Hung;
@@ -40,6 +42,7 @@ import melons.innocent.parts.core.Assembled;
 import melons.innocent.parts.core.Group;
 import melons.innocent.powertrain.mocks.MotorSheet;
 import melons.innocent.sound.voices.AirFacts;
+import melons.innocent.sound.voices.FanJetSpec;
 import melons.innocent.sound.voices.GasTurbine;
 import melons.innocent.sound.voices.RotorFacts;
 import melons.innocent.sound.voices.RotorSpec;
@@ -287,6 +290,7 @@ record Aircraft(Proxy of, Parted parts, Strips strips, boolean parked) implement
             case Generating generating -> new Generated(generating, still);
             case Turbines turbines -> new Shafted(turbines, 0, still, new AirFacts());
             case Pistons pistons -> new Cranked(pistons, 0, still, new AirFacts());
+            case Jets jets -> new Streaming(jets, 0, new AirFacts());
             default -> throw new IllegalStateException(of.kind().title() + " has nothing to turn its rotors");
         };
     }
@@ -299,6 +303,8 @@ record Aircraft(Proxy of, Parted parts, Strips strips, boolean parked) implement
             case Carried.ByTandem by -> twins();
             case Carried.ByCoaxial by -> twins();
             case Carried.ByRotors by -> twins();
+            case Carried.OnWings by when by.fed() instanceof FanJet jet -> new Voices(new FanJetSpec(by.propellers()
+                    .getFirst().turns() * 30 / Math.PI, jet.many(), by.propellers().getFirst().fan().blades())).aired();
             case Carried.OnWings by -> (by.fed() instanceof Piston ? new Voices(engine().runs()) : new Voices(new
                     GasTurbine())).beside(fans().stream().map(fan ->
                     spec(fan).from(NEAR * fan.reach())).toList()).aired();

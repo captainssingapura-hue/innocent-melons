@@ -73,7 +73,9 @@ public enum Machine {
     /** One flown any way up. */
     AEROBATIC("An aerobatic aeroplane", false, "aerobatic"),
     /** One with four engines, which carries vehicles. */
-    HERCULES("A Hercules aeroplane", false, "hercules");
+    HERCULES("A Hercules aeroplane", false, "hercules"),
+    /** One with an aisle, two jets and wheels that fold, which goes nearly as fast as sound. */
+    AIRLINER("A 737 MAX alike airliner", false, "airliner");
 
     private final String called;
     private final boolean roads;

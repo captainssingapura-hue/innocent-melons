@@ -43,8 +43,6 @@ public record Hands(Figures of) {
     /** How far its wheel is turned by them, and how fast it rolls for half of that. */
     private static final double STEERS = 0.6;
     private static final double HALF = 7;
-    /** How much of its power pulls it. */
-    private static final double PULLS = 0.78;
     /** How quickly it finds out where a control is to stand, and the power. */
     private static final double FINDS = 0.8;
     /** And how many times as quickly on its wheels, whose weight is on them till it lifts. */
@@ -141,7 +139,7 @@ public record Hands(Figures of) {
     /** What it takes to climb so and to come to its speed, of all its power, beside what it takes to go on. */
     private double power(final Wanted wanted, final Readings now) {
         final double hurries = Math.clamp(HURRIES * (wanted.speed() - now.speed()), -HARDEST, HARDEST);
-        return of.mass() * (G * wanted.climbs() + now.fast() * hurries) / (PULLS * of.watts());
+        return of.mass() * (G * wanted.climbs() / Math.max(1, now.fast()) + hurries) / of.pulls().all(now);
     }
 
     private double found(final double trim, final double more, final double share) {

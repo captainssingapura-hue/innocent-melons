@@ -15,6 +15,7 @@ import melons.innocent.core.offroad.Wheel;
 import melons.innocent.core.vehicles.Blown;
 import melons.innocent.core.vehicles.Fan;
 import melons.innocent.core.vehicles.Hung;
+import melons.innocent.core.vehicles.Folds;
 import melons.innocent.core.vehicles.Leg;
 
 import java.util.ArrayList;
@@ -57,9 +58,15 @@ record RoughShown(Vec3 at, Vec3 middle, Turn turned, List<Of> wheels, double ste
      * @param faces which way it faces, one long, as the aircraft has it
      * @param round how far round that it is, to the right as it is more
      * @param reach how long its blades are, in centimetres
-     * @param on    what it goes round with besides, if it is on anything that turns: a pod
+     * @param on    what it goes round with besides, if it is on anything that turns: a pod, or a leg that folds
+     * @param up    how much higher it is, before it goes round with that
      */
-    record Fanned(Vec3 hub, Spot faces, double round, double reach, Optional<Fanned> on) {
+    record Fanned(Vec3 hub, Spot faces, double round, double reach, Optional<Fanned> on, double up) {
+
+        /** One that stays as high. */
+        Fanned(final Vec3 hub, final Spot faces, final double round, final double reach, final Optional<Fanned> on) {
+            this(hub, faces, round, reach, on, 0);
+        }
 
         /** One made fast to the aircraft itself. */
         Fanned(final Vec3 hub, final Spot faces, final double round, final double reach) {
@@ -96,9 +103,32 @@ record RoughShown(Vec3 at, Vec3 middle, Turn turned, List<Of> wheels, double ste
             }
             hung.forEach(one -> fans.add(new Fanned(on.vec(one.at()), one.about(), on.on(turned(one, before.controls()),
                     turned(one, now.controls())), 0)));
+            fans.addAll(folding(on));
             return new RoughShown(on.vec(middle.minus(turned.turned(now.craft().middle()))), on.vec(middle), turned,
                     wheels(on), steered(on), Optional.empty(), fans, now.slung()
                             .flatMap(one -> slung(one, on, on.vec(middle.plus(turned.turned(one.hook()))))));
+        }
+
+        /** Those of its legs that fold, as far as they are, and the wheels of each, pressed in, steered and rolled. */
+        private List<Fanned> folding(final Blend on) {
+            final double up = 1 - on.on(before.controls().legs(), now.controls().legs());
+            final List<Fanned> all = new ArrayList<>();
+            for (int k = 0; k < now.craft().legs().size(); k++) {
+                final Leg leg = now.craft().legs().get(k).leg();
+                if (leg.folds().isPresent()) {
+                    final Folds folds = leg.folds().orElseThrow();
+                    final Fanned hinge = new Fanned(on.vec(folds.hinge().plus(now.craft().middle())), folds.about(), up
+                            * folds.round(), 0);
+                    final Rolls one = before.rolls().get(k);
+                    final Rolls other = now.rolls().get(k);
+                    final Vec3 hub = on.vec(leg.at().plus(now.craft().middle()));
+                    all.add(hinge);
+                    all.add(new Fanned(hub, new Spot(1, 0, 0), on.on(one.round(), other.round()), 0, Optional.of(new
+                            Fanned(hub, new Spot(0, 1, 0), on.on(one.steered(), other.steered()), 0, Optional.of(
+                                    hinge))), (on.on(one.in(), other.in()) - leg.stands()) * CM));
+                }
+            }
+            return all;
         }
 
         /** Its {@code k}th rotor as it is drawn: one on a pod, as that stands up, and an airship's ahead. */

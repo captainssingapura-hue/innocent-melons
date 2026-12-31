@@ -46,6 +46,7 @@ public record Sheets() {
             case Vehicles.TandemHelicopter helicopter -> new TandemRotored().helicopter();
             case Vehicles.CoaxialHelicopter helicopter -> new CoaxialRotored().helicopter();
             case Vehicles.Aeroplane aeroplane -> new Winged().porter();
+            case Vehicles.Airliner airliner -> new JetWinged().singleAisle();
             case Vehicles.Airship airship -> new GasFilled().airship();
             default -> throw new IllegalArgumentException(kind.title() + " is no kind of vehicle");
         };

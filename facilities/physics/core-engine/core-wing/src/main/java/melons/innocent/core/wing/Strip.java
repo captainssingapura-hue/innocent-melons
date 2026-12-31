@@ -15,9 +15,16 @@ import melons.innocent.core.motion.Spot;
  * @param behind whether it flies in what a wing ahead of it has pushed down
  * @param hinged what is hinged to it
  * @param washed which propeller blows over it, by number; less than nothing, none
+ * @param turns  how far the whole of it is turned by the tail's lever, all the way
  */
 public record Strip(Spot at, Spot faces, Spot ahead, double area, double chord, Foil foil, double ends, boolean behind,
-                    Hinged hinged, int washed) {
+                    Hinged hinged, int washed, double turns) {
+
+    /** One that does not turn as a whole. */
+    public Strip(final Spot at, final Spot faces, final Spot ahead, final double area, final double chord,
+                 final Foil foil, final double ends, final boolean behind, final Hinged hinged, final int washed) {
+        this(at, faces, ahead, area, chord, foil, ends, behind, hinged, washed, 0);
+    }
 
     /** Slower than this, in metres a second, the air does nothing to it. */
     private static final double STILL = 0.5;
@@ -38,26 +45,33 @@ public record Strip(Spot at, Spot faces, Spot ahead, double area, double chord, 
     record Does(Spot pushed, Spot turned, double lifts) {
     }
 
-    /** It going through the air as {@code goes}, that so {@code thick}, its control moved so far. */
-    Does does(final Spot goes, final double thick, final double moved, final double near) {
+    /** It going through the air as {@code goes}, as {@code flow} has that, its controls moved so. */
+    Does does(final Spot goes, final Flow flow, final double sound, final Levers levers) {
         final double on = goes.dot(ahead);
         final double up = goes.dot(faces);
         final double fast = Math.hypot(on, up);
         if (fast < STILL) {
             return new Does(new Spot(0, 0, 0), new Spot(0, 0, 0), 0);
         }
-        final Foil.Does does = foil.at(Math.atan2(-up, on), hinged.turned(moved), ends * near);
-        final double hard = 0.5 * thick * fast * fast * area;
+        final Foil.Does does = foil.at(Math.atan2(-up, on) + tilted(levers), hinged.turned(levers.moved(this)), ends *
+                flow .near(), levers.flaps());
+        final double hard = 0.5 * flow.thick() * fast * fast * area;
         final double lift = hard * does.lift() / fast;
-        final double drag = hard * does.drag() / fast;
+        final double drag = hard * (does.drag() + foil.broken(fast / sound, does.lift())) / fast;
         // the lift square to the way it goes, the drag against it
         return new Does(faces.times(lift * on - drag * up).plus(ahead.times(-lift * up - drag * on)), ahead.cross(faces)
                 .times(hard * chord * does.pitch()), does.lift());
     }
 
+    /** How much steeper the air comes at it for how far the whole of it is turned. */
+    private double tilted(final Levers levers) {
+        return (at.along() < 0 ? -1 : 1) * levers.tail() * turns;
+    }
+
     /** How near it is to stalling, going through the air as {@code goes}: one, it does. */
-    double nears(final Spot goes, final double moved) {
-        return foil.nears(Math.atan2(-goes.dot(faces), goes.dot(ahead)), hinged.turned(moved), ends);
+    double nears(final Spot goes, final Levers levers) {
+        return foil.nears(Math.atan2(-goes.dot(faces), goes.dot(ahead)) + tilted(levers),
+                hinged.turned(levers.moved(this)), ends, levers.flaps());
     }
 
     /** How hard its control all the way over turns the aircraft, for each newton a square metre of the air's push. */

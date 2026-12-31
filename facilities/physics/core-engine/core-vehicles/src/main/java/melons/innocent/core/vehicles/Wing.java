@@ -18,9 +18,18 @@ import melons.innocent.core.motion.Spot;
  * @param both    whether there is another like it on the other side
  * @param behind  whether it flies in what the wings push down
  * @param hinges  what is hinged to it
+ * @param turns   how far the whole of it can be turned either way, slowly, for the aircraft to be in balance; nought,
+ * it
+ *                is fixed
  */
 public record Wing(Spot root, Spot tip, double deep, double tapers, double set, Section section, boolean both,
-                   boolean behind, List<Hinge> hinges) {
+                   boolean behind, List<Hinge> hinges, double turns) {
+
+    /** One that is fixed. */
+    public Wing(final Spot root, final Spot tip, final double deep, final double tapers, final double set,
+                final Section section, final boolean both, final boolean behind, final List<Hinge> hinges) {
+        this(root, tip, deep, tapers, set, section, both, behind, hinges, 0);
+    }
 
     public Wing {
         hinges = List.copyOf(hinges);
@@ -68,9 +77,15 @@ public record Wing(Spot root, Spot tip, double deep, double tapers, double set, 
         return new Hung(hinge, side, sided(line, side), ahead().cross(sided(faces(), side)));
     }
 
-    /** How long it is from its root to its tip. */
+    /** How far it is from its root to its tip, square to the way it goes: swept back it is longer, and no wider. */
     public double span() {
-        return tip.minus(root).length();
+        final Spot line = tip.minus(root);
+        return line.minus(ahead().times(line.dot(ahead()))).length();
+    }
+
+    /** How far it is swept, as the share of its own length that it is wide: one, not at all. */
+    public double swept() {
+        return span() / tip.minus(root).length();
     }
 
     /** How large it is, this one alone. */
