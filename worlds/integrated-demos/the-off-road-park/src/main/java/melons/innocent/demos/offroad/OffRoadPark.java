@@ -23,7 +23,7 @@ import java.util.Optional;
 public final class OffRoadPark {
 
     /** In the field's middle, looking north to the hills. */
-    private static final String START = "0,0,0";
+    private static final String START = "0,0,0,3";
     private static final double CM = 100;
 
     public static void main(final String[] args) throws IOException {

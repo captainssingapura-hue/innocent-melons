@@ -1,6 +1,7 @@
 package melons.innocent.demos.roads.ride;
 
 import com.example.fxsuite.vulkan.flight.Below;
+import com.example.fxsuite.vulkan.flight.Chasing;
 import com.example.fxsuite.vulkan.space.Vec3;
 import com.example.fxsuite.vulkan.view.Camera;
 
@@ -44,6 +45,9 @@ record Cameras(RoughPlacing placing, DriversEyes eyes, boolean ridden, Vec3 dash
     private static final double WIDE = 74;
     private static final double WIDE_DOWN = 12;
     private static final double NEAR = 4;
+    /** With something hanging so far under it, how much of that the one behind is lower, and further off. */
+    private static final double LOWER = 0.45;
+    private static final double FURTHER = 0.8;
     /** How far over whatever is below it a camera is kept. */
     private static final double CLEAR = 30;
     /** What the bars of whatever is ridden are called on its sheet. */
@@ -89,7 +93,7 @@ record Cameras(RoughPlacing placing, DriversEyes eyes, boolean ridden, Vec3 dash
     /** What {@code it} is seen by, looked at as {@code how} says; kept over what is {@code below}. */
     Camera camera(final Looking how, final RoughShown it, final Vec3 head, final Below below) {
         return switch (how.view()) {
-            case BEHIND -> how.behind().camera(head, it.heading(), below);
+            case BEHIND -> behind(how.behind(), it, head, below);
             case SEAT -> ridden ? placing.seen(it, eyes.turned(how.round()), new DriversEyes(dash)
                     .looking(how.round(), how.down() + down(how, it)), RIDER_SEES) : placing.seen(it,
                             eyes.turned(how.round()), eyes.looking(how .round(), how.down()), SEAT_SEES);
@@ -98,6 +102,14 @@ record Cameras(RoughPlacing placing, DriversEyes eyes, boolean ridden, Vec3 dash
                     how.down() + WIDE_DOWN), WIDE), below);
             case ROUND -> over(level(it, how), below);
         };
+    }
+
+    /** The one behind: lower and further off for what hangs under it, so that both are seen. */
+    private Camera behind(final Chasing how, final RoughShown it, final Vec3 head, final Below below) {
+        final double hangs = it.slung().filter(Loaded.Shown::on).map(one -> Math.max(0, it.middle().y() - one.at()
+                .y())).orElse(0.0);
+        return new Chasing(how.round(), how.down(), how.distance() + FURTHER * hangs).camera(head.minus(new Vec3(0,
+                LOWER * hangs, 0)), it.heading(), below);
     }
 
     /** How far down whoever sits on it looks by themselves, in its own frame. */

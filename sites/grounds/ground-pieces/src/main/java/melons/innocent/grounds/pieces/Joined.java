@@ -26,8 +26,7 @@ public record Joined(List<Part> parts) implements Place {
     public record Part(Place place, Vec3 stands, CutSide rim) {
 
         private Camera seen(final Camera camera) {
-            return new Camera(camera.eye().minus(stands), camera.right(), camera.up(), camera.ahead(), camera
-                    .fieldOfView(), camera.near());
+            return camera.at(camera.eye().minus(stands));
         }
 
         private double off(final Camera camera) {

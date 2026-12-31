@@ -25,7 +25,8 @@ public final class Things {
     /** The tree, read once from its leaves. */
     public static final Taxonomy TREE = new Taxonomy("things", new Thing(), List.of(new Watermelon(),
             new MelonSlice(), new Apple(), new Pineapple(), new Ball(), new Crate(), new Pillar(), new Beam(),
-            new Chock(), new Ramp(), new Door(), new Wagon(), new Chair(), new Bench(), new Bed()),
+            new Chock(), new Ramp(), new Door(), new Dashboard(), new Panel(), new Button(), new Switch(),
+            new Knob(), new Gauge(), new Lamp(), new Screen(), new Wagon(), new Chair(), new Bench(), new Bed()),
             Meanings.INSTANCE.beside(Things.class));
 
     /** The root. A thing that lies about the world and is handled. */
@@ -58,6 +59,21 @@ public final class Things {
     // Fixture: fixed to something built, and worked where it is
     public record Fixture() implements L1<Thing> { public Thing parent() { return new Thing(); } }
     public record Door() implements Leaf<Fixture> { public Fixture parent() { return new Fixture(); } }
+
+    public record Dashboard() implements Leaf<Fixture> { public Fixture parent() { return new Fixture(); } }
+    public record Panel() implements Leaf<Fixture> { public Fixture parent() { return new Fixture(); } }
+
+    // Control: what a hand works something by, each kind worked in its own way
+    public record Control() implements L2<Fixture> { public Fixture parent() { return new Fixture(); } }
+    public record Button() implements Leaf<Control> { public Control parent() { return new Control(); } }
+    public record Switch() implements Leaf<Control> { public Control parent() { return new Control(); } }
+    public record Knob() implements Leaf<Control> { public Control parent() { return new Control(); } }
+
+    // Instrument: what something is read by
+    public record Instrument() implements L2<Fixture> { public Fixture parent() { return new Fixture(); } }
+    public record Gauge() implements Leaf<Instrument> { public Instrument parent() { return new Instrument(); } }
+    public record Lamp() implements Leaf<Instrument> { public Instrument parent() { return new Instrument(); } }
+    public record Screen() implements Leaf<Instrument> { public Instrument parent() { return new Instrument(); } }
 
     // Carrier: made to carry things from place to place
     public record Carrier() implements L1<Thing> { public Thing parent() { return new Thing(); } }

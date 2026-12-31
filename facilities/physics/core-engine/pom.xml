@@ -79,10 +79,14 @@
         <module>core-free</module>
         <!-- What the air does to what goes through it. -->
         <module>core-air</module>
+        <!-- and to a wing, a tail and a propeller, strip by strip -->
+        <module>core-wing</module>
         <!-- a vehicle off the road, on whatever is under it -->
         <module>core-offroad</module>
         <!-- an aircraft from standing to landing, on the same body -->
         <module>core-flying</module>
+        <!-- what flies an aeroplane by itself, by nothing but its controls -->
+        <module>core-onboard</module>
     </modules>
 
     <properties>

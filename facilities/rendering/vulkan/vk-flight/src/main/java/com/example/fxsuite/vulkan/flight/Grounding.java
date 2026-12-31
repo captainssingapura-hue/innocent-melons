@@ -26,6 +26,11 @@ public interface Grounding {
     default void carried(final Carried by) {
     }
 
+    /** All it keeps of a run set aside, for another to begin; what this gives puts it back, that one over. */
+    default Runnable aside() {
+        return () -> { };
+    }
+
     /** Whether the figure is on its feet now. */
     boolean afoot();
 

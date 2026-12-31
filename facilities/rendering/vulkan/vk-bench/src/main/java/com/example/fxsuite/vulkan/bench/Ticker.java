@@ -22,6 +22,8 @@ final class Ticker implements Simulating {
     private static final double MILLION = 1e6;
     /** How long a tick is, in thousand-millionths of a second. */
     private static final double TURN = Clock.STEP * 1e9;
+    /** How long at a time it waits to be let go on, paused. */
+    private static final long WAITS = 5_000_000;
 
     private final Roaming roaming;
     private final Wall wall;
@@ -33,6 +35,9 @@ final class Ticker implements Simulating {
     private final AtomicReference<Throwable> failed = new AtomicReference<>();
     private volatile boolean going = true;
     private volatile boolean over;
+    private volatile boolean paused;
+    /** When it was paused, by the wall clock. Written and read under the hold. */
+    private long stopped;
     private Thread thread;
     private long began;
     /** How many ticks have had their turn, made or let go. Of the simulation's thread, and read under the hold. */
@@ -82,6 +87,10 @@ final class Ticker implements Simulating {
 
     /** The next tick's turn waited for, and then every tick owed made: one, unless it has fallen behind. */
     void ticked() {
+        if (paused) {
+            wall.waited(wall.now() + WAITS);
+            return;
+        }
         wall.waited(turn(ticks + 1));
         long owed = (long) Math.floor((wall.now() - turn(ticks + 1)) / TURN) + 1;
         if (owed > Clock.MOST) {
@@ -89,7 +98,7 @@ final class Ticker implements Simulating {
             ticks += owed - Clock.MOST;
             owed = Clock.MOST;
         }
-        for (long one = 0; one < owed && going && !over; one++) {
+        for (long one = 0; one < owed && going && !over && !paused; one++) {
             made(turn(ticks + 1));
         }
     }
@@ -100,6 +109,9 @@ final class Ticker implements Simulating {
         late.fed((asked - turn) / MILLION);
         hold.held();
         try {
+            if (paused) {
+                return;
+            }
             final long holding = wall.now();
             waited.fed((holding - asked) / MILLION);
             roaming.stepped(Clock.STEP);
@@ -119,13 +131,42 @@ final class Ticker implements Simulating {
 
     /** How far into the tick after the last made the wall clock is, nought to one: to be read while the run is held. */
     double blend() {
-        return Math.clamp((wall.now() - last) / TURN, 0, 1);
+        return Math.clamp(((paused ? stopped : wall.now()) - last) / TURN, 0, 1);
     }
 
     @Override
     public double held(final double seconds) {
         hold.held();
         return blend();
+    }
+
+    /** Every tick's turn after a pause is as much later as that was long. */
+    @Override
+    public void paused(final boolean now) {
+        if (now == paused) {
+            return;
+        }
+        hold.held();
+        if (now) {
+            stopped = wall.now();
+        } else {
+            final long meanwhile = wall.now() - stopped;
+            began += meanwhile;
+            last += meanwhile;
+        }
+        paused = now;
+        hold.let();
+    }
+
+    /** Beside the ticks: none of them has its turn sooner or later for it. */
+    @Override
+    public void once() {
+        hold.held();
+        try {
+            roaming.stepped(Clock.STEP);
+        } finally {
+            hold.let();
+        }
     }
 
     @Override

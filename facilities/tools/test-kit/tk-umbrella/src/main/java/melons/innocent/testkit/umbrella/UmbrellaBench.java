@@ -21,11 +21,18 @@ import java.util.Locale;
  *
  * @param title    what its window is called
  * @param subjects what may be worked on
+ * @param figures  what it may be worked at as, besides the bench's own figures
  */
-public record UmbrellaBench(String title, List<Subject> subjects) {
+public record UmbrellaBench(String title, List<Subject> subjects, List<Figured> figures) {
 
     public UmbrellaBench {
         subjects = List.copyOf(subjects);
+        figures = List.copyOf(figures);
+    }
+
+    /** The bench worked at as its own figures alone. */
+    public UmbrellaBench(final String title, final List<Subject> subjects) {
+        this(title, subjects, List.of());
     }
 
     /** Opened, and worked at until it is closed. */
@@ -43,9 +50,11 @@ public record UmbrellaBench(String title, List<Subject> subjects) {
                 stand.before().along() / 100);
         final AtWork work = new AtWork(stand, setting, engines);
         final BaseMap map = new BaseMap();
+        final FigureWorn worn = new FigureWorn(engines, figures);
         return new TestKit(title, map)
-                .with((card, laid) -> new UmbrellaPlace(card, laid, subjects, stand, setting, engines, map))
+                .with((card, laid) -> new UmbrellaPlace(card, laid, subjects, stand, setting, engines, map,
+                        worn.names(), worn::share))
                 .walk(work.told(new Flying((x, z) -> 0, from, new KeptOut(setting), engines,
-                        java.util.Optional.of(new FigureWorn(engines)))));
+                        java.util.Optional.of(worn))));
     }
 }

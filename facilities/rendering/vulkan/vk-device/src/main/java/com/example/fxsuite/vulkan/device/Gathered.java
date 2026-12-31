@@ -8,6 +8,7 @@ import java.nio.ByteOrder;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * The things of a frame as they are gathered to be kept for rays: each a mesh and where it stands, taken from what
@@ -31,7 +32,8 @@ final class Gathered {
     /** The most a thing's first group may be: twenty-four bits. */
     private static final int MOST = (1 << 24) - 1;
 
-    private record Stood(long kept, float[] placed, int first) {
+    /** Some things written out as Vulkan reads them, one after another: {@code count} of them. */
+    private record Run(ByteBuffer written, int count) {
     }
 
     /** Three colours, each from nothing to one, kept to eight bits each in twenty-four: red highest. */
@@ -43,18 +45,28 @@ final class Gathered {
         }
     }
 
-    private final List<Stood> all = new ArrayList<>();
+    private final List<Run> all = new ArrayList<>();
+    private int count;
     private int[] table = new int[64];
     private int filled;
 
     /**
      * {@code mesh} added once for each of {@code copies}, each standing where {@code placed} says the whole does,
-     * after its copy has taken it there: read as a look laid out by {@code laid} is told. Its groups answer a ray as
-     * {@code groups} say, one to each, in order: the colour and glow of the look each is drawn with, each scaled by
-     * the colour that group is told.
+     * after its copy has taken it there, as {@code copies} says in rows ({@link Rows}): read as a look laid
+     * out by {@code laid} is told. Its groups answer a ray as {@code groups} say, one to each, in order: the colour and
+     * glow of the look each is drawn with, each scaled by the colour that group is told.
      */
-    void stood(final Laid laid, final Sent mesh, final Filling placed, final List<Filling> copies,
+    void stood(final Laid laid, final Sent mesh, final Filling placed, final List<double[]> copies,
                final List<Answered> groups) {
+        stood(laid, mesh, placed, copies, groups, Optional.empty());
+    }
+
+    /**
+     * The same, {@code whole} being the copies those are all of, if they are: which keeps what they are written as
+     * from one gathering to the next, for as long as neither it nor where the whole stands is another.
+     */
+    void stood(final Laid laid, final Sent mesh, final Filling placed, final List<double[]> copies,
+               final List<Answered> groups, final Optional<Copies> kept) {
         if (!placed.layout().equals(laid.draw())) {
             throw new IllegalArgumentException("a thing is told what is laid out as " + laid.draw() + ", not as "
                     + placed.layout());
@@ -65,7 +77,7 @@ final class Gathered {
         }
         final Structured solid = mesh.solid().orElseThrow(() -> new IllegalStateException(
                 "the mesh was not kept for rays to be asked of"));
-        final double[] whole = matrix(placed.filled(), placed.layout().blockAt(laid.stands()));
+        final double[] whole = new Rows().of(placed.filled(), placed.layout().blockAt(laid.stands()));
         final int first = filled / 2;
         if (first > MOST) {
             throw new IllegalStateException("more groups stand than twenty-four bits can count");
@@ -76,20 +88,28 @@ final class Gathered {
             final ByteBuffer bytes = told.filled();
             added(tinted(group.drawing().answers(), bytes, at), tinted(group.drawing().glows(), bytes, at));
         }
-        for (final Filling copy : copies) {
-            final double[] each = matrix(copy.filled(), 0);
-            final float[] rows = new float[ROWS * ACROSS];
+        final long where = solid.address();
+        all.add(new Run(kept.map(copied -> copied.written(whole, where, first, () -> written(whole, copies, where,
+                first))).orElseGet(() -> written(whole, copies, where, first)), copies.size()));
+        count += copies.size();
+    }
+
+    /** Each of {@code copies} written out as Vulkan reads a thing, standing where {@code whole} takes its copy. */
+    private ByteBuffer written(final double[] whole, final List<double[]> copies, final long kept, final int first) {
+        final ByteBuffer bytes = ByteBuffer.allocate(EACH * copies.size()).order(ByteOrder.LITTLE_ENDIAN);
+        for (final double[] each : copies) {
             for (int row = 0; row < ROWS; row++) {
                 for (int across = 0; across < ACROSS; across++) {
                     double sum = 0;
                     for (int k = 0; k < ACROSS; k++) {
                         sum += whole[row * ACROSS + k] * each[k * ACROSS + across];
                     }
-                    rows[row * ACROSS + across] = (float) sum;
+                    bytes.putFloat((float) sum);
                 }
             }
-            all.add(new Stood(solid.address(), rows, first));
+            bytes.putInt(ANY_RAY | first).putInt(EITHER_SIDE).putLong(kept);
         }
+        return bytes.rewind();
     }
 
     /** A group's colour and glow added to the table. */
@@ -115,20 +135,9 @@ final class Gathered {
         return all | answers & 0xff000000;
     }
 
-    /** The matrix told from {@code at} on in {@code told}, a column at a time: as rows, four numbers to a row. */
-    private double[] matrix(final ByteBuffer told, final int at) {
-        final double[] rows = new double[ACROSS * ACROSS];
-        for (int row = 0; row < ACROSS; row++) {
-            for (int across = 0; across < ACROSS; across++) {
-                rows[row * ACROSS + across] = told.getFloat(at + Float.BYTES * (across * ACROSS + row));
-            }
-        }
-        return rows;
-    }
-
     /** How many things were gathered. */
     int count() {
-        return all.size();
+        return count;
     }
 
     /** How many groups the table holds. */
@@ -142,11 +151,8 @@ final class Gathered {
      */
     ByteBuffer written(final int most) {
         final ByteBuffer bytes = ByteBuffer.allocate(EACH * most).order(ByteOrder.LITTLE_ENDIAN);
-        for (final Stood one : all) {
-            for (final float number : one.placed()) {
-                bytes.putFloat(number);
-            }
-            bytes.putInt(ANY_RAY | one.first()).putInt(EITHER_SIDE).putLong(one.kept());
+        for (final Run run : all) {
+            bytes.put(run.written().duplicate().rewind());
         }
         return bytes.rewind();
     }

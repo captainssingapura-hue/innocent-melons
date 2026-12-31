@@ -89,6 +89,16 @@ public record InTheVillage(Opened opened, Ridable road, double motorcycle, doubl
     }
 
     @Override
+    public Runnable aside() {
+        final Runnable scene = opened.setting().aside();
+        final Runnable legs = opened.walking().aside();
+        return () -> {
+            legs.run();
+            scene.run();
+        };
+    }
+
+    @Override
     public Roaming roaming(final Source source, final Optional<Keeping> keeping, final Skies skies) {
         return going(source, keeping, Optional.of(skies));
     }
@@ -100,7 +110,7 @@ public record InTheVillage(Opened opened, Ridable road, double motorcycle, doubl
         final Riding riding = new Riding(road);
         final Ridden bike = new Ridden(relay, Optional.empty(), Optional.empty(), riding, new Aboard(cover), riding
                 .first(motorcycle), now -> { }, below, inItsWay());
-        final Mount ridden = new Mount("THE MOTORCYCLE", bike, bike::now, BESIDE, bike::held, bike.filled());
+        final Mount ridden = new RoadMount("THE MOTORCYCLE", bike, bike::now, BESIDE, bike::held, bike.filled());
         final List<GlmCar> cars = List.of(new GlmCar(false), new GlmCar(true));
         final List<Mount> mounts = Stream.of(Machine.values()).filter(there::contains).map(one -> switch (one) {
             case MOTORCYCLE -> ridden;
@@ -129,7 +139,7 @@ public record InTheVillage(Opened opened, Ridable road, double motorcycle, doubl
         final double reach = riding.car().car().reach();
         final CarDriven driven = new CarDriven(relay, Optional.empty(), Optional.empty(), riding, riding.first(along,
                 Math.max(0, lie.rightmost(reach) - IN)), now -> { }, below, inItsWay());
-        return new Mount(name, driven, driven::now, reach * METRE + OUT, driven::held, driven.filled());
+        return new RoadMount(name, driven, driven::now, reach * METRE + OUT, driven::held, driven.filled());
     }
 
     /** What is in one machine's way: all that stands on the map but what bears it. */

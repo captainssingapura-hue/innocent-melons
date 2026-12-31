@@ -27,11 +27,9 @@ import java.util.function.Function;
  * @param round   what is round it
  * @param through its engine and gears; nothing, where it is driven by the power its sheet says
  * @param behind  what it draws, if it draws anything
- * @param rotor   its rotor, if it flies by one
  */
 public record Rough(Build build, Moves moves, List<Wheel> wheels, double steered, Asked asked, int still,
-                    double gravity, Round round, Optional<Drivetrain> through, Optional<Behind> behind, Optional<Rotor>
-                            rotor) implements Situated<Machine> {
+                    double gravity, Round round, Optional<Drivetrain> through, Optional<Behind> behind) implements Situated<Machine> {
 
     public Rough {
         wheels = List.copyOf(wheels);
@@ -41,8 +39,7 @@ public record Rough(Build build, Moves moves, List<Wheel> wheels, double steered
     public Rough(final Build build, final Moves moves, final List<Wheel> wheels, final double steered,
                  final Asked asked, final int still, final double gravity, final Round round,
                  final Optional<Drivetrain> through) {
-        this(build, moves, wheels, steered, asked, still, gravity, round, through, Optional.empty(),
-                build.rotary().map(by -> new Rotor()));
+        this(build, moves, wheels, steered, asked, still, gravity, round, through, Optional.empty());
     }
 
     /** One set down: its own nought at {@code at}, turned so, standing as on level ground. */
@@ -54,14 +51,12 @@ public record Rough(Build build, Moves moves, List<Wheel> wheels, double steered
 
     /** The same driven by {@code other}. */
     public Rough through(final Drivetrain other) {
-        return new Rough(build, moves, wheels, steered, asked, still, gravity, round, Optional.of(other), behind,
-                rotor);
+        return new Rough(build, moves, wheels, steered, asked, still, gravity, round, Optional.of(other), behind);
     }
 
     /** The same drawing {@code other}. */
     public Rough drawing(final Behind other) {
-        return new Rough(build, moves, wheels, steered, asked, still, gravity, round, through, Optional.of(other),
-                rotor);
+        return new Rough(build, moves, wheels, steered, asked, still, gravity, round, through, Optional.of(other));
     }
 
     /** It, what it draws, and what that draws, one after another. */
@@ -75,12 +70,12 @@ public record Rough(Build build, Moves moves, List<Wheel> wheels, double steered
     public Rough round(final Function<Rough, Round> has) {
         final Round own = has.apply(this);
         return new Rough(build, moves, wheels, steered, asked, still, gravity, own, through, behind.map(one ->
-                new Behind(one.it().round(has), one.by())), rotor);
+                new Behind(one.it().round(has), one.by())));
     }
 
     /** The same with that round it. */
     public Rough in(final Round other) {
-        return new Rough(build, moves, wheels, steered, asked, still, gravity, other, through, behind, rotor);
+        return new Rough(build, moves, wheels, steered, asked, still, gravity, other, through, behind);
     }
 
     /** Where its own nought is: on the ground under its front axle, when it stands. */

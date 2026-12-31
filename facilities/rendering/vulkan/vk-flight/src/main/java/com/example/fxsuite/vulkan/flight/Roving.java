@@ -34,7 +34,8 @@ public record Roving(String first) implements Roamer {
     @Override
     public List<String> keys() {
         return List.of("In the card's window, a free camera, nothing attached:",
-                "  mouse: turn, and look up or down (Esc lets it go)", "  W, S: ahead and back", "  A, D: sideways",
+                "  mouse: turn, and look up or down (Esc stops the game and lets it go)", "  W, S: ahead and back",
+                        "  A, D: sideways",
                 "  Space: climb; Ctrl: sink", "  Shift: a quarter speed",
                 "  Shift with Up or Down: twice or half as fast (80 cm to 100 m a second)",
                 "  Q, E: swing the view round; C: back behind", "  scroll: nearer to or further from where it flies",

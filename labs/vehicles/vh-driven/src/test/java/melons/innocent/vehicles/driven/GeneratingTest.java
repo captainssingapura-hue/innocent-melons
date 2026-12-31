@@ -1,5 +1,6 @@
 package melons.innocent.vehicles.driven;
 
+import melons.innocent.core.flying.Switched;
 import melons.innocent.core.vehicles.Electric;
 import melons.innocent.powertrain.mocks.UsualUnit;
 import org.junit.jupiter.api.Test;
@@ -52,7 +53,7 @@ class GeneratingTest {
 
     @Test
     void itsEngineFailedTheBatteryLastsAboutTwoMinutes() {
-        final Generating failed = after(after(full, HOVERS, 20), HOVERS, 0).switched(false);
+        final Generating failed = after(after(full, HOVERS, 20), HOVERS, 0).switched(new Switched(false));
         final Generating later = after(failed, HOVERS, 100);
         assertFalse(later.runs());
         assertEquals(0, later.stood().engine().revs(), 1);
@@ -63,9 +64,9 @@ class GeneratingTest {
 
     @Test
     void startedAgainItRunsAndCharges() {
-        final Generating stopped = after(full.with(0.4 * by.holds(), by.fuel()).switched(false), 0, 10);
+        final Generating stopped = after(full.with(0.4 * by.holds(), by.fuel()).switched(new Switched(false)), 0, 10);
         assertFalse(stopped.runs());
-        final Generating again = after(stopped.switched(true), HOVERS, 20);
+        final Generating again = after(stopped.switched(new Switched(true)), HOVERS, 20);
         assertTrue(again.runs() && again.gives() > again.draws());
     }
 

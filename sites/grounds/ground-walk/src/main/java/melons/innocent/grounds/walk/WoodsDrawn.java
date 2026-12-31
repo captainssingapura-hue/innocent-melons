@@ -76,7 +76,8 @@ final class WoodsDrawn implements AutoCloseable {
     private final WoodHull hull = new WoodHull();
     private final WoodShade shade = WoodShade.NONE.asked();
     private final Dial shown = new Dial("Woods", WoodsShown.NEAR.all(), WoodsShown.NEAR.asked().ordinal());
-    private final Dial near = new Dial("Every tree drawn out to, metres", 0, 4_000, number("land.growth.baked", 1_500));
+    private final Dial near = new Dial("Every tree drawn out to, metres", 0, 4_000, number("land.growth.baked", 1_500))
+            .ofFineness();
     private final Map<Guise, Whole> wholes = new LinkedHashMap<>();
     private final List<Wooded> cells = new ArrayList<>();
     private final Deque<Runnable> putting = new ArrayDeque<>();

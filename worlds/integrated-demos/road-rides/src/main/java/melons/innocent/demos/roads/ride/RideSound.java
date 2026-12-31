@@ -29,6 +29,8 @@ final class RideSound {
     private Optional<Heard> heard = Optional.empty();
     /** Whether it is made at all: a machine nobody is in, in a run of several, is not heard. */
     private boolean made = true;
+    /** Whether the run is taken on faster than it went, and not heard meanwhile. */
+    private boolean hushed;
 
     /** Heard by {@code voices}. */
     RideSound(final Voices voices) {
@@ -60,7 +62,7 @@ final class RideSound {
 
     /** The step {@code tick}, the machine as it then is, {@code now}: its sound made, handed on and gauged. */
     void stepped(final Driven now, final Tick tick) {
-        if (!made) {
+        if (!made || hushed) {
             return;
         }
         final Sounding sound = sounding(now);
@@ -75,6 +77,11 @@ final class RideSound {
      */
     void heard(final boolean heard) {
         made = heard;
+    }
+
+    /** Not heard, whoever is in it, or heard again. */
+    void hushed(final boolean now) {
+        hushed = now;
     }
 
     /** The run over: the speakers or the track let go. */

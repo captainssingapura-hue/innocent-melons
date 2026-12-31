@@ -170,7 +170,7 @@ class CoaxialTest {
     @Test
     void withNoEngineItComesDownTurningAsItIsTold() {
         final Flight on = told(told(up(), UP, 20), new Asked(0.45, 0, 0, 0), 20);
-        final Flight off = told(on.fed(on.supply().switched(false)), new Asked(0.45, 0, 0, 0), 10);
+        final Flight off = told(on.fed(on.supply().switched(new Switched(false))), new Asked(0.45, 0, 0, 0), 10);
         assertEquals(0, off.watts(), 1_000);
         assertTrue(off.rpm() > 265, () -> "its rotors turn at " + off.rpm());
         final double sinks = -off.moves().goes().up();

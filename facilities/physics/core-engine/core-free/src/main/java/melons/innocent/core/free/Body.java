@@ -114,6 +114,11 @@ public final class Body {
         return turned.turned(eased(turned.back().turned(twist)));
     }
 
+    /** It going so much faster, all of it alike: as whoever goes along with something else sees it. */
+    public void seen(final Spot faster) {
+        goes = goes.plus(faster);
+    }
+
     /** Struck at a spot with {@code blow}, in newton seconds: at once. */
     public void struck(final Spot blow, final Spot where) {
         goes = goes.plus(blow.times(1 / mass));

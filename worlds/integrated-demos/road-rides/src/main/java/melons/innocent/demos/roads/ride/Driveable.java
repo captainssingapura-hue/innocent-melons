@@ -1,5 +1,8 @@
 package melons.innocent.demos.roads.ride;
 
+import melons.innocent.parts.panels.DashboardSheet;
+import melons.innocent.core.scene.Frame;
+import melons.innocent.core.motion.Spot;
 import melons.innocent.core.driving.Drive;
 import melons.innocent.core.driving.Steering;
 import melons.innocent.core.offroad.Build;
@@ -23,6 +26,16 @@ interface Driveable extends OnItsWheels {
         return shown();
     }
 
+    /** What it is seen in with nobody in it. */
+    default OnShow empty() {
+        return shown();
+    }
+
+    /** Where it is stood to set off from, nearest {@code at}: at a strip's end, of an aeroplane that is parked. */
+    default Optional<Frame> lines(final Spot at) {
+        return Optional.empty();
+    }
+
     /** What it draws; nothing, of most. */
     default Optional<Trailing> trailing() {
         return Optional.empty();
@@ -36,6 +49,12 @@ interface Driveable extends OnItsWheels {
     /** What it is set down by: on its wheels, wherever those have room. */
     default Build stands() {
         return new FromSheet(sheet()).build();
+    }
+
+    /** How far to every side of its middle it needs the sky open over it, in metres: only what goes straight up does.
+     * */
+    default double open() {
+        return 0;
     }
 
     /** Its drivetrain, it standing and its engine idling. */
@@ -62,4 +81,14 @@ interface Driveable extends OnItsWheels {
     double looked();
 
     double followed();
+
+    /** Whether something can be hung under it. */
+    default boolean hooks() {
+        return false;
+    }
+
+    /** What is before whoever drives it, worked while the run stands still: nothing, of most yet. */
+    default Optional<DashboardSheet> dashboard() {
+        return Optional.empty();
+    }
 }

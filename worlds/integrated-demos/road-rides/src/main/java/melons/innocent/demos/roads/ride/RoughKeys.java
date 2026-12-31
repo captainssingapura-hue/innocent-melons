@@ -82,11 +82,11 @@ record RoughKeys(double throttle, double pedal, double turned, double steer, boo
     }
 
     /**
-     * How far past the way it goes a tyre is turned: not at all, of what leans or flies, whose rider sees to that; and
+     * How far past the way it goes a tyre is turned: not at all, of what leans, whose rider sees to that; and
      * by as much less as it is dared pushed across less than a car, or what tips soon would be steered over and back.
      */
     private double past(final Rough now, final double dares) {
-        if (now.build().leaning().isPresent() || now.rotor().isPresent()) {
+        if (now.build().leaning().isPresent()) {
             return 0;
         }
         return dares >= CARS ? PAST : PAST * dares / CARS * calmed(now.speed());

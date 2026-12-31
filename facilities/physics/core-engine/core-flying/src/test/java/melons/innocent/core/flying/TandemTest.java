@@ -171,7 +171,7 @@ class TandemTest {
     @Test
     void withNoEngineItsRotorsWindmill() {
         final Flight on = told(told(up(), UP, 30), new Asked(0.45, 0, 0, 0), 20);
-        final Flight off = told(on.fed(on.supply().switched(false)), new Asked(0.45, 0, 0, 0), 12);
+        final Flight off = told(on.fed(on.supply().switched(new Switched(false))), new Asked(0.45, 0, 0, 0), 12);
         assertEquals(0, off.watts(), 1_000);
         assertTrue(off.rpm() > 200, () -> "its rotors turn at " + off.rpm());
         final double sinks = -off.moves().goes().up();

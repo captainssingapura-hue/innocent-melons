@@ -57,6 +57,11 @@ public final class Driven {
         return pressed.remove(key.name());
     }
 
+    /** The same of a controller's {@code button}. */
+    public boolean taken(final Pad.Button button) {
+        return pressed.remove(PAD + button.name());
+    }
+
     /** The keys held, as last heard, by their names. */
     public Set<String> held() {
         final Set<String> names = new TreeSet<>();

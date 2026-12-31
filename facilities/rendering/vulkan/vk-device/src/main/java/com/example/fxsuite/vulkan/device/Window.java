@@ -120,10 +120,18 @@ public final class Window implements Target, AutoCloseable {
 
     /** The clicks of its first button since this was last asked, each where it was in the picture, the first first. */
     public List<Clicked> clicks() {
-        final double across = (double) width() / Math.max(1, shown.width());
-        final double down = (double) height() / Math.max(1, shown.height());
-        return pointed.clicks().stream().map(click -> new Clicked(click.across() * across, click.down() * down))
-                .toList();
+        return pointed.clicks().stream().map(this::drawn).toList();
+    }
+
+    /** Where the mouse's pointer is over the picture, or beside it. */
+    public Clicked pointer() {
+        return drawn(pointed.at());
+    }
+
+    /** {@code at}, of the window, in the picture as it is drawn. */
+    private Clicked drawn(final Clicked at) {
+        return new Clicked(at.across() * width() / Math.max(1, shown.width()), at.down() * height() / Math.max(1, shown
+                .height()));
     }
 
     /**

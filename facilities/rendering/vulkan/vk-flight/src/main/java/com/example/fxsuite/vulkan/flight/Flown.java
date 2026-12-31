@@ -1,8 +1,5 @@
 package com.example.fxsuite.vulkan.flight;
 
-import com.example.fxsuite.avatar.look.Gait;
-import com.example.fxsuite.avatar.sim.Avatar;
-import com.example.fxsuite.avatar.sim.Body;
 import com.example.fxsuite.avatar.sim.Clock;
 import com.example.fxsuite.avatar.sim.Obstacles;
 import com.example.fxsuite.vulkan.bench.Pictured;
@@ -44,8 +41,6 @@ public final class Flown implements Roaming {
 
     /** How high a figure's head is over its feet, for the camera to look at. */
     private static final double HEAD = 170;
-    /** How far a figure of full size goes in one turn of its stride, on its feet, in centimetres. */
-    private static final double STRIDE = 150;
 
     private final Source source;
     private final Optional<Keeping> keeping;
@@ -71,6 +66,8 @@ public final class Flown implements Roaming {
     private final Optional<SelfDrawn> figure;
     /** Whether the view is from the figure's own eyes, whether that view is steadied, and how big the figure is. */
     private boolean own;
+    /** Whether it is seen from outside all the same, by a film's camera. */
+    private boolean outside;
     private boolean steady = true;
     private double scale = 1;
 
@@ -234,16 +231,7 @@ public final class Flown implements Roaming {
             return drawn.orElse(List.of());
         }
         final Aloft shown = shown(blend);
-        // a body flying where the figure is, the engine's way up (down is up), for its gait to hold itself as it would
-        if (grounding.afoot()) {
-            return new Scaled(scale).about(afoot(shown), shown.feet());
-        }
-        final Body body = Body.standing(new com.example.fxsuite.avatar.sim.Vec3(shown.feet().x(), -shown.feet().y(),
-                shown.feet().z()), shown.yaw()).toggledFlight();
-        final Avatar flying = new Avatar(body, false);
-        final Chasing looking = chasing.between(chased, blend);
-        return new Scaled(scale).about(bot.placed(body, shown.thrust(), Gait.of(flying, shown.yaw(), -looking.down())),
-                shown.feet());
+        return new Posing(bot, grounding, scale).figures(shown, chasing.between(chased, blend));
     }
 
     /**
@@ -303,24 +291,26 @@ public final class Flown implements Roaming {
                 allowed.z() == flew.feet().z() ? flew.going().z() : 0), flew.gear(), flew.thrust());
     }
 
-    /** The figure on its feet where {@code shown} has it: walking as fast as it goes, its stride by how far it has. */
-    private List<Courier.Placed> afoot(final Aloft shown) {
-        final double speed = Math.hypot(shown.going().x(), shown.going().z());
-        final Body body = new Body(new com.example.fxsuite.avatar.sim.Vec3(shown.feet().x(), -shown.feet().y(),
-                shown.feet().z()), shown.yaw(), shown.yaw(), speed, 0, 0, 0, false, true,
-                grounding.strode() / (STRIDE * scale) * 2 * Math.PI, 0);
-        return bot.placed(body, 0, Gait.of(new Avatar(body, false), shown.yaw(), 0), false, grounding::rise);
-    }
-
     /** From its own eyes the figure sees itself without its head, which is round the eye and not before it. */
     @Override
     public List<Courier.Placed> seen(final double blend) {
-        return own ? grounding.drawn(blend, true).orElseGet(() -> bot.headless(figures(blend))) : figures(blend);
+        return own && !outside ? grounding.drawn(blend, true).orElseGet(() -> bot.headless(figures(blend)))
+                : figures(blend);
     }
 
     @Override
     public void steadied(final boolean steadily) {
         steady = steadily;
+    }
+
+    @Override
+    public void outside(final boolean seen) {
+        outside = seen;
+    }
+
+    @Override
+    public double under(final Vec3 eye) {
+        return below.under(eye.x(), eye.z(), eye.y());
     }
 
     /** Whether the view is from the figure's own eyes. */
@@ -346,9 +336,8 @@ public final class Flown implements Roaming {
         if (self().isPresent() && grounding.reposed().isEmpty()) {
             return figure.get().eyes(flier(blend, true));
         }
-        final BotEyes looking = new BotEyes(bot, HEAD);
-        return steady ? looking.steady(shown(blend), scale)
-                : looking.glowing(figures(blend)).orElseGet(() -> head(blend));
+        return steady ? new BotEyes(bot, HEAD).steady(shown(blend), scale)
+                : new BotEyes(bot, HEAD).glowing(figures(blend)).orElseGet(() -> head(blend));
     }
 
     /** The figure as one that draws itself is told it, {@code blend} of the way between its last two steps. */
@@ -369,8 +358,14 @@ public final class Flown implements Roaming {
     @Override
     public void drawn(final Pass pass, final Camera camera, final double blend) {
         if (self().isPresent() && grounding.drawn(blend, false).isEmpty()) {
-            figure.get().drawn(pass, camera, flier(blend, own && !pass.gathers()));
+            figure.get().drawn(pass, camera, flier(blend, own && !outside && !pass.gathers()));
         }
+    }
+
+    /** Its own figure, where it draws itself, made ready on the card for the next picture, as it now is. */
+    @Override
+    public void readied() {
+        self().ifPresent(drawing -> drawing.readied(flier(1, own)));
     }
 
     @Override

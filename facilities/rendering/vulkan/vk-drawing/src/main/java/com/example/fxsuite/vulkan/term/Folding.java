@@ -29,7 +29,7 @@ final class Folding {
     }
 
     private Node made(final Applied applied, final List<Node> of) {
-        if (of.stream().allMatch(Constant.class::isInstance)) {
+        if (applied.op().settled() && of.stream().allMatch(Constant.class::isInstance)) {
             return new Constant(applied.op().worked(of.stream().map(each -> each.worked(new Sample())).toList()));
         }
         for (int which = 0; which < of.size(); which++) {

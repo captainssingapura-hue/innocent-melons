@@ -6,7 +6,6 @@ import com.example.fxsuite.texture.touch.Touches;
 import com.example.fxsuite.vulkan.bench.play.Source;
 import com.example.fxsuite.vulkan.bench.play.Step;
 import com.example.fxsuite.vulkan.space.Vec3;
-
 import melons.innocent.core.index.Bounds;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.offroad.Rough;
@@ -15,11 +14,11 @@ import melons.innocent.core.scene.Frame;
 import melons.innocent.core.scene.Plain;
 import melons.innocent.core.scene.Scene;
 import melons.innocent.core.vehicles.Block;
+import melons.innocent.core.vehicles.Carried;
 import melons.innocent.grounds.walk.Stacked;
 import melons.innocent.vehicles.mocks.Design;
 import melons.innocent.vehicles.mocks.Drawn;
 import melons.innocent.vehicles.mocks.Shape;
-
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -119,26 +118,15 @@ class UsualVehicleTest {
     @Test
     void whatTipsSoonIsNotSteeredOver() {
         for (final Design design : Design.values()) {
+            if (design.proxy().sheet().carried() instanceof Carried.OnWings) {
+                continue;
+            }
             final Rough it = driven(new UsualVehicle(design.proxy()), 8, List.of(Set.of("W"), Set.of("W", "D"), Set.of(
                     "W", "A")));
             assertTrue(it.over().up() > 0.95, () -> design.title() + " leans " + it.over());
             assertTrue(Math.hypot(it.nought().across(), it.nought().along()) > 50 && it.speed() > 10, () ->
                     design.title() + " went to " + it.nought());
         }
-    }
-
-    /** Its keys take it up, hold it there and bring it down again, the same as anything else is driven by. */
-    @Test
-    void aGyroplaneIsFlownByTheSameKeys() {
-        final Leaf<?> kind = new Vehicles.Gyroplane();
-        assertTrue(driven(kind, 3, List.of(Set.of())).wheels().stream().allMatch(Wheel::stands));
-        final Rough up = driven(kind, 13, List.of(Set.of("W"), Set.of("W"), Set.of("D")));
-        assertTrue(up.nought().up() > 5 && up.standing() == 0, () -> "up at " + up.nought());
-        assertTrue(up.ahead().across() > 0.5 || up.ahead().along() < 0, () -> "turned to " + up.ahead());
-        final Rough down = driven(kind, 12, List.of(Set.of("W"), Set.of("W"), Set.of("S"), Set.of("S"), Set.of("S")));
-        assertEquals(0, down.nought().up(), 0.1);
-        assertEquals(1, down.over().up(), 1e-2);
-        assertEquals(0, down.moves().goes().length(), 0.05);
     }
 
     private List<WithTrailer> drawing() {
@@ -190,23 +178,25 @@ class UsualVehicleTest {
         assertTrue(Math.abs(it.nought().across()) < 0.12 * it.nought().along(), () -> "went to " + it.nought());
     }
 
-    /** Where a rider is drawn, their eyes are what is seen from. */
+    /** Where a rider is drawn, their eyes are what is seen from; of a crew, those of whoever flies it. */
     @Test
     void aRiderSeesFromTheirOwnEyes() {
         final List<UsualVehicle> all = new ArrayList<>(kinds.keySet().stream().map(UsualVehicle::new).toList());
         List.of(Design.values()).forEach(design -> all.add(new UsualVehicle(design.proxy())));
+        List.of(new Vehicles.Helicopter(), new Vehicles.TandemHelicopter(), new Vehicles.CoaxialHelicopter(), new
+                Vehicles.Aeroplane(), new Vehicles.TiltRotor(), new Vehicles.Airship()).forEach(kind -> all.add(new UsualVehicle(kind)));
         int ridden = 0;
         for (final UsualVehicle one : all) {
-            for (final Shape shape : one.parts().shapes().values()) {
-                if (shape.sort() == Shape.Sort.EYES) {
-                    final Vec3 drawn = shape.mesh().points().stream().reduce(new Vec3(0, 0, 0), Vec3::plus).times(1.0
-                            / shape.mesh().points().size()).plus(shape.at());
-                    assertEquals(0, drawn.minus(one.eyes().ahead()).length(), 3, one.kind().title());
-                    ridden++;
-                }
+            final List<Vec3> drawn = one.parts().shapes().values().stream().filter(shape -> shape.sort() == Shape.Sort
+                    .EYES).map(shape -> shape.mesh().points().stream().reduce(new Vec3(0, 0, 0), Vec3::plus).times(1.0
+                            / shape.mesh().points().size()).plus(shape.at())).toList();
+            if (!drawn.isEmpty()) {
+                assertEquals(0, drawn.stream().mapToDouble(eyes -> eyes.minus(one.eyes().ahead()).length()).min()
+                        .orElseThrow(), 3, one.kind().title());
+                ridden++;
             }
         }
-        assertEquals(5, ridden);
+        assertEquals(14, ridden);
     }
 
     @Test

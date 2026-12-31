@@ -1,5 +1,7 @@
 package melons.innocent.core.free;
 
+import java.util.stream.Stream;
+import java.util.Comparator;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -74,26 +76,38 @@ public record Solids(Scene scene, List<Standing> land, List<Standing> others,
     public List<Near> near(final Spot spot, final double reach) {
         final Spot at = spot.times(CM);
         final List<Near> found = new ArrayList<>();
-        near(land, at, reach * CM, found);
-        near(others, at, reach * CM, found);
+        found(at, reach * CM, any -> true).filter(one -> !buried(one.of(), one.on())).forEach(one -> found.add(one
+                .near()));
         return found;
     }
 
-    private void near(final List<Standing> solids, final Spot at, final double reach, final List<Near> found) {
-        for (final Standing solid : solids) {
-            if (solid.off(at).far() < reach) {
-                final Form.Off off = solid.nearest(at);
-                if (off.far() < reach && !buried(solid, at.minus(off.out().times(off.far())))) {
-                    found.add(new Near(off.far() / CM, off.out()));
-                }
-            }
-        }
+    /** Whether each is buried is asked from the nearest on, till one is not: there may be hundreds in a village. */
+    @Override
+    public Optional<Near> nearest(final Spot spot, final double reach, final Predicate<Near> is) {
+        return found(spot.times(CM), reach * CM, is).sorted(Comparator.comparingDouble(one -> one.near().far()))
+                .filter(one -> !buried(one.of(), one.on())).findFirst().map(Found::near);
+    }
+
+    /** A solid near a spot, the spot of it that is nearest, and what that comes to. */
+    private record Found(Standing of, Spot on, Near near) {
+    }
+
+    /** Those less than {@code reach} from {@code at}, buried there in others or not. */
+    private Stream<Found> found(final Spot at, final double reach, final Predicate<Near> is) {
+        final Bounds box = new Bounds(at, reach);
+        return Stream.concat(land.stream(), others.stream()).filter(solid -> solid.round().overlaps(box) &&
+                solid.off(at) .far() < reach).flatMap(solid -> {
+                    final Form.Off off = solid.nearest(at);
+                    final Near near = new Near(off.far() / CM, off.out());
+                    return off.far() < reach && is.test(near) ? Stream.of(new Found(solid, at.minus(off.out().times(off
+                            .far())), near)) : Stream.empty();
+                });
     }
 
     /** Whether a spot of one solid is within another, as the side of a length of road is within the length after. */
     private boolean buried(final Standing of, final Spot on) {
-        return land.stream().anyMatch(other -> other != of && other.off(on).far() < -BURIED) || others.stream()
-                .anyMatch(other -> other != of && other.off(on).far() < -BURIED);
+        return Stream.concat(land.stream(), others.stream()).anyMatch(other -> other != of && other.round().holds(on)
+                && other.off(on).far() < -BURIED);
     }
 
     @Override

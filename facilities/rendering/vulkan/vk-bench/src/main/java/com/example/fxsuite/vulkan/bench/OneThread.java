@@ -18,6 +18,8 @@ final class OneThread implements Simulating {
     private final Gauge ticks;
     private final Gauge steps;
     private Clock clock = Clock.START;
+    private boolean paused;
+    private double blend;
 
     /** {@code roaming}, gauged among {@code gauges}. */
     OneThread(final Roaming roaming, final Gauges gauges) {
@@ -33,13 +35,26 @@ final class OneThread implements Simulating {
 
     @Override
     public double held(final double seconds) {
+        if (paused) {
+            return blend;
+        }
         final Clock.Ticked ticked = clock.advance(seconds);
         clock = ticked.clock();
         final long began = System.nanoTime();
-        final double blend = roaming.stepped(seconds);
+        blend = roaming.stepped(seconds);
         steps.fed((System.nanoTime() - began) / MILLION);
         ticks.fed(ticked.steps());
         return blend;
+    }
+
+    @Override
+    public void paused(final boolean paused) {
+        this.paused = paused;
+    }
+
+    @Override
+    public void once() {
+        blend = roaming.stepped(Clock.STEP);
     }
 
     @Override

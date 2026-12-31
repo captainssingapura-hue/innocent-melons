@@ -24,8 +24,13 @@ public final class Parted {
 
     /** {@code mock} as such. */
     public Parted(final Mock mock) {
+        this(mock.shapes());
+    }
+
+    /** All those as such. */
+    public Parted(final List<Shape> shapes) {
         final Map<PartAt, Vec3> placed = new LinkedHashMap<>();
-        for (final Shape shape : mock.shapes()) {
+        for (final Shape shape : shapes) {
             final PartAt part = new PartAt(new Part(shape.name(), group(shape.sort()), false, List.of(), shape.mesh(),
                     new Made(shape.sort() == Shape.Sort.TYRE ? Material.RUBBER : Material.STEEL, false)), Side.MIDDLE);
             of.put(part, shape);
@@ -49,11 +54,12 @@ public final class Parted {
             case BODY, CABIN, LOAD, WING, DECK -> Group.BODYWORK;
             case METAL -> Group.TRIM;
             case SPRING -> Group.SPRINGS;
-            case GLASS -> Group.GLASS;
+            case GLASS, SCREEN -> Group.GLASS;
             case LAMP -> Group.LAMPS;
             case TAIL -> Group.TAIL_LAMPS;
             case UNDER -> Group.UNDERBODY;
-            case RIDER, LIMB, SEAT -> Group.SEATS;
+            case SEAT -> Group.SEATS;
+            case RIDER, LIMB, JOINT -> Group.CREW;
             // over whoever looks out from there, as a glass roof is, and as little to be seen by them
             case HEAD, EYES -> Group.ROOF;
             case TYRE, TRACK -> Group.TYRES;

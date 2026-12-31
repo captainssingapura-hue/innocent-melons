@@ -39,6 +39,9 @@ record Nearest(SetDown down, double furthest) {
     /** How long a way it needs, in metres, and how much it may lean, as its cosine. */
     private static final double WAY = 10;
     private static final double LEANS = Math.cos(Math.toRadians(25));
+    /** Under how many parts of what goes straight up it is looked at whether the sky is open, and what may be there. */
+    private static final int SIDES = 8;
+    private static final double UNDER_IT = 2.5;
     /** How far to and fro it is moved for what is within its bodywork to be found, in metres. */
     private static final double STIRRED = 0.25;
 
@@ -55,14 +58,29 @@ record Nearest(SetDown down, double furthest) {
             for (int k = 0; k < spots; k++) {
                 final double way = 2 * Math.PI * k / spots;
                 final Optional<Rough> there = at(now, build, new Spot(far * Math.sin(way), 0, far * Math.cos(way)));
-                if (there.filter(one -> one.over().up() > LEANS && !wet(one, 0, 0) && room(one)
-                        && way(one)).isPresent()) {
+                if (there.filter(one -> one.over().up() > LEANS && !wet(one, 0, 0) && sky(one)
+                        && room(one) && way(one)).isPresent()) {
                     return there;
                 }
             }
             far = Math.max(far + APART, far * WIDER);
         }
         return Optional.empty();
+    }
+
+    /** Whether nothing reaches over it that it would go up into, trees least of all. */
+    private boolean sky(final Rough it) {
+        final double reach = down.car().open();
+        for (int k = 0; reach > 0 && k <= 2 * SIDES; k++) {
+            final double off = reach * (k % 2 + (k == 0 ? 0 : 1)) / 2;
+            final double way = Math.PI * k / SIDES;
+            final Spot at = own(it, off * Math.sin(way), off * Math.cos(way));
+            final double high = at.up() + UNDER_IT;
+            if (down.tops(at.across() * CM, at.along() * CM, (high + FURTHEST) * CM) > high * CM) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /** One of {@code build} just where {@code now} is, where it has room there, whether it can be driven on or not. */

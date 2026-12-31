@@ -30,6 +30,7 @@ public final class Asked {
     private final AtomicReference<Double> further;
     private final AtomicBoolean shadowed;
     private final AtomicBoolean mirrored = new AtomicBoolean(true);
+    private final AtomicBoolean spread = new AtomicBoolean(true);
     private final AtomicReference<Sun> sun;
     private final AtomicReference<Shadowing> shadowing = new AtomicReference<>(Shadowing.RAYS);
     private final AtomicReference<Lighting> lighting = new AtomicReference<>(Lighting.NEAREST);
@@ -230,6 +231,16 @@ public final class Asked {
     /** Whether what mirrors was last asked to show what stands across from it: it is, until asked otherwise. */
     public boolean mirrored() {
         return mirrored.get();
+    }
+
+    /** Asks for light to be spread under what says it spreads it, as skin does, or left as it falls. */
+    public void spread(final boolean spreads) {
+        spread.set(spreads);
+    }
+
+    /** Whether light was last asked to be spread under what spreads it: it is, until asked otherwise. */
+    public boolean spread() {
+        return spread.get();
     }
 
     /** Whether shadows were last asked to be drawn. */

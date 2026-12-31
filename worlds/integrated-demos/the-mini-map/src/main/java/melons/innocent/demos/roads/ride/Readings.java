@@ -113,7 +113,7 @@ final class Readings implements AutoCloseable {
         if (was != null && !held && asked % REREAD != 0 && was.at().equals(mount.at())) {
             return Optional.of(was.reading());
         }
-        final Optional<Pictured> read = mount.roaming().pictured(held || mount.speed() > Together.SLOW ? blend : 1);
+        final Optional<Pictured> read = mount.roaming().pictured(held || mount.speed() > Mount.SLOW ? blend : 1);
         known[each] = held ? null : read.map(reading -> new Known(reading, mount.at())).orElse(null);
         return read;
     }

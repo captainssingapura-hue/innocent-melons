@@ -92,7 +92,7 @@ public record FromSheet(Sheet sheet, Carried.OnWheels on, Power power, double be
         return new Build(sheet.weight().mass(), middle, new Spread(sheet.weight().mass(), sheet
                 .weight().lumps(), ROUND_ITS_LENGTH).turning(most.minus(least), middle), corners(middle),
                 fills(middle), new Feelers(sheet.blocks(), middle).spots(), on.handling().grip(), power, on.joined(),
-                Math.max(least.length(), most.length()), on.leaning(), on.handling().steadied(), on.rotary());
+                Math.max(least.length(), most.length()), on.leaning(), on.handling().steadied());
     }
 
     private melons.innocent.core.collision.Body fills(final Spot middle) {

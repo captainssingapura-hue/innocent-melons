@@ -5,6 +5,7 @@ import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -24,6 +25,7 @@ public final class Replayed implements Source {
     private final String place;
     private final NavigableMap<Long, Step> lines = new TreeMap<>();
     private final Map<Long, Where> checks = new TreeMap<>();
+    private final NavigableMap<Long, List<Turned>> turned = new TreeMap<>();
     private final long end;
 
     /** The walk kept in {@code file}. */
@@ -47,6 +49,10 @@ public final class Replayed implements Source {
                     case "place" -> named = line.substring("place ".length());
                     case "check" -> checks.put(Long.parseLong(words[1]), new Where(Double.parseDouble(words[2]),
                             Double.parseDouble(words[3]), Double.parseDouble(words[4])));
+                    case "about", "take" -> { }
+                    case "set", "ask" -> turned.computeIfAbsent(Long.parseLong(words[1]), any -> new ArrayList<>())
+                            .add(new Turned(Integer.parseInt(words[2]), words[0].equals("ask"), Double.parseDouble(
+                                    words[3])));
                     case "end" -> last = Long.parseLong(words[1]);
                     default -> lines.put(Long.parseLong(words[0]), step(Arrays.asList(words).subList(1,
                             words.length)));
@@ -98,6 +104,11 @@ public final class Replayed implements Source {
     /** The place it was kept in, by the walk's title. */
     public String place() {
         return place;
+    }
+
+    /** The dials of the place's that were turned before the step numbered {@code step}, in the order they were. */
+    public List<Turned> turned(final long step) {
+        return turned.getOrDefault(step, List.of());
     }
 
     /** Where the avatar stood after the step numbered {@code step}, where the kept walk says. */

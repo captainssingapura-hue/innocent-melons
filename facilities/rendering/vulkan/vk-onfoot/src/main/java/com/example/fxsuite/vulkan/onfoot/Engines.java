@@ -13,6 +13,8 @@ import java.util.List;
 import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.function.BiConsumer;
+import java.util.function.IntSupplier;
+import java.util.function.Supplier;
 
 /**
  * Several walk engines, one of which has charge of the figure at a time. Another may be chosen while the walk goes
@@ -23,7 +25,10 @@ import java.util.function.BiConsumer;
 public final class Engines implements WalkEngine {
 
     private final Setting setting;
-    private final List<WalkEngine> engines;
+    private final Supplier<List<WalkEngine>> afresh;
+    private List<WalkEngine> engines;
+    /** Which of them is asked to have charge, before each step; nothing, where only {@link #chosen} says. */
+    private Optional<IntSupplier> asked = Optional.empty();
     /** How far over what it stands on a figure is dropped from when another engine takes it over, in centimetres. */
     private static final double OVER = 2;
 
@@ -39,11 +44,46 @@ public final class Engines implements WalkEngine {
 
     /** {@code engines} for a figure in {@code setting}, the first in charge to begin with. */
     public Engines(final Setting setting, final List<WalkEngine> engines) {
+        this(setting, () -> engines);
+    }
+
+    /** Those that {@code afresh} makes, as they are when a run begins: made again for each run there is. */
+    public Engines(final Setting setting, final Supplier<List<WalkEngine>> afresh) {
+        this.setting = setting;
+        this.afresh = afresh;
+        this.engines = List.copyOf(afresh.get());
         if (engines.isEmpty()) {
             throw new IllegalArgumentException("a walk is moved by one engine at least");
         }
-        this.setting = setting;
-        this.engines = List.copyOf(engines);
+    }
+
+    /** The one {@code which} says has charge, asked before each step: so a run played again changes at the same one. */
+    public void asking(final IntSupplier which) {
+        asked = Optional.of(which);
+    }
+
+    @Override
+    public Runnable aside() {
+        final List<WalkEngine> were = engines;
+        final int had = at;
+        final boolean took = taken;
+        final double looked = look;
+        final Optional<Aloft> going = sent;
+        final Optional<Rested> resting = rested;
+        engines = List.copyOf(afresh.get());
+        at = 0;
+        taken = false;
+        look = 0;
+        sent = Optional.empty();
+        rested = Optional.empty();
+        return () -> {
+            engines = were;
+            at = had;
+            taken = took;
+            look = looked;
+            sent = going;
+            rested = resting;
+        };
     }
 
     /** What each is called, in their order. */
@@ -118,6 +158,7 @@ public final class Engines implements WalkEngine {
 
     @Override
     public Optional<Aloft> walked(final Aloft before, final Step told, final double seconds) {
+        asked.ifPresent(which -> chosen(which.getAsInt()));
         if (rested.isPresent()) {
             // at rest it is where its place is, whatever is asked of it
             // and all it does is look about: its head first, then a little of its body, and no further

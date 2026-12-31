@@ -34,6 +34,8 @@ final class Structured {
     private final List<Consumer<VkAccelerationStructureGeometryKHR>> pieces;
     private final Bytes kept;
     private final Kept<Of.Structure> structure;
+    /** Where on the card it is: asked once, for it stays there, and asking takes long where thousands stand. */
+    private final long address;
     private Optional<Bytes> working;
 
     /**
@@ -74,6 +76,9 @@ final class Structured {
                             .size(sizes.accelerationStructureSize()).type(kind), null, made));
             this.structure = reach.owner().kept(name + ", to ask rays of", made.get(0),
                     raw -> vkDestroyAccelerationStructureKHR(device, raw, null));
+            this.address = vkGetAccelerationStructureDeviceAddressKHR(device,
+                    VkAccelerationStructureDeviceAddressInfoKHR.calloc(stack).sType$Default()
+                            .accelerationStructure(made.get(0)));
         }
     }
 
@@ -107,6 +112,24 @@ final class Structured {
         }
     }
 
+    /**
+     * Fitted again to where its pieces now are, among the commands {@code strokes} writes: as many pieces as it was
+     * built of, {@code count[n]} in group {@code n}, read from where they were. Far cheaper than building afresh;
+     * only for one built to be fitted again ({@code VK_BUILD_ACCELERATION_STRUCTURE_ALLOW_UPDATE_BIT_KHR}). It
+     * loosens as its pieces stray from where they were when it was built, and is built afresh to tighten it.
+     */
+    void refitted(final Strokes strokes, final int[] count) {
+        final Bytes with = working.orElseThrow(() -> new IllegalStateException(
+                structure.name() + " is settled, and is not fitted again"));
+        try (MemoryStack stack = MemoryStack.stackPush()) {
+            final VkAccelerationStructureBuildGeometryInfoKHR.Buffer asked = asked(stack);
+            asked.get(0).mode(VK_BUILD_ACCELERATION_STRUCTURE_MODE_UPDATE_KHR)
+                    .srcAccelerationStructure(structure.raw()).dstAccelerationStructure(structure.raw());
+            asked.get(0).scratchData().deviceAddress((with.address() + ROUNDED - 1) / ROUNDED * ROUNDED);
+            strokes.built(asked, count);
+        }
+    }
+
     /** Never to be built again: what it was worked out with is let go. Only once the building is done. */
     void settled() {
         working.ifPresent(Bytes::close);
@@ -115,11 +138,7 @@ final class Structured {
 
     /** Where on the card it is, for what keeps it as one of its own pieces. */
     long address() {
-        try (MemoryStack stack = MemoryStack.stackPush()) {
-            return vkGetAccelerationStructureDeviceAddressKHR(reach.device(),
-                    VkAccelerationStructureDeviceAddressInfoKHR.calloc(stack).sType$Default()
-                            .accelerationStructure(structure.raw()));
-        }
+        return address;
     }
 
     Kept<Of.Structure> structure() {

@@ -1,14 +1,16 @@
 package melons.innocent.demos.roads.ride;
 
+import java.util.List;
+import java.util.Optional;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
+
 import com.example.fxsuite.vulkan.bench.Panel;
 import com.example.fxsuite.vulkan.bench.Roamer;
 import com.example.fxsuite.vulkan.bench.Roaming;
 import com.example.fxsuite.vulkan.bench.Skies;
 import com.example.fxsuite.vulkan.bench.play.Keeping;
 import com.example.fxsuite.vulkan.bench.play.Source;
-import java.util.List;
-import java.util.Optional;
-import java.util.function.Consumer;
 import melons.innocent.core.offroad.Rough;
 
 /**
@@ -17,8 +19,21 @@ import melons.innocent.core.offroad.Rough;
  * @param begins   where that is, and the car
  * @param controls what can be set of the car in the console, and read there
  * @param told     what is told of the car each step
+ * @param apart    what puts all that moves there of itself as it was at first, and gives what puts it back
  */
-record RoughCars(SetDown begins, Controls controls, Consumer<Rough> told) implements Roamer {
+record RoughCars(SetDown begins, Controls controls, Consumer<Rough> told, Supplier<Runnable> apart)
+        implements Roamer {
+    @Override
+    public Roamer again() {
+        final Controls anew = controls.anew();
+        return new RoughCars(begins.on(anew), anew, told, apart);
+    }
+
+    @Override
+    public Runnable aside() {
+        return apart.get();
+    }
+
 
     @Override
     public Roaming roaming(final Source source, final Optional<Keeping> keeping, final Skies skies) {
@@ -39,6 +54,7 @@ record RoughCars(SetDown begins, Controls controls, Consumer<Rough> told) implem
                 "  another vehicle: chosen in the console's Vehicle tab",
                 "  V: the view from the driver's seat, and back", "  Left, Right: look round it,"
                 + " or round from the seat; C: ahead again",
-                "  mouse: look up or down", "  scroll: the camera nearer or further");
+                "  mouse: look up or down", "  scroll: the camera nearer or further",
+                "  Esc, or a controller's menu button: the game stopped, and on again");
     }
 }

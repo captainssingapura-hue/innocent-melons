@@ -1,14 +1,19 @@
 package melons.innocent.core.flying;
 
 import java.util.List;
+import java.util.Optional;
+import java.util.OptionalDouble;
 
+import melons.innocent.core.air.Air;
 import melons.innocent.core.driving.Machine;
 import melons.innocent.core.free.Moves;
+import melons.innocent.core.free.Near;
 import melons.innocent.core.free.Round;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.motion.Turn;
 import melons.innocent.core.step.Situated;
 import melons.innocent.core.vehicles.Fan;
+import melons.innocent.core.wing.Flow;
 
 /**
  * The state of an aircraft as the flying engine is handed it and gives it back.
@@ -23,49 +28,102 @@ import melons.innocent.core.vehicles.Fan;
  * @param watts   how much power its motors took in the last tick
  * @param gravity how hard the world pulls, in metres a second each second
  * @param round   what is round it
+ * @param below   what is under it, as far as it looks, and how far under its own nought
+ * @param air     the air it is in
  * @param helped  how much is done for whoever flies it
  * @param kept    what is kept in mind for that
+ * @param controls where what an aeroplane is flown by is; as it is left standing, of anything else
+ * @param rolls   how each of its legs is, if it has any
+ * @param slung   what hangs from its hook, or was let go by it
  */
 public record Flight(Craft craft, Moves moves, List<Spin> spins, Supply supply, Asked asked, boolean stands, int still,
-                     double watts, double gravity, Round round, Helped helped, Kept kept)
+                     double watts, double gravity, Round round, Optional<Near> below, Air air, Helped helped, Kept kept,
+                     Controls controls, List<Rolls> rolls, Optional<Slung> slung)
         implements Situated<Machine> {
 
     /** How much of what a large rotor's blades leave those of one behind it or under it hit. */
     private static final double CROSSES = 0.4;
 
+    /** Slower than this, in metres a second, no wing is said to stall. */
+    private static final double SLOW = 12;
+    /** How much of how fast a rotor is to be turned before it rolls is enough. */
+    private static final double READY = 0.75;
+
     public Flight {
         spins = List.copyOf(spins);
+        rolls = List.copyOf(rolls);
     }
 
     /** One set down: its own nought at {@code at}, turned so, its rotors standing, with power without end. */
     public Flight(final Craft craft, final Spot at, final Turn turned, final double gravity, final Round round) {
         this(craft, new Moves(at.plus(turned.turned(craft.middle())), turned), craft.set(), new Supply.Unending(craft
-                .watts()), new Asked(), true, 0, 0, gravity, round, new Helped(), new Kept());
+                .watts()), new Asked(), true, 0, 0, gravity, round, Optional.empty(), new Air(), new Helped(), new
+                        Kept(), new Controls(), craft.legs() .stream().map(leg -> new Rolls()).toList(),
+                                Optional.empty());
     }
 
     /** It set down anew as {@code there} says, with its power from {@code full}. */
     public Flight set(final Moves there, final Supply full, final double pull, final Round other) {
-        return new Flight(craft, there, craft.set(), full, new Asked(), true, 0, 0, pull, other, helped, new Kept());
+        return new Flight(craft.upright(), there, craft.set(), full, new Asked(), true, 0, 0, pull, other, below, air,
+                helped, new Kept(), new Controls(), craft.legs().stream().map(leg -> new Rolls()).toList(),
+                        Optional.empty());
     }
 
     /** The same with that round it. */
     public Flight in(final Round other) {
-        return new Flight(craft, moves, spins, supply, asked, stands, still, watts, gravity, other, helped, kept);
+        return in(other, air);
+    }
+
+    /** The same with that round it, in {@code blows}. */
+    public Flight in(final Round other, final Air blows) {
+        return new Flight(craft, moves, spins, supply, asked, stands, still, watts, gravity, other, below, blows,
+                helped, kept, controls, rolls, slung);
+    }
+
+    /** The same with what of it runs as {@code told}. */
+    Flight switched(final Switched told) {
+        return new Flight(craft.tailed(told.tail()), moves, spins, supply.switched(told), asked, stands, still, watts,
+                gravity, round, below, air, helped, kept, controls, rolls, slung);
+    }
+
+    /** The same, but where {@code other} is and standing as that does: only what turns in it has gone on. */
+    public Flight held(final Flight other) {
+        return new Flight(craft, other.moves, spins, supply, asked, other.stands, other.still, watts, gravity, round,
+                below, air, helped, other.kept, controls, other.rolls, other.slung);
     }
 
     /** The same with its power from {@code other}. */
     public Flight fed(final Supply other) {
-        return new Flight(craft, moves, spins, other, asked, stands, still, watts, gravity, round, helped, kept);
+        return new Flight(craft, moves, spins, other, asked, stands, still, watts, gravity, round, below, air, helped,
+                kept, controls, rolls, slung);
     }
 
     /** The same with whoever flies it helped so from now on. */
     public Flight helped(final Helped other) {
-        return new Flight(craft, moves, spins, supply, asked, stands, still, watts, gravity, round, other, new Kept());
+        return new Flight(craft, moves, spins, supply, asked, stands, still, watts, gravity, round, below, air, other,
+                new Kept(), controls, rolls, slung);
+    }
+
+    /** The same with its controls so already, as one begun in the air has them. */
+    public Flight with(final Controls other) {
+        return new Flight(craft, moves, spins, supply, asked, stands, still, watts, gravity, round, below, air, helped,
+                kept, other, rolls, slung);
+    }
+
+    /** The same with that on its hook, or let go by it; or nothing. */
+    public Flight carrying(final Optional<Slung> other) {
+        return new Flight(craft, moves, spins, supply, asked, stands, still, watts, gravity, round, below, air, helped,
+                kept, controls, rolls, other);
     }
 
     /** Where its own nought is: on the ground under its middle, when it stands. */
     public Spot nought() {
         return moves.at().minus(moves.turned().turned(craft.middle()));
+    }
+
+    /** How it goes through the air. */
+    public Spot through() {
+        return moves.goes().minus(air.goes());
     }
 
     /** Which way it points. */
@@ -89,6 +147,9 @@ public record Flight(Craft craft, Moves moves, List<Spin> spins, Supply supply, 
             case MovedBy.Tilting tilting -> k == 0 ? meets(k) : 0;
             case MovedBy.Paired paired -> crosses(k);
             case MovedBy.Stacked stacked -> crosses(k);
+            case MovedBy.Swivelled swivelled -> meets(k);
+            case MovedBy.Winged winged -> 0;
+            case MovedBy.Floating floating -> 0;
         };
     }
 
@@ -99,7 +160,30 @@ public record Flight(Craft craft, Moves moves, List<Spin> spins, Supply supply, 
 
     private double meets(final int k) {
         final Fan fan = craft.fans().get(k);
-        return new Wash(fan.reach()).meets(spins.get(k).lifts(), moves.goes(), moves.turned().turned(fan.faces()));
+        return new Wash(fan.reach(), air.thick()).meets(spins.get(k).lifts(), through(),
+                moves.turned().turned(fan.faces()));
+    }
+
+    /** Whether it may be let roll to take off: a rotor that the air is to turn has to be turned fast enough first. */
+    public boolean ready() {
+        return !(craft.by() instanceof MovedBy.Winged by) || by.blown().stream().allMatch(one -> spins.getLast()
+                .turns() >= READY * one.readied());
+    }
+
+    /** How fast the rotor the air turns for it goes round, in turns a minute, if it has one in place of wings. */
+    public OptionalDouble blown() {
+        return craft.by() instanceof MovedBy.Winged by && by.blown().isPresent() ? OptionalDouble.of(Math.abs(spins
+                .getLast().turns()) * 30 / Math.PI) : OptionalDouble.empty();
+    }
+
+    /** How near its wings are to stalling, by how the air comes at them: one, they do. Nothing, without or standing. */
+    public double nears() {
+        if (!(craft.by() instanceof MovedBy.Winged winged) || through().length() < SLOW) {
+            return 0;
+        }
+        final Turn back = moves.turned().back();
+        return winged.wings().nears(new Flow(back.turned(through()), back.turned(moves.spins()), air.thick(),
+                List.of(), 1), controls.levers());
     }
 
     /** How fast its rotors turn, one with another, in turns a minute; where large ones lift it, those. */

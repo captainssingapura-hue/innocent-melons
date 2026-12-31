@@ -2,46 +2,49 @@ package melons.innocent.vehicles.mocks;
 
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
+import melons.innocent.core.motion.Spot;
 import melons.innocent.core.vehicles.Carried;
+import melons.innocent.core.vehicles.Fan;
 import melons.innocent.core.vehicles.Sheet;
 
 import java.util.ArrayList;
 import java.util.List;
 
-/** What flies by two rotors that tilt: a long body, a wing across it, an engine at either end of that, and two fins. */
+/**
+ * What flies by two rotors that swivel: a long body with a cockpit ahead, a wing across it, a pod with an engine and a
+ * rotor at either end of that, and two fins. It is drawn as it stands, its pods up; they turn as one with all that is
+ * on
+ * them, and its rotors about their shafts on them.
+ */
 record TiltRotors() implements Look {
 
     private static final double CM = 100;
-    private static final int BLADES = 3;
+    /** How high its nose is widest. */
+    private static final double BELT = 190;
 
     @Override
     public void drawn(final Sheet sheet, final Shapes to) {
         final Room body = new Room(sheet, "fuselage");
-        final Room nose = new Room(sheet, "cockpit");
+        final Room cockpit = new Room(sheet, "cockpit");
+        final Carried.ByRotors by = (Carried.ByRotors) sheet.carried();
         final Room tail = new Room(sheet, "tail");
-        body(body, nose, tail, to);
-        wings(sheet, to);
-        nacelle("left", new Room(sheet, "left nacelle"), to);
-        nacelle("right", new Room(sheet, "right nacelle"), to);
-        rotor("left", -1, sheet, to);
-        rotor("right", 1, sheet, to);
-        wheels(new Room(sheet, "nose wheel"), new Room(sheet, "main wheels"), body, to);
+        body(body, tail, to);
+        front(body, cockpit, to);
+        new Seated(cockpit, 148, 50).drawn(to);
+        wings(new Room(sheet, "wing"), by, to);
+        pod("left", by.left().fan(), by.pivot(), new Room(sheet, "left nacelle"), to);
+        pod("right", by.right().fan(), by.pivot(), new Room(sheet, "right nacelle"), to);
+        wheels(sheet, body, to);
     }
 
-    private void body(final Room body, final Room nose, final Room tail, final Shapes to) {
+    private void body(final Room body, final Room tail, final Shapes to) {
         final double all = body.half();
         final double low = body.low();
         final double high = body.high();
         to.put(Shape.Sort.BODY, "fuselage", new Loft(new Rib(tail.back(), tail.up(0.55), tail.high(), 0.3 * tail
                 .half(), 0.4 * tail.half()), new Rib(body.back(), body.up(0.36), high, 0.6 * all, 0.6 * all), new Rib(
-                        body.along(0.22), low, high, 0.86 * all, 0.7 * all), new Rib(body.along(0.24), low, high, all,
-                                0.8 * all), new Rib(body.along(0.86), low, high, all, 0.8 * all), new Rib(body.front(),
-                                        nose.low() - 12, nose.high() + 18, 0.8 * all, 0.66 * all), new Rib(nose.along(
-                                                0.7), nose.up(0.1), nose.up(0.62), 0.5 * all, 0.42 * all), new Rib(nose
-                                                        .front(), nose.up(0.25), nose.up(0.42), 0.16 * all)).mesh());
-        to.put(Shape.Sort.GLASS, "cockpit's windows", new Loft(new Rib(body.along(0.9), high - 58, high - 6, 0.97
-                * all, 0.78 * all), new Rib(body.front(), nose.high() - 28, nose.high() + 20, 0.82 * all, 0.68 * all),
-                new Rib(nose.along(0.52), nose.up(0.68), nose.up(0.82), 0.6 * all, 0.5 * all)).mesh());
+                        body.along(0.24), low, high, 0.86 * all, 0.7 * all), new Rib(body.along(0.26), low, high, all,
+                                0.8 * all), new Rib(body.front(), low, high, all, 0.62 * all)).mesh());
         final Forms forms = new Forms();
         final List<Mesh> panes = new ArrayList<>();
         final List<Mesh> pods = new ArrayList<>();
@@ -58,89 +61,79 @@ record TiltRotors() implements Look {
         to.put(Shape.Sort.BODY, "wheels' pods", pods);
     }
 
-    private void wings(final Sheet sheet, final Shapes to) {
-        final Room wing = new Room(sheet, "wing");
-        final Room plane = new Room(sheet, "tailplane");
-        to.put(Shape.Sort.WING, "wing", wing(wing));
-        to.put(Shape.Sort.WING, "tailplane", wing(plane));
-        final List<Mesh> fins = new ArrayList<>();
-        for (final String name : List.of("left fin", "right fin")) {
-            final Room fin = new Room(sheet, name);
-            fins.add(new Loft(fin.middle(), List.of(new Rib(fin.back(), fin.up(0.1), fin.up(0.98), 2), new Rib(fin
-                    .along(0.5), fin.low(), fin.high(), fin.half()), new Rib(fin.along(0.75), fin.up(0.05), fin.up(
-                            0.8), fin.half()), new Rib(fin.front(), fin.up(0.25), fin.up(0.45), 2))).mesh());
+    /** Its nose, its windows, what those are framed by, and the roof over them. */
+    private void front(final Room body, final Room cockpit, final Shapes to) {
+        final double at = cockpit.back();
+        final double nose = cockpit.front();
+        to.put(Shape.Sort.BODY, "nose", new Loft(new Rib(at, body.low(), BELT, 108, 124), new Rib(at + 90, 82, BELT - 4,
+                100, 114), new Rib(at + 170, 98, BELT - 18, 78, 92), new Rib(nose - 14, 118, 158, 46, 58), new Rib(nose,
+                        126, 148, 30, 38)).mesh());
+        to.put(Shape.Sort.BODY, "cockpit's roof", new Loft(new Rib(at, 284, body.high(), 112, 77), new Rib(at + 50, 282,
+                310, 104, 78), new Rib(at + 100, 272, 281, 88, 78)).mesh());
+        to.put(Shape.Sort.SCREEN, "windscreen", new Loft(new Rib(at, BELT, 285, 123, 110), new Rib(at + 92, BELT - 4,
+                275, 113, 87), new Rib(at + 172, BELT - 18, BELT - 6, 91, 78)).mesh());
+        final Forms forms = new Forms();
+        final List<Mesh> frame = new ArrayList<>(List.of(forms.bar(new Vec3(0, 275, at + 94), new Vec3(0, BELT - 8, at
+                + 172), 8, 6)));
+        for (final int side : new int[] {-1, 1}) {
+            frame.add(forms.bar(new Vec3(side * 87, 275, at + 92), new Vec3(side * 79, BELT - 6, at + 172), 7, 7));
+            frame.add(forms.bar(new Vec3(side * 87, 275, at + 92), new Vec3(side * 113, BELT - 4, at + 92), 6, 9));
         }
-        to.put(Shape.Sort.WING, "fins", fins);
+        to.put(Shape.Sort.BODY, "windscreen's frame", frame);
+        to.pair(Shape.Sort.LAMP, "lamps", new Vec3(18, 108, nose - 26), new Vec3(34, 120, nose - 9));
+    }
+
+    private void wings(final Room wing, final Carried.ByRotors by, final Shapes to) {
+        new Surfaces(by.wings().get(0), "wing", 0.2).drawn(to);
+        new Surfaces(by.wings().get(1), "tailplane", 0.12).drawn(to);
+        new Surfaces(by.wings().get(2), "left fin", 0.1).drawn(to);
+        new Surfaces(by.wings().get(3), "right fin", 0.1).drawn(to);
         to.box(Shape.Sort.BODY, "wing's middle", new Vec3(-90, wing.low() - 34, wing.back() + 10), new Vec3(90, wing
                 .low() + 8, wing.front() - 5));
     }
 
-    /** As thick as its box a third of the way back from its front, and thin behind. */
-    private Mesh wing(final Room wing) {
-        final double all = wing.half();
-        return new Loft(new Rib(wing.back(), wing.up(0.4), wing.up(0.55), all), new Rib(wing.along(0.62), wing.low(),
-                wing.high(), all), new Rib(wing.along(0.88), wing.up(0.12), wing.up(0.94), all), new Rib(wing.front(),
-                        wing.up(0.4), wing.up(0.66), all)).mesh();
-    }
-
-    private void nacelle(final String which, final Room of, final Shapes to) {
+    /** A pod standing up, all of it seen from what it turns about, and its rotor, from its hub. */
+    private void pod(final String which, final Fan fan, final Spot pivot, final Room of, final Shapes to) {
+        final Vec3 about = new Vec3(of.middle(), pivot.up() * CM, pivot.along() * CM);
+        final Vec3 hub = new Vec3(of.middle(), fan.at().up() * CM, fan.at().along() * CM);
         final double all = of.half();
-        to.put(Shape.Sort.BODY, which + " nacelle", new Loft(of.middle(), List.of(new Rib(of.back(), of.up(0.22), of
-                .up(0.7), 0.5 * all), new Rib(of.along(0.25), of.up(0.08), of.high(), 0.9 * all, 0.6 * all), new Rib(of
+        final Forms forms = new Forms();
+        turned(Shape.Sort.BODY, which + " nacelle", new Loft(of.middle(), List.of(new Rib(of.back(), of.up(0.22), of.up(
+                0.7), 0.5 * all), new Rib(of.along(0.25), of.up(0.08), of.high(), 0.9 * all, 0.6 * all), new Rib(of
                         .along(0.7), of.up(0.08), of.high(), all, 0.6 * all), new Rib(of.front(), of.up(0.25), of.up(
-                                0.72), 0.6 * all, 0.5 * all))).mesh());
-        final Forms forms = new Forms();
-        final double foot = of.low() + 0.05 * of.tall();
-        to.put(Shape.Sort.UNDER, which + " nacelle's exhaust", forms.moved(new Turned(Turned.About.UP, 0.55 * all, 0.1
-                * of.tall()).mesh(), new Vec3(of.middle(), foot, of.along(0.5))));
-        to.box(Shape.Sort.UNDER, which + " nacelle's intake", of.at(-0.4 * all, of.up(0.5), of.front() - 14), of.at(0.4
-                * all, of.up(0.66), of.front() - 2));
+                                0.72), 0.6 * all, 0.5 * all))).mesh(), about, to);
+        turned(Shape.Sort.UNDER, which + " nacelle's exhaust", forms.moved(new Turned(Turned.About.UP, 0.55 * all, 0.1
+                * of.tall()).mesh(), new Vec3(of.middle(), of.low() + 0.05 * of.tall(), of.along(0.5))), about, to);
+        turned(Shape.Sort.UNDER, which + " nacelle's intake", forms.box(of.at(-0.4 * all, of.up(0.5), of.front() - 14),
+                of.at(0.4 * all, of.up(0.66), of.front() - 2)), about, to);
+        turned(Shape.Sort.UNDER, which + " rotor's mast", forms.bar(new Vec3(hub.x(), of.high() - 10, hub.z()), hub,
+                28), about, to);
+        new Bladed(fan, which + " rotor", 0.3 * fan.way()).drawn(to);
+        to.spinning(Shape.Sort.METAL, which + " rotor's spinner", List.of(new Turned(Turned.About.UP, new double[] {0,
+            -14}, new double[] {34, -14}, new double[] {34, 8}, new double[] {22, 30}, new double[] {0, 44}).mesh()),
+                hub, Shape.Spins.SHAFT);
     }
 
-    /** A rotor standing up: its mast, a spinner over that, and its blades, narrower to their ends. */
-    private void rotor(final String which, final int side, final Sheet sheet, final Shapes to) {
-        final Carried.ByRotors by = (Carried.ByRotors) sheet.carried();
-        final double reach = by.reach() * CM;
-        final Vec3 hub = new Vec3(side * by.apart() / 2 * CM, by.up() * CM, -by.behind() * CM);
-        final double top = new Room(sheet, which + " nacelle").high();
-        final Forms forms = new Forms();
-        to.put(Shape.Sort.UNDER, which + " rotor's mast", forms.bar(new Vec3(hub.x(), top - 10, hub.z()), hub, 28));
-        to.put(Shape.Sort.METAL, which + " rotor's spinner", forms.moved(new Turned(Turned.About.UP, new double[] {0,
-            -14}, new double[] {34, -14}, new double[] {34, 8}, new double[] {22, 26}, new double[] {0, 36}).mesh(),
-                hub));
-        final List<Mesh> blades = new ArrayList<>();
-        for (int blade = 0; blade < BLADES; blade++) {
-            final double round = side * (2 * Math.PI * blade / BLADES + 0.3);
-            final Vec3 out = new Vec3(Math.sin(round), 0, Math.cos(round));
-            final Vec3 aside = new Vec3(out.z(), 0.22, -out.x());
-            final Vec3 root = hub.plus(out.times(30));
-            final Vec3 end = hub.plus(out.times(reach)).plus(new Vec3(0, 12, 0));
-            blades.add(forms.pane(6, root.minus(aside.times(0.075 * reach)), root.plus(aside.times(0.075 * reach)),
-                    end.plus(aside.times(0.045 * reach)), end.minus(aside.times(0.045 * reach))));
-        }
-        to.put(Shape.Sort.ROTOR, which + " rotor's blades", blades);
+    private void turned(final Shape.Sort sort, final String name, final Mesh mesh, final Vec3 about, final Shapes to) {
+        to.spinning(sort, name, List.of(new Forms().moved(mesh, about.times(-1))), about, Shape.Spins.SHAFT);
     }
 
-    private void wheels(final Room nose, final Room main, final Room body, final Shapes to) {
+    private void wheels(final Sheet sheet, final Room body, final Shapes to) {
         final Forms forms = new Forms();
-        final List<Mesh> tyres = new ArrayList<>();
-        final List<Mesh> hubs = new ArrayList<>();
-        final List<Mesh> legs = new ArrayList<>();
-        for (final Room room : List.of(nose, main)) {
-            final double radius = room.tall() / 2 * 0.86;
-            final double at = room.along(0.5);
-            final double out = room == nose ? 0 : body.half() - 5;
-            for (final int side : new int[] {-1, 1}) {
-                for (final double by : new double[] {-13, 13}) {
-                    final Vec3 middle = new Vec3(side * out + by, radius, at);
-                    tyres.add(forms.moved(new Turned(Turned.About.ACROSS, radius, 16).mesh(), middle));
-                    hubs.add(forms.moved(new Turned(Turned.About.ACROSS, 0.5 * radius, 18).mesh(), middle));
-                }
-                legs.add(forms.bar(new Vec3(side * out, radius, at), new Vec3(side * out, body.low() + 12, at), 9));
-            }
+        final Wheeled nose = new Wheeled(sheet, "nose wheel", true);
+        nose.drawn(to);
+        final List<Mesh> legs = new ArrayList<>(List.of(forms.bar(new Vec3(0, body.low() + 12, nose.hub().z() - 8), nose
+                .hub().plus(new Vec3(0, 40, 0)), 9), forms.bar(nose.hub().plus(new Vec3(-24, 40, 0)), nose.hub().plus(
+                        new Vec3(24, 40, 0)), 6)));
+        for (final int side : new int[] {-1, 1}) {
+            legs.add(forms.bar(nose.hub().plus(new Vec3(side * 23, 0, 0)), nose.hub().plus(new Vec3(side * 23, 42, 0)),
+                    5));
+            final Wheeled wheel = new Wheeled(sheet, side < 0 ? "left wheel" : "right wheel");
+            wheel.drawn(to);
+            legs.add(forms.bar(wheel.hub(), wheel.hub().plus(new Vec3(-side * 26, 0, 0)), 8));
+            legs.add(forms.bar(wheel.hub().plus(new Vec3(-side * 26, -3, 0)), wheel.hub().plus(new Vec3(-side * 26, 46,
+                    0)), 8));
         }
-        to.put(Shape.Sort.TYRE, "tyres", tyres);
-        to.put(Shape.Sort.WHEEL, "wheels", hubs);
         to.put(Shape.Sort.UNDER, "wheels' legs", legs);
     }
 }

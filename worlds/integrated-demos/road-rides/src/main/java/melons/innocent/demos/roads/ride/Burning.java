@@ -23,7 +23,8 @@ record Burning(Turbines by) implements Fuelled {
 
     @Override
     public String engine() {
-        return by.runs() ? String.format(Locale.ROOT, "%d engines, ready for %.0f kW", by.run(), by.most() / KILO)
+        return by.runs() ? String.format(Locale.ROOT, "%d engine%s, ready for %.0f kW", by.run(), by.run() == 1 ? "" :
+                "s", by .most() / KILO)
                 : by.fuel() > 0 ? "Engines stopped" : "Engines stopped, no fuel";
     }
 

@@ -7,8 +7,9 @@ import melons.innocent.core.motion.Spot;
  * What a rotor blows down, and what becomes of its lift as it comes down into that.
  *
  * @param reach how far its blades reach
+ * @param thick how heavy a cubic metre of the air is
  */
-record Wash(double reach) {
+record Wash(double reach, double thick) {
 
     /** How much of its lift it loses coming down as fast as its own wash, and from what share of that on till what. */
     private static final double LOSES = 0.45;
@@ -32,7 +33,7 @@ record Wash(double reach) {
 
     /** How fast it blows the air down standing in it, lifting with {@code lifts}. */
     double blows(final double lifts) {
-        return Math.sqrt(Math.max(1, lifts) / (2 * Craft.AIR * Math.PI * reach * reach));
+        return Math.sqrt(Math.max(1, lifts) / (2 * thick * Math.PI * reach * reach));
     }
 
     /**

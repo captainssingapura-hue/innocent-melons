@@ -46,6 +46,12 @@ public final class MiniMapWalk {
         return new RoughRide(map.walk(), map.road(), "The village's road", MOTORCYCLE).outing();
     }
 
+    /** It made ready to go with one machine of each type by its road, those {@code asked} for to begin with. */
+    public Outing slots(final Set<Machine> asked) {
+        final MiniMap.Whole map = new MiniMap().whole();
+        return new RoughRide(map.walk(), map.road(), "The village's road", MOTORCYCLE).slots(asked);
+    }
+
     private double said(final String name, final double otherwise) {
         return Double.parseDouble(System.getProperty(name, String.valueOf(otherwise)));
     }

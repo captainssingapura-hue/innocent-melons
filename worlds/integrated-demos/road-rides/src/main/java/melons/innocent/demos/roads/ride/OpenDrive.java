@@ -1,17 +1,21 @@
 package melons.innocent.demos.roads.ride;
 
+import java.util.stream.Stream;
+import java.util.Set;
+import java.util.Comparator;
 import com.example.fxsuite.vulkan.bench.Place;
 import com.example.fxsuite.vulkan.device.Card;
 import com.example.fxsuite.vulkan.shade.Laid;
-
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.motion.Turn;
+import melons.innocent.core.onboard.Airstrip;
 import melons.innocent.core.scene.Frame;
 import melons.innocent.grounds.works.BaseWalk;
 import melons.innocent.grounds.works.Opened;
 import melons.innocent.grounds.works.Outing;
 
 import java.io.IOException;
+import java.util.List;
 import java.util.Optional;
 import java.util.StringTokenizer;
 import java.util.function.BiFunction;
@@ -25,14 +29,21 @@ import java.util.function.Function;
  *
  * @param walk    the walk
  * @param placing what puts it on the card, where that is not as usual
+ * @param strips  what there is there for aeroplanes to take off from and land on
  */
-public record OpenDrive(BaseWalk walk, Optional<Function<Opened, BiFunction<Card, Laid, Place>>> placing) {
+public record OpenDrive(BaseWalk walk, Optional<Function<Opened, BiFunction<Card, Laid, Place>>> placing,
+                        List<Airstrip> strips) {
 
     private static final double CM = 100;
 
     /** Of one put on the card as usual. */
     public OpenDrive(final BaseWalk walk) {
         this(walk, Optional.empty());
+    }
+
+    /** With no strips there. */
+    public OpenDrive(final BaseWalk walk, final Optional<Function<Opened, BiFunction<Card, Laid, Place>>> placing) {
+        this(walk, placing, List.of());
     }
 
     /** The run, in a window, until it is closed or ends of itself. */
@@ -43,8 +54,32 @@ public record OpenDrive(BaseWalk walk, Optional<Function<Opened, BiFunction<Card
     /** It made ready to go. */
     public Outing outing() {
         final Optional<String> said = Optional.ofNullable(System.getProperty("ride.start"));
-        return new Outing(new OverBase(walk, placing, new Garage(new CarAsked()), now -> { }).walk(from(said.orElse(walk
-                .base().start())), said.isPresent() ? OverBase.Begins.STOOD : OverBase.Begins.NEAR));
+        return new Outing(new OverBase(walk, placing, new Garage(new CarAsked(), new Strips(strips)), now -> {
+                }).walk(from(said.orElse(walk .base().start())), said.isPresent() ? OverBase.Begins.STOOD :
+                        OverBase.Begins.NEAR));
+    }
+
+    /** With a figure on foot, and those {@code machines} standing by for it to get into, one at least. */
+    public Outing afoot(final Set<Machine> machines) {
+        final Strips there = new Strips(strips);
+        // where aeroplanes have a strip one of them stands on it, and so is the first
+        final List<Fleet.Called> cars = Stream.of(Machine.values()).filter(machines::contains).parallel().map(one ->
+                new Slots.Called(one, there).made()).sorted(Comparator.comparing(one -> one.car().lines(new Spot(0, 0,
+                        0)).isEmpty()))
+                .toList();
+        return afoot(new Garage(there), cars);
+    }
+
+    /** With a figure on foot and one machine of each type standing by, those {@code asked} for to begin with. */
+    public Outing slots(final Set<Machine> asked) {
+        final Strips there = new Strips(strips);
+        final Slots slots = new Slots(asked, there);
+        return afoot(new Garage(there, slots), slots.cars());
+    }
+
+    private Outing afoot(final Garage garage, final List<Fleet.Called> cars) {
+        return new Outing(new OverBase(walk, placing, garage, now -> {
+        }).afoot(from(Optional.ofNullable(System.getProperty("ride.start")).orElse(walk.base().start())), cars));
     }
 
     /** Where {@code start} says; what it says after its heading, as how high a walk looks from, is no matter here. */

@@ -64,7 +64,7 @@ final class LowGrowth implements AutoCloseable {
     private final Map<LowSquare.At, LowSquare> squares = new HashMap<>();
     private final boolean snowed = new Snowfall().lies();
     private final Dial dial = new Dial("Low plants shown within, metres", 0, MOST, Double.parseDouble(System
-            .getProperty("land.low", Double.toString(USUAL))));
+            .getProperty("land.low", Double.toString(USUAL)))).ofFineness();
     private final ExecutorService worker = Executors.newSingleThreadExecutor(task -> {
         final Thread thread = new Thread(task, "low plants");
         thread.setDaemon(true);

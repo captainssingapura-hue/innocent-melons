@@ -68,7 +68,7 @@ record Tandems() implements Look {
                         - 14, 100, 144, 48, 66), new Rib(nose, 110, 134, 34, 46)).mesh());
         to.put(Shape.Sort.BODY, "cockpit's roof", new Loft(new Rib(at, 262, cabin.high(), 109, ROOF), new Rib(at + 60,
                 260, cockpit.high() + 6, 104, 90), new Rib(at + 132, 254, 264, 88, 80)).mesh());
-        to.put(Shape.Sort.GLASS, "windscreen", new Loft(new Rib(at, BELT, 262, WIDE - 1, 108), new Rib(at + 120, BELT
+        to.put(Shape.Sort.SCREEN, "windscreen", new Loft(new Rib(at, BELT, 262, WIDE - 1, 108), new Rib(at + 120, BELT
                 - 6, 256, 118, 90), new Rib(at + 222, BELT - 20, BELT - 6, 95, 82)).mesh());
         final Forms forms = new Forms();
         final List<Mesh> frame = new ArrayList<>(List.of(forms.bar(new Vec3(0, 256, at + 122), new Vec3(0, BELT - 8, at
@@ -87,6 +87,9 @@ record Tandems() implements Look {
             seats.add(forms.box(new Vec3(side * 52 - 25, 116, at + 62), new Vec3(side * 52 + 25, 186, at + 73)));
         }
         to.put(Shape.Sort.SEAT, "seats", seats);
+        for (final int side : new int[] {-1, 1}) {
+            new Crew(new Vec3(side * 52, 118, at + 91)).drawn(to);
+        }
         to.pair(Shape.Sort.LAMP, "lamps", new Vec3(20, 96, nose - 22), new Vec3(38, 109, nose - 6));
     }
 
@@ -174,9 +177,9 @@ record Tandems() implements Look {
     private void wheel(final String called, final double middle, final Room room, final Shapes to) {
         final double radius = room.high() / 2;
         final Vec3 hub = new Vec3(middle, radius, room.along(0.5));
-        to.put(Shape.Sort.TYRE, called + " tyre", new Forms().moved(new Turned(Turned.About.ACROSS, radius, 20).mesh(),
-                hub));
-        to.put(Shape.Sort.WHEEL, called + " wheel", new Forms().moved(new Turned(Turned.About.ACROSS, 0.5 * radius, 22)
-                .mesh(), hub));
+        final Shape.Turns turns = new Shape.Turns(radius, called.startsWith("back"));
+        to.turning(Shape.Sort.TYRE, called + " tyre", new Turned(Turned.About.ACROSS, radius, 20).mesh(), hub, turns);
+        to.turning(Shape.Sort.WHEEL, called + " wheel", new Turned(Turned.About.ACROSS, 0.5 * radius, 22).mesh(), hub,
+                turns);
     }
 }

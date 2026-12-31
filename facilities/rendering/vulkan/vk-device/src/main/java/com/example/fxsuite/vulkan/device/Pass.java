@@ -53,6 +53,8 @@ public final class Pass {
     /** How many times as wide as it is tall the picture is, where it draws what the frame's camera sees. */
     private final Optional<Double> aspect;
     private Behind behind = (least, most) -> false;
+    /** What parts the frame for a look that reads what is behind it, drawing having ended; until it has. */
+    private Optional<Runnable> parting = Optional.empty();
 
     /**
      * What draws on depths alone, as the sun or whatever else sees them, everything drawn with {@code instead}, told
@@ -128,6 +130,23 @@ public final class Pass {
         draw(drawing, mesh, part, placed, Optional.of(copies));
     }
 
+    /** The frame parted, if it is to be and has not been: what is drawn so far kept apart, and drawing gone on. */
+    private void parted() {
+        if (parting.isPresent()) {
+            vkCmdEndRendering(commands);
+            parting.get().run();
+            parting = Optional.empty();
+            drawn = null;
+            meshed = null;
+            copied = null;
+        }
+    }
+
+    /** The frame parted by {@code how} the first time a look that reads what is behind it is drawn with. */
+    void parting(final Runnable how) {
+        parting = Optional.of(how);
+    }
+
     private Part whole(final Sent mesh) {
         return new Part(0, mesh.count());
     }
@@ -147,8 +166,8 @@ public final class Pass {
         }
         if (gathered.isPresent()) {
             if (copies.stands() && mesh.solid().isPresent()) {
-                gathered.get().stood(drawing.laid(), mesh, placed, copies.each(), Collections.nCopies(mesh.groups(),
-                        new Answered(drawing, placed)));
+                gathered.get().stood(drawing.laid(), mesh, placed, copies.rows(), Collections.nCopies(mesh.groups(),
+                        new Answered(drawing, placed)), Optional.of(copies));
             }
             return;
         }
@@ -165,6 +184,9 @@ public final class Pass {
         if (!placed.layout().equals(with.laid().draw())) {
             throw new IllegalArgumentException("the look is told what is laid out as " + with.laid().draw()
                     + ", not as " + placed.layout());
+        }
+        if (with.laid().beyond()) {
+            parted();
         }
         if (told.add(with)) {
             with.told(frame, read);
@@ -207,7 +229,7 @@ public final class Pass {
      * of {@code copies}, or a mesh not kept for rays, stands for none.
      */
     public void stood(final Sent mesh, final Filling placed, final List<Answered> groups, final Copies copies) {
-        kept(mesh, placed, groups, copies, copies.each());
+        kept(mesh, placed, groups, copies, copies.rows());
     }
 
     /**
@@ -216,11 +238,11 @@ public final class Pass {
      */
     public void stood(final Sent mesh, final Filling placed, final List<Answered> groups, final Copies copies,
                       final List<Integer> which) {
-        kept(mesh, placed, groups, copies, copies.of(which));
+        kept(mesh, placed, groups, copies, copies.rows(which));
     }
 
     private void kept(final Sent mesh, final Filling placed, final List<Answered> groups, final Copies copies,
-                      final List<Filling> each) {
+                      final List<double[]> each) {
         if (ended) {
             throw new IllegalStateException("drawing on this picture has ended, and nothing more is drawn on it");
         }
@@ -256,7 +278,7 @@ public final class Pass {
         this.behind = now;
     }
 
-    /** Whether nothing in that box can be seen in this picture: it need not be drawn. No, for all it was not told of. */
+    /** Whether nothing in that box can be seen in this picture: it need not be drawn. No, for what it was not told. */
     public boolean hides(final Vec3 least, final Vec3 most) {
         return behind.hides(least, most);
     }
@@ -281,6 +303,7 @@ public final class Pass {
         vkCmdEndRendering(commands);
         bringing.get().run();
         bringing = Optional.empty();
+        parting = Optional.empty();
         paper = Paper.COLOUR;
         mixing = false;
         drawn = null;

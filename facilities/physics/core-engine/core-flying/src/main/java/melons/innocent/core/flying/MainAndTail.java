@@ -16,10 +16,14 @@ import melons.innocent.core.vehicles.Fan;
  */
 final class MainAndTail implements Lifting {
 
+    /** How long the small one takes to run down to a third, no longer driven, in seconds. */
+    private static final double RUNS_DOWN = 4;
+
     private final Craft craft;
     private final MovedBy.Tilting by;
     private final Planes planes;
     private final double pull;
+    private final double thick;
     private final double high;
     private final double geared;
     private final LargeRotor main;
@@ -28,25 +32,28 @@ final class MainAndTail implements Lifting {
     private double wrings;
     private boolean stood;
 
-    /** As {@code spins} have them, so {@code high} over what is under it, the world pulling so. */
+    /** As {@code spins} have them, so {@code high} over what is under it, the world pulling so; in air so {@code
+     * thick}. */
     MainAndTail(final Craft craft, final MovedBy.Tilting by, final List<Spin> spins, final double high,
-                final double pull) {
+                final double pull,
+            final double thick) {
         this.craft = craft;
         this.by = by;
-        this.planes = new Planes(by.fins());
+        this.planes = new Planes(by.fins(), thick);
         this.pull = pull;
+        this.thick = thick;
         this.high = high;
         this.geared = by.tail().turns() / by.main().turns();
         this.main = new LargeRotor(by.main(), by.hub(), spins.getFirst(), high + craft.middle().up() + by.main().fan()
-                .at().up());
+                .at().up(), thick);
         this.tail = spins.getLast();
     }
 
     /** The same, knowing what the air does to it as {@code body} goes, lifting as it did. */
     MainAndTail going(final Body body) {
         main.going(body, 0);
-        tails = turned(body.goes(body.out(by.tail().fan().at())), body.way(by.tail().fan().faces()), tail.turns())
-                .lift(Math.abs(tail.lifts()));
+        tails = !by.drives() ? tails : turned(body.goes(body.out(by.tail().fan().at())),
+                body.way(by.tail().fan().faces()), tail.turns()) .lift(Math.abs(tail.lifts()));
         return this;
     }
 
@@ -56,8 +63,13 @@ final class MainAndTail implements Lifting {
     }
 
     @Override
-    public Leans leans() {
-        return governed().leans(craft, main.goes(), by.main().fan().reach());
+    public double thick() {
+        return thick;
+    }
+
+    @Override
+    public Leans leans(final Supply supply) {
+        return governed().leans(craft, supply, main.goes(), by.main().fan().reach());
     }
 
     @Override
@@ -84,7 +96,7 @@ final class MainAndTail implements Lifting {
 
     private Turned turned(final Spot goes, final Spot out, final double turns) {
         final Fan fan = by.tail().fan();
-        return new Turned(new Blades(fan.reach(), fan.blade(), 0), Craft.AIR, goes, out, turns);
+        return new Turned(new Blades(fan.reach(), fan.blade(), 0), thick, goes, out, turns);
     }
 
     /** How far its disc is to be tilted to turn the aircraft with {@code turns}, lifting so. */
@@ -103,7 +115,7 @@ final class MainAndTail implements Lifting {
         final double lifts = main.comes(stands ? 0 : wants.lifts(), pull * craft.mass(), seconds);
         final Spot turns = stands ? craft.steadied(body) : wants.turns();
         stood = stands;
-        main.told(body, lifts, tilt(turns, body, lifts), 0);
+        main.told(body, lifts, wants.tilted(tilt(turns, body, lifts)), 0);
         tails = tailed(body, turns.up() - fan.way() * main.lift().wrung() * fan.faces().up() - planes.turns(body)
                 .up());
         wrings = governed().wrings(fan.wrings());
@@ -112,6 +124,9 @@ final class MainAndTail implements Lifting {
 
     /** What the tail's does, to turn the aircraft so hard about its way up: it pushes either way. */
     private Disc.Lift tailed(final Body body, final double turns) {
+        if (!by.drives()) {
+            return new Disc.Lift(0, 0, 0);
+        }
         final Fan fan = by.tail().fan();
         final double wanted = turns / fan.at().cross(fan.faces()).up();
         final double side = Math.signum(wanted);
@@ -133,6 +148,8 @@ final class MainAndTail implements Lifting {
         planes.push(body);
         final double turns = governed().on(given, stood, seconds);
         main.turned(turns, seconds);
-        tail = new Spin(turns * geared, tail.round() + turns * geared * seconds, tails.lifts());
+        // what no longer drives it lets it run down
+        final double round = by.drives() ? turns * geared : tail.turns() * Math.exp(-seconds / RUNS_DOWN);
+        tail = new Spin(round, tail.round() + round * seconds, tails.lifts());
     }
 }

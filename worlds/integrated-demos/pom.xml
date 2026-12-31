@@ -56,6 +56,7 @@
         <module>the-test-ride</module>
         <!-- Land made for the off-road engine, driven over. -->
         <module>the-off-road-park</module>
+        <module>the-airfield</module>
     </modules>
 
     <dependencyManagement>

@@ -1,11 +1,13 @@
 package melons.innocent.demos.roads.ride;
 
-import com.example.fxsuite.vulkan.bench.play.Step;
-import com.example.fxsuite.vulkan.bench.play.Sticks;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+
+import com.example.fxsuite.vulkan.bench.play.Step;
+import com.example.fxsuite.vulkan.bench.play.Sticks;
 import melons.innocent.core.flying.Asked;
+import melons.innocent.core.onboard.Moved;
 
 /**
  * A game controller made into how an aircraft is to go, one of two ways. As a drone's: the left stick up and down and
@@ -36,6 +38,16 @@ record AirSticks(Step step) {
                 - soft(sticks.leftTrigger()), held("PAD-RIGHT_BUMPER") - held("PAD-LEFT_BUMPER")) : new Asked(soft(
                         sticks.rightUp()), soft(sticks.rightAcross()), soft(sticks.leftUp()), soft(sticks
                                 .leftAcross()));
+    }
+
+    /**
+     * What it does in an aeroplane: the same sticks pitch and roll it, pulled back for its nose to come up; what goes
+     * up
+     * and down is its power, and what turns it its pedals.
+     */
+    Moved moved() {
+        final Asked asked = asked();
+        return new Moved(-asked.ahead(), asked.aside(), asked.turns(), asked.climbs());
     }
 
     private double soft(final double moved) {

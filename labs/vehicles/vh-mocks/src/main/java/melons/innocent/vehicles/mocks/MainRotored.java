@@ -12,6 +12,7 @@ import melons.innocent.core.vehicles.Feathered;
 import melons.innocent.core.vehicles.Fin;
 import melons.innocent.core.vehicles.Flown;
 import melons.innocent.core.vehicles.Hub;
+import melons.innocent.core.vehicles.Leg;
 import melons.innocent.core.vehicles.Lump;
 import melons.innocent.core.vehicles.Power;
 import melons.innocent.core.vehicles.Sheet;
@@ -46,9 +47,15 @@ record MainRotored() {
                 new Carried.ByMainAndTail(new Feathered(main, 0.38, 27), new Hub(0.2, 215_000, 0.072, 0.3),
                         new Feathered(tail, 0.42, 124.6), List.of(new Fin(new Spot(0, 2.8, -9.2), new Spot(1, 0, 0),
                                 3)),
-                        new Flown(81.7, 15, 18, 8.4, 5, 0.6, Math.toRadians(20), Math.toRadians(38)), fed),
+                        new Flown(81.7, 15, 18, 8.4, 5, 0.6, Math.toRadians(20), Math.toRadians(38)), fed, legs()),
                                 Optional.of(new Power(fed .limit(), 0, 3.3, 0)), Stream.concat(body().stream(),
                                         round().stream()).toList());
+    }
+
+    /** One on each side ahead, and one that trails under its tail. */
+    private List<Leg> legs() {
+        return List.of(new Leg(new Spot(-1.35, 0.33, 1.2), 0.33, 0.12, 0.3, false, true), new Leg(new Spot(1.35, 0.33,
+                1.2), 0.33, 0.12, 0.3, false, true), new Leg(new Spot(0, 0.21, -7.6), 0.21, 0.08, 0.2, true, false));
     }
 
     private List<Block> body() {

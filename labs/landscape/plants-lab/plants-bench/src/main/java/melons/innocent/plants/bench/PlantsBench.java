@@ -59,6 +59,9 @@ public final class PlantsBench {
     private static final double FURTHEST = 300_000;
     /** What the view turns about: half way up a tree. */
     private static final double MIDDLE = 700;
+    /** How near leaves by themselves may be looked at from, and how far. */
+    private static final double CLOSE = 25;
+    private static final double ROOM = 400;
     /** The picture the darkness is measured on, drawn apart every so many frames. */
     private static final int MEASURED_WIDE = 640;
     private static final int MEASURED_HIGH = 360;
@@ -174,7 +177,9 @@ public final class PlantsBench {
         final Orbit dragged = !mouse.dragged() ? from
                 : mouse.other() ? from.carried(mouse.across(), mouse.down())
                 : from.dragged(mouse.across(), mouse.down());
-        return dragged.scrolled(mouse.scrolled(), NEAREST, FURTHEST);
+        // leaves are a hand's size: looked at from close by, and from no further than across a room
+        final boolean leaves = shown.get().subject() == Subject.LEAVES;
+        return dragged.scrolled(mouse.scrolled(), leaves ? CLOSE : NEAREST, leaves ? ROOM : FURTHEST);
     }
 
     /** One frame of what is on show, looked at as it is now, drawn on {@code target}. */

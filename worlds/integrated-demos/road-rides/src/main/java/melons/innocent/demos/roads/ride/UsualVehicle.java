@@ -19,7 +19,6 @@ import melons.innocent.parts.core.Group;
 import melons.innocent.powertrain.mocks.MockUnit;
 import melons.innocent.vehicles.driven.Behind;
 import melons.innocent.vehicles.driven.Hauling;
-import melons.innocent.vehicles.driven.Pushing;
 import melons.innocent.vehicles.mocks.Parted;
 import melons.innocent.vehicles.mocks.Proxy;
 
@@ -91,6 +90,13 @@ record UsualVehicle(Proxy of, Parted parts) implements Driveable {
         return new OnShow(all.finishes(), Set.of(Group.GLASS, Group.ROOF), all.madeOf());
     }
 
+    /** Without whoever is drawn in it. */
+    @Override
+    public OnShow empty() {
+        final OnShow all = shown();
+        return new OnShow(all.finishes(), Set.of(Group.CREW, Group.ROOF), all.madeOf());
+    }
+
     @Override
     public AtWheels wheels() {
         return new MockAtWheels(parts.shapes());
@@ -106,14 +112,11 @@ record UsualVehicle(Proxy of, Parted parts) implements Driveable {
 
     /**
      * With one wheel driven, whoever rides it lets that push no harder than its sheet says; anything else may, and
-     * spins its wheels. What flies is pushed by a propeller.
+     * spins its wheels.
      */
     @Override
     public Optional<Drivetrain> drivetrain() {
         final Power power = sheet().power().orElseThrow();
-        if (on().rotary().isPresent()) {
-            return Optional.of(new Pushing(unit().engine().motor(), power.most() * sheet().weight().mass()));
-        }
         final List<Axle> driven = on().axles().stream().filter(Axle::driven).toList();
         final boolean one = driven.stream().mapToInt(axle -> axle.across().size()).sum() == 1;
         return Optional.of(new Hauling(new Behind(unit(), driven.getLast().tyre().radius(), power.fastest(), one
@@ -133,9 +136,6 @@ record UsualVehicle(Proxy of, Parted parts) implements Driveable {
     /** As a car's is, but no more than some of what it stays upright and on its way at. */
     @Override
     public Steering steering() {
-        if (on().rotary().isPresent()) {
-            return new Steering(ASKS, 0, 45, 0.5, 0.3, 2.5);
-        }
         return new Steering(Math.min(ASKS, OF_THAT * stays()), 0.5, 45, 0.35, 0.6, 2.5);
     }
 

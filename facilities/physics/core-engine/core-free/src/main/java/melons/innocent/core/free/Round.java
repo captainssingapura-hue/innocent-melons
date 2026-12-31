@@ -1,6 +1,9 @@
 package melons.innocent.core.free;
 
+import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
+import java.util.function.Predicate;
 
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.touch.Hold;
@@ -14,6 +17,13 @@ public interface Round {
 
     /** The surfaces within {@code reach} of {@code spot}, one at most of each solid; none that is buried in another. */
     List<Near> near(Spot spot, double reach);
+
+    /**
+     * The nearest of them that {@code is} what is asked for, the first said of two as near; quicker to ask than all.
+     */
+    default Optional<Near> nearest(final Spot spot, final double reach, final Predicate<Near> is) {
+        return near(spot, reach).stream().filter(is).min(Comparator.comparingDouble(Near::far));
+    }
 
     /** The same as far as {@code reach} goes round {@code spot}, for whoever asks much of there: quicker to ask. */
     Round about(Spot spot, double reach);

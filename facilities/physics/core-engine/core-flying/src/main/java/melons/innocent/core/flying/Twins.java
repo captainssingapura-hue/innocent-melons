@@ -46,8 +46,8 @@ final class Twins {
     }
 
     /** How the aircraft is to be let lean, going as it does. */
-    Lifting.Leans leans(final Craft craft) {
-        return governed().leans(craft, one.goes().plus(other.goes()).times(0.5), one.fan().reach());
+    Lifting.Leans leans(final Craft craft, final Supply supply) {
+        return governed().leans(craft, supply, one.goes().plus(other.goes()).times(0.5), one.fan().reach());
     }
 
     /** How what turns {@code rotor} against the air turns the aircraft the other way. */

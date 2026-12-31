@@ -45,7 +45,7 @@ class MainAndTailTest {
             new Spot(1e6, 0, 1e6))), new Frame()).scene();
     private long ticks;
 
-    private Sheet sheet() {
+    Sheet sheet() {
         final double leans = Math.toRadians(20);
         final Fan main = new Fan(new Spot(0, 3.76, 0.3), new Spot(0, Math.cos(0.05), Math.sin(0.05)), 8.18, 4, 2.12,
                 -0.05, -1, 850, 9_500, 94_000);
@@ -173,7 +173,7 @@ class MainAndTailTest {
     @Test
     void withNoEngineItsRotorWindmills() {
         final Flight on = told(told(up(), UP, 25), new Asked(0.45, 0, 0, 0), 20);
-        final Flight off = told(on.fed(on.supply().switched(false)), new Asked(0.45, 0, 0, 0), 12);
+        final Flight off = told(on.fed(on.supply().switched(new Switched(false))), new Asked(0.45, 0, 0, 0), 12);
         assertEquals(0, off.watts(), 1_000);
         assertTrue(off.spins().getFirst().rpm() > 235, () -> "its rotor turns at " + off.spins().getFirst().rpm());
         final double sinks = -off.moves().goes().up();

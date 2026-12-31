@@ -63,7 +63,7 @@ record Helicopters() implements Look {
         final double brow = at + 74;
         final double foot = at + 152;
         final double top = cockpit.high() - 6;
-        to.put(Shape.Sort.GLASS, "windscreen", new Loft(new Rib(at, BELT - 1, cockpit.high(), wide + 10, 82), new Rib(
+        to.put(Shape.Sort.SCREEN, "windscreen", new Loft(new Rib(at, BELT - 1, cockpit.high(), wide + 10, 82), new Rib(
                 brow, BELT - 4, top, wide - 4, 72), new Rib(foot, BELT - 8, BELT + 2, 76, 64)).mesh());
         final List<Mesh> frame = new ArrayList<>(List.of(forms.bar(new Vec3(0, top, brow), new Vec3(0, BELT + 1, foot),
                 7, 5), forms.box(new Vec3(-78, cockpit.high() - 7, at - 4), new Vec3(78, cockpit.high(), brow - 4))));
@@ -80,6 +80,9 @@ record Helicopters() implements Look {
             seats.add(forms.box(new Vec3(side * 46 - 23, 100, at + 6), new Vec3(side * 46 + 23, 168, at + 15)));
         }
         to.put(Shape.Sort.SEAT, "seats", seats);
+        for (final int side : new int[] {-1, 1}) {
+            new Crew(new Vec3(side * 46, 102, at + 32)).drawn(to);
+        }
         to.pair(Shape.Sort.LAMP, "lamps", new Vec3(8, 74, cockpit.front() - 34), new Vec3(22, 86, cockpit.front()
                 - 12));
         to.put(Shape.Sort.METAL, "feelers", forms.bar(new Vec3(56, BELT + 4, foot - 6), new Vec3(56, BELT + 14, foot
@@ -182,10 +185,11 @@ record Helicopters() implements Look {
         final double way = Math.signum(wheel.middle());
         final double radius = wheel.high() / 2;
         final Vec3 hub = new Vec3(wheel.middle(), radius, wheel.along(0.5));
-        to.put(Shape.Sort.TYRE, side + " tyre", forms.moved(new Turned(Turned.About.ACROSS, radius, 2 * wheel.half()
-                - 4).mesh(), hub));
-        to.put(Shape.Sort.WHEEL, side + " wheel", forms.moved(new Turned(Turned.About.ACROSS, 0.5 * radius, 2 * wheel
-                .half()).mesh(), hub));
+        final Shape.Turns turns = new Shape.Turns(radius, false);
+        to.turning(Shape.Sort.TYRE, side + " tyre", new Turned(Turned.About.ACROSS, radius, 2 * wheel.half() - 4)
+                .mesh(), hub, turns);
+        to.turning(Shape.Sort.WHEEL, side + " wheel", new Turned(Turned.About.ACROSS, 0.5 * radius, 2 * wheel.half())
+                .mesh(), hub, turns);
         final Vec3 axle = hub.minus(new Vec3(way * wheel.half(), 0, 0));
         final Vec3 top = new Vec3(way * (cabin.half() - 2), BELT + 8, hub.z() + 34);
         to.put(Shape.Sort.METAL, side + " leg", forms.bar(axle, top, 11), forms.bar(axle, new Vec3(way * 84, 62, hub.z()
@@ -196,8 +200,8 @@ record Helicopters() implements Look {
         final Forms forms = new Forms();
         final double radius = wheel.high() / 2;
         final Vec3 hub = new Vec3(0, radius, wheel.along(0.5));
-        to.put(Shape.Sort.TYRE, "tail tyre", forms.moved(new Turned(Turned.About.ACROSS, radius, 2 * wheel.half() - 6)
-                .mesh(), hub));
+        to.turning(Shape.Sort.TYRE, "tail tyre", new Turned(Turned.About.ACROSS, radius, 2 * wheel.half() - 6).mesh(),
+                hub, new Shape.Turns(radius, true));
         final Vec3 knee = new Vec3(0, wheel.high() + 8, hub.z() + 4);
         to.put(Shape.Sort.METAL, "tail leg", forms.bar(new Vec3(-9, radius, hub.z()), new Vec3(-9, knee.y(), knee.z()),
                 2.4, 5), forms.bar(new Vec3(9, radius, hub.z()), new Vec3(9, knee.y(), knee.z()), 2.4, 5), forms.box(
