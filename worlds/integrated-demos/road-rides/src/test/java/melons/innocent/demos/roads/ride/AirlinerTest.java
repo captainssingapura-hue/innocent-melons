@@ -167,6 +167,18 @@ class AirlinerTest {
         assertTrue(back.beyond(stood.at()) > 800 && back.beyond(stood.at()) < 1_800, () -> "stopped at " + stood.at());
     }
 
+    /** Its way back is too short for it to climb so high and come down again. */
+    @Test
+    void sentHigherThanItsWayIsLongForItCirclesUpAndDownAgain() {
+        final Flight stands = ready(sheet, 1_500);
+        final Flight high = until(stands, now -> now.nought().up() > 1_495, 300);
+        assertTrue(high.nought().up() > 1_495, () -> "it came to " + high.nought().up());
+        final Readings stood = new Readings(until(high, now -> phase() == Phase.STANDS, 600));
+        assertEquals(Phase.STANDS, phase());
+        assertEquals(0, way(false).beside(stood.at()), 3);
+        assertTrue(way(false).beyond(stood.at()) < 1_800, () -> "stopped at " + stood.at());
+    }
+
     /** One of two failed just as it is off the ground, as heavy as it may be. */
     @Test
     void anEngineFailingAsItLiftsOffItClimbsOnAndComesBackAndLands() {
@@ -241,13 +253,17 @@ class AirlinerTest {
 
     /** Standing at the end of a runway of 3,800 m, sent round and back to it. */
     private Flight ready(final Sheet of) {
+        return ready(of, 450);
+    }
+
+    private Flight ready(final Sheet of, final double high) {
         final Craft.Standing stands = new FromSheet(of).craft().standing();
         final Flight begun = going(of, 1, 0);
         final Flight still = begun.set(new Moves(new Spot(0, stands.high(), 15), stands.turned()), begun.supply(), 9.81,
                 begun.round());
         onboard = new Onboard(still);
         final Flight ready = flown(still, new Moved(), List.of(), 1);
-        onboard = onboard.sent(new Route(way(true), way(false), 450, 110), new Readings(ready));
+        onboard = onboard.sent(new Route(way(true), way(false), high, 110), new Readings(ready));
         return ready;
     }
 

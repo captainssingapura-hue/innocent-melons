@@ -102,6 +102,8 @@ class DashTest {
         at.flown(2);
         final Map<String, Wire> wires = at.now().wires(0);
         assertTrue(wires.get("fan 2").shows().share() > 0.2 && !wires.get("fails 2").shows().lit());
+        at.clicked("height", 20);
+        assertTrue(Double.parseDouble(at.said("height")) > 4_000, at.said("height"));
         assertTrue(wires.get("weighs").shows().said().startsWith("65.0"), wires.get("weighs").shows().said());
         final List<String> all = new CarAsked().offRoad("airliner").dashboard().orElseThrow().panels().stream().flatMap(
                 on -> on.panel().fittings().stream()).map(Fitting::wired).filter(one -> !one.equals("flight") &&

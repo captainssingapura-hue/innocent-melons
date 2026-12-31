@@ -60,7 +60,8 @@ record JetWinged() {
                 new Lump("tail", 1_900, new Spot(0, 6, -17)))),
                 new Carried.OnWings(wings(), List.of(fan(-OUT), fan(OUT)), new Airspeeds(74, 61, 128, 150, 175, 0.79,
                         List.of(0.025, 0.125, 0.25, 0.375, 0.625, 0.75, 1.0)),
-                        new Flown(175, 1, 1, 12, 10, 0.1, Math.toRadians(15), Math.toRadians(25)), fed, legs(), 2.5),
+                        new Flown(175, 1, 1, 12, 10, 0.1, Math.toRadians(15), Math.toRadians(25), 1_500, 12_500), fed,
+                                legs(), 2.5),
                 Optional.of(new Power(fed.limit(), 0, 0.88, 0)),
                 Stream.of(body(), engines(), surfaces(), wheels()).flatMap(List::stream).toList());
     }

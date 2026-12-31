@@ -53,6 +53,23 @@ class PathTest {
     }
 
     @Test
+    void circlesMakeAWayLongerAndAreFlownAllTheWayRoundOneAfterAnother() {
+        final Spot at = new Spot(40, 0, -70);
+        assertEquals(0, new Rounds(at, 1, R).far(-500).size());
+        final Path path = new Path(new Rounds(at, 1, R).far(3 * 2 * Math.PI * R), 0);
+        assertEquals(3 * 2 * Math.PI * R, path.all(at), 1e-6);
+        Path on = path;
+        double left = path.all(at);
+        for (double gone = 0; gone < 6 * Math.PI * R; gone += 20) {
+            final Spot now = path.pieces().get((int) (gone / Math.PI / R)).at(gone % (Math.PI * R));
+            on = on.come(now);
+            assertTrue(on.all(now) <= left + 1e-6 && on.all(now) > left - 41, "by " + gone + ": " + on.all(now));
+            left = on.all(now);
+        }
+        assertTrue(on.last());
+    }
+
+    @Test
     void aStripIsAsLongAndHighFromEitherEnd() {
         final Airstrip.Use use = new Airstrip.Use(0.07, true, true);
         final Airstrip strip = new Airstrip("Hill", new Spot(0, 100, 0), new Spot(300, 130, 0), 20, use, use);

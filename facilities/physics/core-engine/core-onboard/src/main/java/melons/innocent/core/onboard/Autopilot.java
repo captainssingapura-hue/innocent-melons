@@ -44,8 +44,8 @@ public record Autopilot(Figures of) {
                 .least(now), of.speeds().climbs())));
         final double most = of.flown().banks();
         final double bank = Math.clamp(Math.atan(now.fast() * turns / G), -most, most);
-        // down no sooner than it has slowed down for them; and as far as to take off, up no sooner than it is fast
-                enough without
+        // down no sooner than it has slowed down for them, and as far as to take off; up no sooner than it is fast
+        // enough without
         final double flaps = Math.max(flaps(Math.max(held.speed(), now.speed())), Math.min(of.off(),
                 flaps(now.speed())));
         final double rises = Math.clamp(RISES * (held.high() - now.high()), -of.flown().sinks(), of.flown().climbs());

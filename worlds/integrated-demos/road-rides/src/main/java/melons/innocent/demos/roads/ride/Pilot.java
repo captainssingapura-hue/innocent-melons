@@ -49,9 +49,6 @@ record Pilot(Onboard onboard, AirKeys keys, boolean pad, Settings set, double gr
     static final String BY_HAND = "BY-HAND-";
     private static final double KMH = 3.6;
 
-    /** How high over where it was begun a whole flight goes, in metres, unless that is set. */
-    private static final double HIGH = 300;
-
     /** It begun as {@code now}, over what lies so high, with those {@code strips} there. */
     Pilot(final Flight now, final double ground, final Strips strips) {
         this(new Onboard(now), new AirKeys(), false, new Settings(Set.of()), ground, strips, Optional.empty(),
@@ -109,14 +106,20 @@ record Pilot(Onboard onboard, AirKeys keys, boolean pad, Settings set, double gr
         if (asked.eased(set) && onboard.by() == By.WHOLE) {
             return route(asked, reads).map(onboard::rerouted).orElse(onboard);
         }
-        return sets ? onboard.set(asked.set(onboard.held(), set, ground)) : given ? onboard.given(reads)
+        return sets ? onboard.set(asked.set(onboard.held(), set, ground, onboard.of()
+                .flown().tops())) : given ? onboard.given(reads)
                 : onboard;
     }
 
     /** From where it is to where that is set to; nothing, where there are no strips. */
     private Optional<Route> route(final Settings asked, final Readings reads) {
-        return strips.route(reads.at(), asked.to(), ground + asked.high(HIGH), asked.speed(onboard.of()
+        return strips.route(reads.at(), asked.to(), ground + high(asked), asked.speed(onboard.of()
                 .near()));
+    }
+
+    /** How high over where it was begun a whole flight goes: as is usual for it, unless that is set. */
+    private double high(final Settings asked) {
+        return Math.min(onboard.of().flown().tops(), asked.high(onboard.of().flown().levels()));
     }
 
     /** Where it is on its way to, or would be sent, going as {@code reads}. */
@@ -126,7 +129,7 @@ record Pilot(Onboard onboard, AirKeys keys, boolean pad, Settings set, double gr
 
     /** What it holds, going as {@code reads}; on its wheels, what a whole flight would. */
     Held held(final Readings reads) {
-        return reads.rolling() && onboard.by() != By.WHOLE ? new Held(set.way(reads.heading()), ground + set.high(HIGH),
+        return reads.rolling() && onboard.by() != By.WHOLE ? new Held(set.way(reads.heading()), ground + high(set),
                 set.speed(onboard.of().near())) : onboard.held();
     }
 

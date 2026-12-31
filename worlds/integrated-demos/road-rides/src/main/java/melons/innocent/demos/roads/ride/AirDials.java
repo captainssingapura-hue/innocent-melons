@@ -35,7 +35,7 @@ final class AirDials {
             "10 km on", "back to where it began"), 0);
     private final Setting heading = new Setting(new Dial("Its autopilot: heading, degrees", 0, 359, 0),
             Settings.HEADING);
-    private final Setting height = new Setting(new Dial("Its autopilot: metres over where it began", 0, 3_000, 300),
+    private final Setting height = new Setting(new Dial("Its autopilot: metres over where it began", 0, 12_500, 300),
             Settings.HEIGHT);
     private final Setting speed = new Setting(new Dial("Its autopilot: speed, km/h", 80, 600, 200), Settings.SPEED);
 

@@ -184,9 +184,9 @@ record Settings(Set<String> held, Optional<Set<String>> console, Set<String> now
     }
 
     /** {@code now} with what of it is set otherwise than before, begun over what lies so high. */
-    Held set(final Held now, final Settings before, final double ground) {
+    Held set(final Held now, final Settings before, final double ground, final double tops) {
         return new Held(moved(before, HEADING) ? Math.toRadians(of(HEADING).orElseThrow()) : now.heading(),
-                moved(before, HEIGHT) ? ground + of(HEIGHT).orElseThrow() : now.high(), moved(before, SPEED) ?
-                        of(SPEED).orElseThrow() / KMH : now.speed());
+                moved(before, HEIGHT) ? ground + Math.min(tops, of(HEIGHT).orElseThrow()) : now.high(), moved(before,
+                        SPEED) ? of(SPEED).orElseThrow() / KMH : now.speed());
     }
 }

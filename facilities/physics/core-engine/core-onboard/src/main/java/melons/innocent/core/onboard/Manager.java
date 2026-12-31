@@ -3,6 +3,7 @@ package melons.innocent.core.onboard;
 import java.util.ArrayList;
 import java.util.List;
 
+import melons.innocent.core.air.Weather;
 import melons.innocent.core.flying.Controls;
 
 /**
@@ -52,6 +53,8 @@ public record Manager(Figures of) {
     /** How steeply it comes down on its way, and how far before the way in it goes level, and slows. */
     private static final double SINKS = Math.toRadians(4);
     private static final double LEVELS = 300;
+    /** Of how fast it climbs at the most, how fast it does so one minute with another. */
+    private static final double CLIMBS = 0.6;
     private static final double SLOWS = 1_200;
     private static final double SLOWED = 0.6;
     /** How far ahead it looks for coming back to its way, in seconds, and how quickly it turns for that. */
@@ -174,21 +177,40 @@ public record Manager(Figures of) {
     private Path path(final Route route, final Readings now) {
         final Airstrip.Way to = route.to();
         final double out = fix(route) / Math.tan(to.use().glides()) - aims(to);
-        // as fast as it will truly go, and the wind behind it
-        final double fast = route.speed() * now.fast() / Math.max(1, now.speed()) + now.wind().length();
+        // as fast as it will truly go up there, where the air is thin, and the wind behind it
+        final double fast = route.speed() / Math.sqrt(Math.min(now.thin(), new Weather().thick(route.high())
+                / new Weather().thick(0))) + now.wind().length();
         final double radius = fast * fast / (9.81 * Math.tan(LEANS * of.flown().banks()));
         final List<Piece> pieces = new ArrayList<>(new Shortest(now.at(), now.track(), to.at(-out), to.heading(),
                 radius).pieces());
+        if (now.run() == 1) {
+            pieces.addAll(new Rounds(to.at(-out), to.heading(), radius).far(climbing(route, now, fast) + slows(route
+                    .speed()) + sinking(route) - pieces.stream().mapToDouble(Piece::far).sum()));
+        }
         pieces.add(new Piece(to.at(-out), to.heading(), out + to.far(), 0));
         return new Path(pieces, 0);
+    }
+
+    /** How far it goes on, coming to its height so fast. */
+    private double climbing(final Route route, final Readings now, final double fast) {
+        return Math.max(0, route.high() - now.high()) / (CLIMBS * of.flown().climbs()) * fast;
+    }
+
+    /** And coming down from there to where the way straight in begins. */
+    private double sinking(final Route route) {
+        return Math.max(0, route.high() - route.to().from().up() - fix(route)) / Math.tan(steeply());
+    }
+
+    /** How steeply it comes down on its way. */
+    private double steeply() {
+        return of.slippery() ? SHALLOW : SINKS;
     }
 
     /** How high it is to be on its way: as high as it is to go, but where it has to come down to the way in. */
     private double high(final Journey journey, final Readings now) {
         final double left = journey.path().orElseThrow().left(now.at());
         return Math.min(journey.route().high(), journey.route().to().from().up() + fix(journey.route())
-                + Math.max(0, left - (of.slippery() ? slows(journey.route().speed()) : LEVELS)) * Math.tan(of
-                        .slippery() ? SHALLOW : SINKS));
+                + Math.max(0, left - (of.slippery() ? slows(journey.route().speed()) : LEVELS)) * Math.tan(steeply()));
     }
 
     /** How fast it comes in. */
