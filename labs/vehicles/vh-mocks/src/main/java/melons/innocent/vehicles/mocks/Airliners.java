@@ -2,33 +2,36 @@ package melons.innocent.vehicles.mocks;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.BiPredicate;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.core.motion.Spot;
+import melons.innocent.core.vehicles.Bent;
 import melons.innocent.core.vehicles.Carried;
 import melons.innocent.core.vehicles.Sheet;
 import melons.innocent.core.vehicles.Wing;
 
 /**
- * An airliner: a round body with a row of windows down either side and a flight deck in its nose, swept wings under it
- * turned up at their tips, a jet under each, a tall fin, and legs that fold. In centimetres.
+ * An airliner: a round body with a row of windows down either side and a flight deck in its nose, swept wings under it,
+ * jets under those, a tall fin, and legs that fold. In centimetres.
+ *
+ * @param liner what its shape has of its own
  */
-record Airliners() implements Look {
+record Airliners(Liner liner) implements Look {
 
     private static final double CM = 100;
     /** Its rings of panes that have the flight deck's windows in them, from behind; and the first of the deck's own. */
     private static final int SIDE = 6;
     private static final int FRONT = 7;
     private static final int DECK = 5;
-    /** How far one of the cabin's windows is from the next. */
-    private static final double APART = 50.8;
-
     @Override
     public void drawn(final Sheet sheet, final Shapes to) {
         final Carried.OnWings by = (Carried.OnWings) sheet.carried();
-        final Tube tube = tube();
+        final Tube tube = liner.tube();
         body(tube, to);
         windows(tube, to);
         deck(to);
@@ -41,29 +44,21 @@ record Airliners() implements Look {
         final List<Mesh> pylons = new ArrayList<>();
         for (int k = 0; k < by.propellers().size(); k++) {
             final FannedJet jet = new FannedJet(by.propellers().get(k).fan(), k == 0 ? "left engine" : "right engine",
-                    250, 90);
+                    liner.jet().back(), liner.jet().front());
             jet.drawn(to);
             pylons.add(jet.pylon(high(wing, Math.abs(by.propellers().get(k).fan().at().across()))));
         }
         to.put(Shape.Sort.BODY, "pylons", pylons);
-        new Folding(by.legs().get(0), "left", 40, 43).drawn(to);
-        new Folding(by.legs().get(1), "right", 40, 43).drawn(to);
-        new Folding(by.legs().get(2), "nose", 19, 19).drawn(to);
+        for (int k = 0; k < by.legs().size(); k++) {
+            final Liner.Wheels wheels = liner.wheels().get(k);
+            new Folding(by.legs().get(k), wheels.called(), wheels.wide(), wheels.apart()).drawn(to);
+        }
         lamps(wing, to);
     }
 
     /** How high its wing is so far out, in centimetres. */
     private double high(final Wing wing, final double out) {
         return wing.at(out / wing.tip().across()).up() * CM;
-    }
-
-    private Tube tube() {
-        return new Tube(List.of(new Tube.Ring(-2_020, 480, 14, 20), new Tube.Ring(-1_700, 443, 74, 82), new Tube.Ring(
-                -1_300, 392, 134, 143), new Tube.Ring(-900, 345, 178, 189), new Tube.Ring(-620, 332, 188, 200), new
-                                Tube.Ring(1_360, 332, 188, 200), new Tube.Ring(1_470, 322, 181, 186), new
-                                        Tube.Ring(1_545, 311, 164, 161), new Tube.Ring(1_690, 255, 108, 75), new
-                                                Tube.Ring(1_760, 247, 70, 53), new Tube.Ring(1_815, 246, 36, 26), new
-                                                        Tube.Ring(1_830, 248, 6, 5)));
     }
 
     /** Which of its panes are the flight deck's windows: those before whoever flies it, and beside them. */
@@ -75,11 +70,8 @@ record Airliners() implements Look {
     private void body(final Tube tube, final Shapes to) {
         to.put(Shape.Sort.BODY, "body", tube.skin(seen()));
         to.put(Shape.Sort.CABIN, "flight deck's walls", tube.lining(DECK, seen()));
-        // where its wings go through it, and its wheels are folded away
-        to.put(Shape.Sort.BODY, "belly", new Loft(new Rib(-560, 158, 200, 60, 130), new Rib(-400, 122, 230, 120, 186),
-                new Rib(330, 122, 236, 120, 190), new Rib(560, 150, 200, 60, 130)).mesh());
-        to.put(Shape.Sort.BODY, "fin's foot", new Loft(new Rib(-1_560, 470, 560, 26, 10), new Rib(-1_180, 520, 566, 16,
-                8), new Rib(-960, 528, 536, 6, 4)).mesh());
+        to.put(Shape.Sort.BODY, "belly", new Loft(0, liner.belly()).mesh());
+        to.put(Shape.Sort.BODY, "fin's foot", new Loft(0, liner.foot()).mesh());
     }
 
     private void windows(final Tube tube, final Shapes to) {
@@ -96,8 +88,18 @@ record Airliners() implements Look {
             frames.add(forms.bar(back.corner(corner, 0), back.corner(corner + 1, 0), 6));
         }
         to.put(Shape.Sort.BODY, "windows' frames", frames);
-        final List<Mesh> cabin = new ArrayList<>();
-        for (double along = -860; along < 1_150; along += APART) {
+        rows(tube, to);
+    }
+
+    /** Its cabin's windows and doors, down either side. */
+    private void rows(final Tube tube, final Shapes to) {
+        final Liner.Cabin cabin = liner.cabin();
+        final Forms forms = new Forms();
+        final List<Mesh> panes = new ArrayList<>();
+        for (double along = cabin.from(); along < cabin.to(); along += cabin.apart()) {
+            if (cabin.kept(along)) {
+                continue;
+            }
             final Tube.Ring here = tube.ring(along);
             // between the corner straight out and the one over it the side is flat
             final double up = here.up() + 0.19 * here.tall();
@@ -105,72 +107,107 @@ record Airliners() implements Look {
             final Vec3 over = here.corner(Tube.CORNERS / 4 - 1, 0);
             final double out = under.x() + (over.x() - under.x()) * (up - under.y()) / (over.y() - under.y());
             for (final int side : new int[] {-1, 1}) {
-                cabin.add(forms.box(new Vec3(side * (out - 14), up - 17, along - 12), new Vec3(side * (out + 3), up +
-                        17, along + 12)));
+                panes.add(forms.box(new Vec3(side * (out - 14), up - cabin.tall(), along - 12), new Vec3(side * (out
+                        + 3), up + cabin.tall(), along + 12)));
             }
         }
-        to.put(Shape.Sort.GLASS, "cabin's windows", cabin);
+        to.put(Shape.Sort.GLASS, "cabin's windows", panes);
         final List<Mesh> doors = new ArrayList<>();
-        for (final double at : new double[] {-1_010, 1_215}) {
-            doors.add(tube.patch(at - 43, at + 43, 2, 5, 1.6));
-            doors.add(tube.patch(at - 43, at + 43, Tube.CORNERS - 5, Tube.CORNERS - 2, 1.6));
+        for (final double at : cabin.doors()) {
+            doors.add(tube.patch(at - cabin.wide(), at + cabin.wide(), cabin.top(), cabin.foot(), 1.6));
+            doors.add(tube.patch(at - cabin.wide(), at + cabin.wide(), Tube.CORNERS - cabin.foot(), Tube.CORNERS - cabin
+                    .top(), 1.6));
         }
         to.put(Shape.Sort.WING, "doors", doors);
     }
 
     private void deck(final Shapes to) {
         final Forms forms = new Forms();
-        to.put(Shape.Sort.CABIN, "deck's floor", forms.box(new Vec3(-110, 222, 1_362), new Vec3(110, 228, 1_600)), forms
-                .box(new Vec3(-160, 240, 1_362), new Vec3(160, 430, 1_366)), forms.box(new Vec3(-120, 190, 1_362), new
-                        Vec3(120, 480, 1_368)));
+        final double wall = 1_362 + liner.deck().z();
+        to.put(Shape.Sort.CABIN, "deck's floor", box(110, 222, 1_362, 228, 1_600), new Slab(round(wall), round(wall
+                + 5)).mesh());
         final List<Mesh> seats = new ArrayList<>();
         for (final int side : new int[] {-1, 1}) {
             final double at = side * 53;
-            seats.add(forms.box(new Vec3(at - 25, 268, 1_502), new Vec3(at + 25, 281, 1_552)));
-            seats.add(forms.box(new Vec3(at - 25, 278, 1_490), new Vec3(at + 25, 354, 1_502)));
+            seats.add(forms.box(on(at - 25, 268, 1_502), on(at + 25, 281, 1_552)));
+            seats.add(forms.box(on(at - 25, 278, 1_490), on(at + 25, 354, 1_502)));
         }
         to.put(Shape.Sort.SEAT, "seats", seats);
         for (final int side : new int[] {-1, 1}) {
-            new Crew(new Vec3(side * 53, 281, 1_520)).drawn(to);
+            new Crew(on(side * 53, 281, 1_520)).drawn(to);
         }
-        to.put(Shape.Sort.CABIN, "instruments", forms.pane(10, new Vec3(-118, 262, 1_596), new Vec3(118, 262, 1_596),
-                new Vec3(110, 312, 1_616), new Vec3(-110, 312, 1_616)), forms.box(new Vec3(-20, 228, 1_510), new
-                        Vec3(20, 272, 1_600)));
+        final double half = liner.roomy() * 118;
+        to.put(Shape.Sort.CABIN, "instruments", forms.pane(10, on(-half, 262, 1_596), on(half, 262, 1_596), on(half - 8,
+                312, 1_616), on(8 - half, 312, 1_616)), forms.box(on(-20, 228, 1_510), on(20, 272, 1_600)));
+    }
+
+    /** Its body cut across there, a little further in. */
+    private List<Vec3> round(final double along) {
+        final Tube.Ring ring = liner.tube().ring(along);
+        return IntStream.range(0, Tube.CORNERS).mapToObj(corner -> ring.corner(corner, -5)).toList();
+    }
+
+    /** As wide to either side, so many times as wide as in the one with one aisle. */
+    private Mesh box(final double half, final double low, final double back, final double high, final double front) {
+        return new Forms().box(on(-half * liner.roomy(), low, back), on(half * liner.roomy(), high, front));
+    }
+
+    /** What is there in the flight deck of the one with one aisle, where it is in this one's. */
+    private Vec3 on(final double across, final double up, final double along) {
+        return new Vec3(across, up, along).plus(liner.deck());
     }
 
     /** Deeper at its roots than a plain taper has it, behind. */
     private void roots(final Wing wing, final Shapes to) {
         final List<Mesh> roots = new ArrayList<>();
         for (final int side : new int[] {-1, 1}) {
-            final List<Vec3> in = new ArrayList<>();
-            final List<Vec3> out = new ArrayList<>();
-            for (final double[] at : new double[][] {{0.05, 0.6}, {0.6, 0.6}, {1.32, 0}, {0.6, -0.5}, {0.05, -0.5}}) {
-                in.add(on(wing, side, 0.09, at[0], 0.12 * at[1]));
-                out.add(on(wing, side, 0.31, Math.min(at[0], 0.7), 0.1 * at[1]));
-            }
-            roots.add(new Slab(in, out).mesh());
+            roots.add(new Slab(root(wing, side, liner.roots().get(0)), root(wing, side, liner.roots().get(1))).mesh());
         }
         to.put(Shape.Sort.BODY, "wings' roots", roots);
     }
 
-    /** A tip turned up, narrower and further back the higher it goes. */
+    private List<Vec3> root(final Wing wing, final int side, final Liner.Root cut) {
+        final List<Vec3> all = new ArrayList<>();
+        // full nearly to its end, for its leg to be folded away in it
+        final double full = Math.max(0.6, 0.8 * cut.last());
+        for (final double[] at : new double[][] {{0.05, 0.6}, {full, 0.6}, {cut.last(), 0}, {full, -0.5}, {0.05,
+            -0.5}}) {
+            all.add(on(wing, side, cut.share(), Math.min(at[0], cut.last()), cut.thick() * at[1]));
+        }
+        return all;
+    }
+
+    /** Its wings' tips, each going up with the last length of a wing that bends. */
     private void tips(final Wing wing, final Shapes to) {
         final List<Mesh> tips = new ArrayList<>();
-        final double[][] round = {{0, 0}, {0.3, 0.05}, {1, 0}, {0.3, -0.05}};
         for (final int side : new int[] {-1, 1}) {
-            final List<List<Vec3>> cuts = new ArrayList<>();
-            // how far out, up and back, how deep, and how far over it leans
-            for (final double[] cut : new double[][] {{0, 0, 0, 1, 0}, {42, 26, 42, 0.82, 0.8}, {74, 236, 168, 0.36,
-                1.35}}) {
-                final Vec3 at = on(wing, side, 1, 0, 0).plus(new Vec3(side * cut[0], cut[1], -cut[2]));
-                final double deep = cut[3] * wing.tapers() * CM;
-                cuts.add(java.util.Arrays.stream(round).map(one -> at.plus(new Vec3(side * -one[1] * deep * Math.sin(
-                        cut[4]), one[1] * deep * Math.cos(cut[4]), -one[0] * deep))).toList());
+            final Optional<Bent> last = wing.bent().stream().filter(one -> one.side() == side).reduce((one, next) ->
+                    next);
+            final Vec3 by = last.map(one -> new Vec3(one.at().across(), one.at().up(), one.at().along()).times(CM))
+                    .orElseGet(() -> new Vec3(0, 0, 0));
+            final List<Mesh> own = new ArrayList<>();
+            for (int k = 1; k < liner.tips().size(); k++) {
+                own.add(new Slab(tip(wing, side, liner.tips().get(k - 1), by), tip(wing, side, liner.tips().get(k),
+                        by)).mesh());
             }
-            tips.add(new Slab(cuts.get(0), cuts.get(1)).mesh());
-            tips.add(new Slab(cuts.get(1), cuts.get(2)).mesh());
+            if (last.isPresent()) {
+                to.spinning(Shape.Sort.WING, (side < 0 ? "left" : "right") + " wing tip", own, by, Shape.Spins.SHAFT);
+            } else {
+                tips.addAll(own);
+            }
         }
-        to.put(Shape.Sort.WING, "wing tips", tips);
+        if (!tips.isEmpty()) {
+            to.put(Shape.Sort.WING, "wing tips", tips);
+        }
+    }
+
+    /** Cut across, seen from {@code by}. */
+    private List<Vec3> tip(final Wing wing, final int side, final Liner.Tip cut, final Vec3 by) {
+        final Vec3 at = on(wing, side, 1, 0, 0).plus(new Vec3(side * cut.out(), cut.up(), -cut.back())).minus(by);
+        final double deep = cut.deep() * wing.tapers() * CM;
+        return Stream.of(new double[] {0, 0}, new double[] {0.3, 0.05}, new double[] {1, 0}, new double[] {0.3, -0.05})
+                .map(one -> at.plus(new Vec3(side * -one[1] * deep * Math.sin(cut.leans()), one[1] * deep * Math.cos(cut
+                        .leans()), -one[0] * deep))).toList();
     }
 
     /** Where the wing is so much of the way out, so much of its depth from its edge back, and so much over its middle.
@@ -185,6 +222,7 @@ record Airliners() implements Look {
     private void lamps(final Wing wing, final Shapes to) {
         final Vec3 at = on(wing, 1, 0.14, 0, 0);
         to.pair(Shape.Sort.LAMP, "lamps", at.plus(new Vec3(-16, -5, -4)), at.plus(new Vec3(16, 7, 5)));
-        to.put(Shape.Sort.TAIL, "tail lamp", new Forms().box(new Vec3(-6, 472, -2_030), new Vec3(6, 486, -2_018)));
+        to.put(Shape.Sort.TAIL, "tail lamp", new Forms().box(liner.tail().minus(new Vec3(6, 7, 6)),
+                liner.tail().plus(new Vec3(6, 7, 6))));
     }
 }

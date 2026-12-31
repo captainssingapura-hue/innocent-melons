@@ -156,7 +156,7 @@ record Aloft(InHand hand, Rough stood, Flight now, AtControls flier, Why why) im
     public RoughShown shown(final Underway before, final double blend) {
         final Aloft was = before instanceof Aloft one ? one : this;
         final Aircraft craft = (Aircraft) hand.car();
-        return new RoughShown.Aired(was.now, now, craft.hung(), craft.let(was.flier.open() + blend * (flier.open()
+        return new RoughShown.Aired(was.now, now, craft.wings(), craft.let(was.flier.open() + blend * (flier.open()
                 - was.flier.open())), blend).shown();
     }
 

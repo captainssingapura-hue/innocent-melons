@@ -35,6 +35,8 @@ public record Manager(Figures of) {
     private static final double NEARER = 1.23;
     /** Over the strip by this much it has left it, and by this much it may turn. */
     private static final double LEFT = 4;
+    /** With an engine failed it has left it once it is off it, so long after its nose came up, in seconds. */
+    private static final double AIRBORNE = 2;
     private static final double TURNS = 90;
     /** How fast it goes up at least as it climbs out, in metres a second. */
     private static final double RISES = 1.8;
@@ -123,7 +125,9 @@ public record Manager(Figures of) {
                     ? was.next(Phase.STOPS) : now.speed() > lifts || !now.rolling() && now.speed() > of.speeds().lands()
                             ? was.next(Phase.LIFTS) : was;
             case STOPS -> now.over() < STILL ? was.next(Phase.STANDS) : was;
-            case LIFTS -> now.high() > from.high(from.beyond(now.at())) + LEFT ? was.next(Phase.CLIMBS) : was;
+            // an engine failed, it is long in getting higher, and held as if it rolled it would slip off to one side
+            case LIFTS -> now.high() > from.high(from.beyond(now.at())) + LEFT || now.run() < 1 && !now.rolling() && was
+                    .since() > AIRBORNE ? was.next(Phase.CLIMBS) : was;
             case CLIMBS -> now.high() > left(was).to().up() + TURNS ? was.next(Phase.GOES).along(path(was.route(), now))
                     : was;
             case GOES, SINKS -> along(was, now);

@@ -181,9 +181,21 @@ public record Flight(Craft craft, Moves moves, List<Spin> spins, Supply supply, 
         if (!(craft.by() instanceof MovedBy.Winged winged) || through().length() < SLOW) {
             return 0;
         }
+        return winged.wings().nears(flow(), controls.levers());
+    }
+
+    /** How many times its own weight its wings and its tail bear just then; nothing, without any or standing. */
+    public double bears() {
+        if (!(craft.by() instanceof MovedBy.Winged winged) || through().length() < SLOW) {
+            return 0;
+        }
+        return winged.wings().does(flow(), controls.levers()).pushed().up() / craft.mass() / gravity;
+    }
+
+    /** How it goes through the air, in its own ways, nothing blowing on it. */
+    private Flow flow() {
         final Turn back = moves.turned().back();
-        return winged.wings().nears(new Flow(back.turned(through()), back.turned(moves.spins()), air.thick(),
-                List.of(), 1), controls.levers());
+        return new Flow(back.turned(through()), back.turned(moves.spins()), air.thick(), List.of(), 1);
     }
 
     /** How fast its rotors turn, one with another, in turns a minute; where large ones lift it, those. */

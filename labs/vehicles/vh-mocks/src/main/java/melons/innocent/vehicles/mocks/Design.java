@@ -116,6 +116,14 @@ public enum Design {
             return new Proxy(new Vehicles.Aeroplane(), new FourWinged().freighter(), Optional.empty(), new Spot(-0.62,
                     3.932, 9.219));
         }
+    },
+    /** An airliner for far places. */
+    TWO_AISLES("787-9 alike", "Two aisles, two large jets, and long wings that bend up as they bear it.") {
+        @Override
+        public Proxy proxy() {
+            return new Proxy(new Vehicles.Airliner(), new WideWinged().twoAisles(), Optional.empty(), new Spot(-0.53,
+                    5.682, 26.089));
+        }
     };
 
     private final String title;

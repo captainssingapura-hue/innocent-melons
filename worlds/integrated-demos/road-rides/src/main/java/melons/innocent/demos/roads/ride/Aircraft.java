@@ -31,7 +31,6 @@ import melons.innocent.core.vehicles.FanJet;
 import melons.innocent.core.vehicles.Feathered;
 import melons.innocent.core.vehicles.Handling;
 import melons.innocent.core.vehicles.Hinge;
-import melons.innocent.core.vehicles.Hung;
 import melons.innocent.core.vehicles.Piston;
 import melons.innocent.core.vehicles.Sheet;
 import melons.innocent.core.vehicles.Springs;
@@ -231,18 +230,14 @@ record Aircraft(Proxy of, Parted parts, Strips strips, boolean parked) implement
                 .at().along()).times(CM), new Spot(1, 0, 0), -open * gate.opens(), 0)).toList();
     }
 
-    /** What is hinged to it, which is turned as it is flown. */
-    List<Hung> hung() {
-        return wings().stream().flatMap(wing -> wing.hung().stream()).toList();
-    }
-
     /** How far its flaps are turned, all the way down, in degrees. */
     private double flaps() {
         return Math.toDegrees(wings().stream().flatMap(wing -> wing.hinges().stream()).filter(hinge -> hinge.by()
                 == Hinge.By.FLAPS).mapToDouble(Hinge::more).max().orElse(0));
     }
 
-    private List<Wing> wings() {
+    /** Its wings, its tail and its fins. */
+    List<Wing> wings() {
         return switch (sheet().carried()) {
             case Carried.OnWings by -> by.wings();
             case Carried.ByRotors by -> by.wings();

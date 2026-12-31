@@ -40,7 +40,9 @@ public record Figures(double mass, Spot turning, Spot gives, double swings, Spot
     private static final double ROUNDS = 1.7;
     /** Lighter or heavier by no more than this, of all it weighs, it is reckoned as it was. */
     private static final double AS_GOOD = 1e-3;
-    /** How far its flaps are down to take off, and where it is slippery: an engine less, more would hold it back. */
+    /** How far its flaps are down to take off; and where it is slippery, at the most: an engine less, more would hold
+     * it
+     * back. */
     private static final double OFF = 0.5;
     private static final double OFF_JETS = 0.25;
     /** How many times as fast as it stalls it is kept at the least; and it leans no further than has this for its
@@ -101,7 +103,8 @@ public record Figures(double mass, Spot turning, Spot gives, double swings, Spot
 
     /** How far its flaps are down to take off, and as long as it is slow. */
     double off() {
-        return slippery() ? OFF_JETS : OFF;
+        return slippery() ? speeds.stops().stream().filter(stop -> stop <= OFF_JETS).reduce(Math::max).orElse(OFF_JETS)
+                : OFF;
     }
 
     /**

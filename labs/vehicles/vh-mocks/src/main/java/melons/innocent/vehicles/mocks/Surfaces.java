@@ -37,40 +37,56 @@ record Surfaces(Wing wing, String called, double thick) {
     private static final double PROUD = 0.02;
 
     void drawn(final Shapes to) {
-        final List<Double> ends = new ArrayList<>(Stream.concat(Stream.of(0.0, 1.0), wing.hinges().stream().flatMap(
-                hinge -> Stream.of(hinge.from(), hinge.to()))).distinct().sorted().toList());
         final List<Mesh> fixed = new ArrayList<>();
         for (final int side : wing.both() ? new int[] {1, -1} : new int[] {1}) {
-            for (int piece = 0; piece + 1 < ends.size(); piece++) {
-                final double from = ends.get(piece);
-                final double till = ends.get(piece + 1);
-                final Optional<Hinge> hinge = wing.hinges().stream().filter(one -> one.from() <= from && one
-                        .to() >= till).findFirst();
-                fixed.add(length(side, from, till, 0, hinge.map(one -> 1 - one.deep() - GAP).orElse(1.0), new Vec3(0, 0,
-                        0)));
-            }
+            fixed.addAll(between(side, 0, wing.bends().map(one -> one.starts(0)).orElse(1.0), new Vec3(0, 0, 0)));
         }
         to.put(Shape.Sort.BODY, called, fixed);
+        wing.bent().forEach(one -> to.spinning(Shape.Sort.BODY, side(one.side()) + called + " " + (one.length() + 1),
+                between(one.side(), wing.bends().orElseThrow().starts(one.length()), wing.bends().orElseThrow().starts(
+                        one.length() + 1), vec(one.at())), vec(one.at()), Shape.Spins.SHAFT));
         wing.hung().forEach(hung -> hung(hung, to));
+    }
+
+    /** What of it is not hinged to it, from one share of the way to its tip to another, seen from {@code by}. */
+    private List<Mesh> between(final int side, final double in, final double out, final Vec3 by) {
+        final List<Double> ends = Stream.concat(Stream.of(in, out), wing.hinges().stream().flatMap(hinge -> Stream.of(
+                hinge.from(), hinge.to())).filter(end -> end > in && end < out)).distinct().sorted().toList();
+        final List<Mesh> fixed = new ArrayList<>();
+        for (int piece = 0; piece + 1 < ends.size(); piece++) {
+            final double from = ends.get(piece);
+            final double till = ends.get(piece + 1);
+            final Optional<Hinge> hinge = wing.hinges().stream().filter(one -> one.from() <= from && one
+                    .to() >= till).findFirst();
+            fixed.add(length(side, from, till, 0, hinge.map(one -> 1 - one.deep() - GAP).orElse(1.0), by));
+        }
+        return fixed;
+    }
+
+    private String side(final int which) {
+        return !wing.both() ? "" : which > 0 ? "right " : "left ";
     }
 
     private void hung(final Hung hung, final Shapes to) {
         final Hinge hinge = hung.hinge();
         final Vec3 at = vec(hung.at());
-        final String side = !wing.both() ? "" : hung.side() > 0 ? "right " : "left ";
+        final String side = side(hung.side());
+        final String which = hung.length() < 0 ? "" : " " + (hung.length() + 1);
         if (hinge.by() == Hinge.By.SPOILS) {
-            to.spinning(Shape.Sort.WING, side + called + "'s spoilers", List.of(plate(hung.side(), wing.spoils()
-                    .orElseThrow(), at)), at, Shape.Spins.SHAFT);
+            to.spinning(Shape.Sort.WING, side + called + "'s spoilers" + which, List.of(plate(hung.side(),
+                    hinge, wing.spoils().orElseThrow(), at)), at, Shape.Spins.SHAFT);
             return;
         }
-        to.spinning(Shape.Sort.WING, side + called + "'s " + hinge.by().name().toLowerCase(Locale.ROOT), List.of(length(
-                hung.side(), hinge.from() + GAP / 2, hinge.to() - GAP / 2, 1 - hinge.deep(), 1, at)), at,
+        to.spinning(Shape.Sort.WING, side + called + "'s " + hinge.by().name().toLowerCase(Locale.ROOT) + which,
+                List.of(length(hung.side(), hinge.from() + (wing.hinges().stream().anyMatch(one -> one.from() == hinge
+                        .from()) ? GAP / 2 : 0), hinge.to() - (wing.hinges().stream().anyMatch(one -> one.to() == hinge
+                                .to()) ? GAP / 2 : 0), 1 - hinge.deep(), 1, at)), at,
                 Shape.Spins.SHAFT);
     }
 
     /** What lies on its upper side, a little proud of it, seen from {@code by}. */
-    private Mesh plate(final int side, final Spoilers one, final Vec3 by) {
-        return new Slab(laid(side, one.from(), one, by), laid(side, one.to(), one, by)).mesh();
+    private Mesh plate(final int side, final Hinge over, final Spoilers one, final Vec3 by) {
+        return new Slab(laid(side, over.from(), one, by), laid(side, over.to(), one, by)).mesh();
     }
 
     private List<Vec3> laid(final int side, final double share, final Spoilers one, final Vec3 by) {

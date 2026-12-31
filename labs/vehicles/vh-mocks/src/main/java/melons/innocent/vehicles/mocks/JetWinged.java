@@ -79,7 +79,7 @@ record JetWinged() {
 
     private Leg main(final int side) {
         return new Leg(new Spot(side * APART, WHEEL, BEHIND), WHEEL, 0.2, 0.35, false, true).folding(new Folds(new Spot(
-                side * APART, 2.3, BEHIND), new Spot(0, 0, -side), Math.toRadians(88), 0.9));
+                side * APART, 2.15, BEHIND), new Spot(0, 0, -side), Math.toRadians(88), 0.9));
     }
 
     private List<Wing> wings() {

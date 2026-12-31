@@ -1,0 +1,89 @@
+package melons.innocent.vehicles.mocks;
+
+import java.util.List;
+
+import com.example.fxsuite.vulkan.space.Vec3;
+
+/**
+ * What one airliner's shape has of its own beside what its sheet says, in centimetres.
+ *
+ * @param tube   its body, whose sixth ring from behind is where its flight deck begins, and whose eighth and ninth have
+ *               the windows before that between them
+ * @param deck   how far its flight deck is from where that of the one with one aisle is
+ * @param roomy  how many times as wide it is there
+ * @param belly  what is under its body, where its wings go through it and its wheels are folded away
+ * @param foot   what its fin grows out of
+ * @param cabin  its windows and doors
+ * @param jet    its engines
+ * @param wheels its wheels, leg by leg as its sheet has those
+ * @param roots  its wings' roots, deeper behind than a plain taper has them: where round each its corners are, as a
+ * share
+ *               of its depth back and of its thickness up, the first at the body and the next further out
+ * @param tips   its wings' tips, cut by cut
+ * @param tail   where the lamp at its tail is
+ */
+record Liner(Tube tube, Vec3 deck, double roomy, List<Rib> belly, List<Rib> foot, Cabin cabin, Jet jet,
+             List<Wheels> wheels, List<Root> roots, List<Tip> tips, Vec3 tail) {
+
+    /**
+     * What is let into its sides.
+     *
+     * @param from  where its rows of windows begin
+     * @param to    and end
+     * @param apart how far one is from the next
+     * @param tall  how far each reaches up and down
+     * @param doors where its doors are
+     * @param wide  how far those reach to and fro
+     * @param top   the corner of its tube their tops are at, counted from straight up
+     * @param foot  and that their feet are at
+     */
+    record Cabin(double from, double to, double apart, double tall, List<Double> doors, double wide, int top,
+                 int foot) {
+
+        /** Whether there is a door in the way of a window there. */
+        boolean kept(final double along) {
+            return doors.stream().anyMatch(door -> Math.abs(door - along) < wide + 18);
+        }
+    }
+
+    /**
+     * An engine's cowl.
+     *
+     * @param back  how far behind the fan it ends
+     * @param front and how far before it begins
+     */
+    record Jet(double back, double front) {
+    }
+
+    /**
+     * The wheels of one leg.
+     *
+     * @param called what the leg is called
+     * @param wide   how wide each tyre is
+     * @param apart  how far each is from the middle of its axle
+     */
+    record Wheels(String called, double wide, double apart) {
+    }
+
+    /**
+     * A wing's root cut across.
+     *
+     * @param share how far out
+     * @param last  how far back it reaches, as a share of the depth there
+     * @param thick how thick it is, as another
+     */
+    record Root(double share, double last, double thick) {
+    }
+
+    /**
+     * A wing's tip cut across, from where the wing ends.
+     *
+     * @param out   how much further out
+     * @param up    and up
+     * @param back  and back
+     * @param deep  how deep it is, as a share of the wing's end
+     * @param leans how far it stands up, in radians
+     */
+    record Tip(double out, double up, double back, double deep, double leans) {
+    }
+}

@@ -75,7 +75,9 @@ public enum Machine {
     /** One with four engines, which carries vehicles. */
     HERCULES("A Hercules aeroplane", false, "hercules"),
     /** One with an aisle, two jets and wheels that fold, which goes nearly as fast as sound. */
-    AIRLINER("A 737 MAX alike airliner", false, "airliner");
+    AIRLINER("A 737 MAX alike airliner", false, "airliner"),
+    /** One with two aisles, and long wings that bend. */
+    TWO_AISLES("A 787-9 alike airliner", false, "787");
 
     private final String called;
     private final boolean roads;
