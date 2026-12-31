@@ -1,5 +1,6 @@
 package melons.innocent.demos.roads.ride;
 
+import java.util.Map;
 import com.example.fxsuite.vulkan.bench.play.Step;
 import com.example.fxsuite.vulkan.device.Pass;
 import com.example.fxsuite.vulkan.render.Overlay;
@@ -64,4 +65,9 @@ interface Underway {
 
     /** What it is doing, in one line. */
     String logged();
+
+    /** What a dashboard in it is wired to, by name, it going {@code high} over what is under it. */
+    default Map<String, Wire> wires(final double high) {
+        return Map.of();
+    }
 }

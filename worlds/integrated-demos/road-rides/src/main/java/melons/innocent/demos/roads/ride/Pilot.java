@@ -1,5 +1,8 @@
 package melons.innocent.demos.roads.ride;
 
+import java.util.Map;
+import melons.innocent.core.onboard.Held;
+import melons.innocent.core.onboard.Journey;
 import melons.innocent.core.onboard.Lookout;
 import java.util.List;
 import java.util.Locale;
@@ -27,7 +30,7 @@ import melons.innocent.core.step.Event;
  * @param onboard the system
  * @param keys    what the keys have come to
  * @param pad     whether it was a controller that touched it last
- * @param set     what its autopilot was set to in the console
+ * @param set     what its autopilot was set to, in the console or on its dashboard
  * @param ground  how high what it was begun over lies, in metres
  * @param strips  what there is to land on
  * @param ramp    what is let down behind, if it has that
@@ -76,24 +79,29 @@ record Pilot(Onboard onboard, AirKeys keys, boolean pad, Settings set, double gr
         final boolean held = keys.touched(step);
         final boolean padded = !held && (pad || sticks.touched());
         final Readings reads = new Readings(now);
-        final Settings asked = new Settings(step.held());
-        final Optional<Route> route = route(asked, reads).filter(any -> asked.sent(set) || again(step));
-        final Onboard told = told(route, asked, reads, given(step));
-        final boolean gives = route.isPresent() || given(step) || asked.moved(set);
-        final By by = !gives && (held || sticks.touched()) ? byHand(step, padded) : told.by();
+        final Settings asked = set.next(step);
+        final Optional<Route> route = route(asked, reads).filter(any -> asked.sent(set, onboard.by() == By.WHOLE)
+                || again(step) || step.pressed().contains(PilotWires.FLIES));
+        final boolean lets = step.pressed().contains(PilotWires.LETS);
+        // on its wheels a dashboard only says what is to be held once it flies
+        final boolean sets = asked.moved(set) && !(asked.worked() && reads.rolling() && onboard.by() != By.WHOLE);
+        final Onboard told = told(route, asked, reads, given(step), sets);
+        final boolean gives = !lets && (route.isPresent() || given(step) || sets);
+        final By by = !gives && (lets || held || sticks.touched()) ? byHand(step, padded) : told.by();
         return new Pilot(told.stepped(by, moved, reads, seconds), typed, padded, asked, ground, strips,
                 ramp.map(one -> one.stepped(step, now, seconds)));
     }
 
     /** What is on board, sent somewhere, set, or given back what flies it; else as it is. */
-    private Onboard told(final Optional<Route> route, final Settings asked, final Readings reads, final boolean given) {
+    private Onboard told(final Optional<Route> route, final Settings asked, final Readings reads, final boolean given,
+                         final boolean sets) {
         if (route.isPresent()) {
             return onboard.sent(route.orElseThrow(), reads);
         }
         if (asked.eased(set) && onboard.by() == By.WHOLE) {
             return route(asked, reads).map(onboard::rerouted).orElse(onboard);
         }
-        return asked.moved(set) ? onboard.set(asked.set(onboard.held(), set, ground)) : given ? onboard.given(reads)
+        return sets ? onboard.set(asked.set(onboard.held(), set, ground)) : given ? onboard.given(reads)
                 : onboard;
     }
 
@@ -101,6 +109,27 @@ record Pilot(Onboard onboard, AirKeys keys, boolean pad, Settings set, double gr
     private Optional<Route> route(final Settings asked, final Readings reads) {
         return strips.route(reads.at(), asked.to(), ground + asked.high(HIGH), asked.speed(onboard.of()
                 .near()));
+    }
+
+    /** Where it is on its way to, or would be sent, going as {@code reads}. */
+    Optional<Route> goes(final Readings reads) {
+        return onboard.by() == By.WHOLE ? onboard.journey().map(Journey::route) : route(set, reads);
+    }
+
+    /** What it holds, going as {@code reads}; on its wheels, what a whole flight would. */
+    Held held(final Readings reads) {
+        return reads.rolling() && onboard.by() != By.WHOLE ? new Held(set.way(reads.heading()), ground + set.high(HIGH),
+                set.speed(onboard.of().near())) : onboard.held();
+    }
+
+    @Override
+    public Map<String, Wire> wires(final Seen seen) {
+        return new PilotWires(this, seen).wires();
+    }
+
+    /** The same, for someone to come to: what the console is set to by then was meant for another. */
+    Pilot parked() {
+        return new Pilot(onboard, keys, pad, new Settings(), ground, strips, ramp);
     }
 
     /** Whether the autopilot, or a flight that is over, is told once more to have it. */
@@ -114,7 +143,8 @@ record Pilot(Onboard onboard, AirKeys keys, boolean pad, Settings set, double gr
     }
 
     private boolean given(final Step step) {
-        return onboard.by() != By.ITSELF && onboard.by() != By.WHOLE && pressed(step);
+        return step.pressed().contains(PilotWires.HOLDS) || onboard.by() != By.ITSELF && onboard.by() != By.WHOLE
+                && pressed(step);
     }
 
     private By byHand(final Step step, final boolean padded) {

@@ -1,5 +1,7 @@
 package melons.innocent.demos.roads.ride;
 
+import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.Queue;
 import com.example.fxsuite.taxonomy.Node;
 import com.example.fxsuite.vulkan.bench.Dial;
 import com.example.fxsuite.vulkan.bench.Panel;
@@ -41,6 +43,7 @@ final class Controls {
     private final AtomicReference<Optional<Reads>> now = new AtomicReference<>(Optional.empty());
     private final Garage garage;
     private final Optional<Dial> vehicle;
+    private final Queue<String> worked = new ConcurrentLinkedQueue<>();
     private long done;
     private long viewed;
     private int driven;
@@ -104,12 +107,17 @@ final class Controls {
         };
     }
 
+    /** What has been worked on a dashboard, for the next step to be told as if it were keys. */
+    void worked(final List<String> told) {
+        worked.addAll(told);
+    }
+
     /** {@code step} with what has been asked for in the console since the last, as if its key were pressed. */
     private Step asked(final Step step) {
         final long asked = asks.asks();
         final long seen = views.asks();
         final int chosen = vehicle.map(Dial::step).orElse(driven);
-        if (asked == done && seen == viewed && chosen == driven) {
+        if (asked == done && seen == viewed && chosen == driven && worked.isEmpty()) {
             return step;
         }
         final List<String> pressed = new ArrayList<>(step.pressed());
@@ -121,6 +129,9 @@ final class Controls {
         }
         if (seen != viewed) {
             pressed.add(VIEW + views.step());
+        }
+        for (String one = worked.poll(); one != null; one = worked.poll()) {
+            pressed.add(one);
         }
         driven = chosen;
         done = asked;

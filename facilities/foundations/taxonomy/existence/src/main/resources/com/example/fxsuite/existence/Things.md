@@ -75,6 +75,47 @@ Fixed to something built, and worked where it is.
 
 A leaf that shuts an opening, and opens to let one through.
 
+## Dashboard
+
+What is before whoever drives or flies something: panels put together, any of them fitted to anything that has what it
+is wired to.
+
+## Panel
+
+A plate with controls and instruments on it that belong together.
+
+## Control
+
+What a hand works something by.
+
+## Button
+
+A control that is pressed, and comes back.
+
+## Switch
+
+A control that is thrown one way or another, and stays there.
+
+## Knob
+
+A control that is turned, further or back.
+
+## Instrument
+
+What something is read by, and is not worked.
+
+## Gauge
+
+A hand that goes round a face, further the more there is.
+
+## Lamp
+
+A light that is on or off.
+
+## Screen
+
+A pane that says something in letters and figures.
+
 ## Carrier
 
 Made to carry things from place to place.

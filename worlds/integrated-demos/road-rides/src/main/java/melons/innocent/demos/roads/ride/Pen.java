@@ -58,6 +58,20 @@ record Pen(Pass pass, Overlay.Over over) {
         text(text, x - over.wide(text, LETTER) / 2, y, colour);
     }
 
+    /** About its middle, its foot at {@code y}, so high, or less where it would be wider than {@code most}. */
+    void middle(final String text, final double x, final double y, final double high, final double most,
+                final Vec3 colour) {
+        final double size = high * Math.min(1, most / Math.max(1e-9, over.wide(text, high)));
+        over.text(pass, text, x - over.wide(text, size) / 2, y, size, colour);
+    }
+
+    void box(final double x0, final double y0, final double x1, final double y1, final Vec3 colour) {
+        line(x0, y0, x1, y0, THIN, colour);
+        line(x1, y0, x1, y1, THIN, colour);
+        line(x1, y1, x0, y1, THIN, colour);
+        line(x0, y1, x0, y0, THIN, colour);
+    }
+
     /** Up to its right. */
     void ends(final String text, final double x, final double y, final Vec3 colour) {
         text(text, x - over.wide(text, LETTER), y, colour);

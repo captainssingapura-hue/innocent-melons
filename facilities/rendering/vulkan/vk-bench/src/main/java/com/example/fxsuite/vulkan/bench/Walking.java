@@ -1,5 +1,6 @@
 package com.example.fxsuite.vulkan.bench;
 
+import com.example.fxsuite.vulkan.device.Clicked;
 import com.example.fxsuite.avatar.hear.Hearing;
 import com.example.fxsuite.vulkan.bench.play.Played;
 import com.example.fxsuite.vulkan.bench.play.Step;
@@ -213,9 +214,11 @@ final class Walking {
         if (deck.paused()) {
             // what is done at the keys while it is stopped is told to no step
             driven.pressed();
-            window.clicks();
+            window.clicks().forEach(click -> roaming.stopped(Optional.of(pointing(click, true, 0))));
+            roaming.stopped(Optional.of(pointing(window.pointer(), false, mouse.scrolled())));
             return;
         }
+        roaming.stopped(Optional.empty());
         // what a click means is told to the next step with the keys pressed, so a kept run plays it again
         final List<String> pressed = new ArrayList<>(driven.pressed());
         window.clicks().forEach(click -> pressed.addAll(roaming.clicked(click, window.width(), window.height())));
@@ -228,6 +231,10 @@ final class Walking {
         played.told(held, pressed, has ? mouse.across() * SENSITIVITY : 0,
                 has ? -mouse.down() * SENSITIVITY : 0, mouse.scrolled());
         roaming.steadied(asked.steady());
+    }
+
+    private Pointing pointing(final Clicked at, final boolean clicked, final double turned) {
+        return new Pointing(at, window.width(), window.height(), clicked, turned);
     }
 
     /** The walk's window told how long a frame has taken since it was last told, and every gauge's line. */

@@ -141,6 +141,13 @@ public interface Roaming {
         return List.of();
     }
 
+    /**
+     * What the mouse does over it while it stands still, asked for before each picture and at each click; nothing, as
+     * it goes. What is worked so is told to its next step. Nothing is, of most.
+     */
+    default void stopped(final Optional<Pointing> by) {
+    }
+
     /** Whether the mouse is left free to click, not taken to turn with. */
     default boolean pointing() {
         return false;

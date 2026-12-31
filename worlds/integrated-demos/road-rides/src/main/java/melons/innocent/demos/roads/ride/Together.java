@@ -1,5 +1,6 @@
 package melons.innocent.demos.roads.ride;
 
+import com.example.fxsuite.vulkan.bench.Pointing;
 import java.util.function.UnaryOperator;
 import com.example.fxsuite.avatar.sim.Clock;
 import com.example.fxsuite.avatar.sim.Obstacles;
@@ -33,7 +34,8 @@ import melons.innocent.core.motion.Motion;
  * <p>T takes and leaves: on foot, with machines at hand, the nearest
  * is taken, and the same keys go on to ride or drive it; in it, going slowly enough, the figure is set down
  * on its left, facing as it faces, and is in hand again; faster, T does nothing, and the hint over the picture says
- * why for a while. T reaches nothing else of what is in hand, so the motorcycle's own rider is not to be had here. Which is in
+ * why for a while. T reaches nothing else of what is in hand, so the motorcycle's own rider is not to be had here.
+ * Which is in
  * hand follows from the run's steps alone, so a run kept is played again the same.
  *
  * <p>Everything is drawn always, each machine where it stands, the motorcycle with its rider only while it is ridden;
@@ -298,6 +300,11 @@ final class Together implements Roaming {
     @Override
     public double under(final Vec3 eye) {
         return hand().under(eye);
+    }
+
+    @Override
+    public void stopped(final Optional<Pointing> by) {
+        hand().stopped(by);
     }
 
     @Override

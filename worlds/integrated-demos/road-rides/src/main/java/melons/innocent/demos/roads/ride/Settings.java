@@ -1,5 +1,9 @@
 package melons.innocent.demos.roads.ride;
 
+import com.example.fxsuite.vulkan.bench.play.Step;
+import java.util.Optional;
+import java.util.HashSet;
+import java.util.List;
 import java.util.OptionalDouble;
 import java.util.Set;
 
@@ -9,9 +13,11 @@ import melons.innocent.core.onboard.Held;
  * What an aeroplane's autopilot is set to in the console, as a step holds it: each only once it has been moved from
  * where its dial begins, and from then on.
  *
- * @param held what the step holds
+ * @param held    what it is set to, each as a step holds it
+ * @param console what the console last had it set to; nothing, where that is not known yet, and is let be
+ * @param now     which of them a dashboard has just set
  */
-record Settings(Set<String> held) {
+record Settings(Set<String> held, Optional<Set<String>> console, Set<String> now) {
 
     /** What a step holds for each, the figure after it: degrees, metres over where it was begun, kilometres an hour. */
     static final String HEADING = "SET-HEADING-";
@@ -23,6 +29,43 @@ record Settings(Set<String> held) {
 
     Settings {
         held = Set.copyOf(held);
+        now = Set.copyOf(now);
+    }
+
+    /** Those that a step holds. */
+    Settings(final Set<String> held) {
+        this(held, Optional.of(held), Set.of());
+    }
+
+    /** Nothing set, whatever the console says already: that was meant for another. */
+    Settings() {
+        this(Set.of(), Optional.empty(), Set.of());
+    }
+
+    /** They after {@code step}: what the console has moved since, and what a dashboard sets with it. */
+    Settings next(final Step step) {
+        final Settings before = new Settings(console.orElse(step.held()));
+        final Settings holds = new Settings(step.held());
+        final Settings worked = new Settings(Set.copyOf(step.pressed()));
+        final Set<String> all = new HashSet<>();
+        final Set<String> just = new HashSet<>();
+        for (final String what : List.of(HEADING, HEIGHT, SPEED, TO)) {
+            if (worked.word(what).isPresent()) {
+                just.add(what);
+            }
+            final Optional<String> kept = holds.word(what).equals(before.word(what)) ? word(what) : holds.word(what);
+            worked.word(what).or(() -> kept).ifPresent(all::add);
+        }
+        return new Settings(all, Optional.of(step.held()), just);
+    }
+
+    /** Whether a dashboard has just set any of it. */
+    boolean worked() {
+        return !now.isEmpty();
+    }
+
+    private Optional<String> word(final String what) {
+        return held.stream().filter(one -> one.startsWith(what)).findFirst();
     }
 
     private OptionalDouble of(final String what) {
@@ -49,9 +92,12 @@ record Settings(Set<String> held) {
         return (int) of(TO).orElse(-1);
     }
 
-    /** Whether it is set to go somewhere else than {@code before}. */
-    boolean sent(final Settings before) {
-        return moved(before, TO);
+    /**
+     * Whether it is set to go somewhere else than {@code before}, and to go at once: a dashboard says only where it
+     * is to go when it is next sent, unless it is on its way.
+     */
+    boolean sent(final Settings before, final boolean goes) {
+        return moved(before, TO) && (goes || !now.contains(TO));
     }
 
     /** Whether only how high or how fast it flies is. */
@@ -65,7 +111,7 @@ record Settings(Set<String> held) {
     }
 
     private boolean moved(final Settings before, final String what) {
-        return of(what).isPresent() && !of(what).equals(before.of(what));
+        return of(what).isPresent() && (now.contains(what) || !of(what).equals(before.of(what)));
     }
 
     /** {@code now} with what of it is set otherwise than before, begun over what lies so high. */

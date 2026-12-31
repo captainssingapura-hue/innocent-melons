@@ -1,5 +1,6 @@
 package melons.innocent.demos.roads.ride;
 
+import java.util.Map;
 import melons.innocent.core.flying.Controls;
 import com.example.fxsuite.avatar.sim.Clock;
 import com.example.fxsuite.vulkan.bench.play.Step;
@@ -169,6 +170,11 @@ record Aloft(InHand hand, Rough stood, Flight now, AtControls flier, Why why) im
     public void read(final Pass pass, final Overlay.Over over, final View view, final Optional<Laps> laps,
                      final double high) {
         flier.read(pass, over, new AtControls.Seen(now, fed(), why, view, high));
+    }
+
+    @Override
+    public Map<String, Wire> wires(final double high) {
+        return flier.wires(new AtControls.Seen(now, fed(), why, View.BEHIND, high));
     }
 
     @Override

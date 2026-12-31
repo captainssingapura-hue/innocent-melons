@@ -1,5 +1,8 @@
 package melons.innocent.demos.roads.ride;
 
+import com.example.fxsuite.vulkan.render.Overlay;
+import java.util.HashMap;
+import melons.innocent.parts.panels.DashboardSheet;
 import melons.innocent.glm.bench.OnShow;
 import com.example.fxsuite.vulkan.device.Card;
 import com.example.fxsuite.vulkan.device.Pass;
@@ -21,6 +24,7 @@ final class OnCard implements AutoCloseable {
 
     private final Map<OnItsWheels, RoughSeen> seen = new IdentityHashMap<>();
     private final Map<Cargo, LoadSeen> loads = new EnumMap<>(Cargo.class);
+    private final Map<DashboardSheet, DashSeen> dashes = new HashMap<>();
     private final Card card;
     private final Laid laid;
 
@@ -33,6 +37,7 @@ final class OnCard implements AutoCloseable {
     void ready(final Driveable car) {
         put(car);
         car.trailing().ifPresent(behind -> put(behind.it()));
+        car.dashboard().ifPresent(sheet -> dashes.computeIfAbsent(sheet, one -> new DashSeen(one, card, laid)));
         if (car.hooks() && loads.isEmpty()) {
             List.of(Cargo.values()).forEach(cargo -> loads.put(cargo, new LoadSeen(cargo, new Loaded(cargo).load()
                     .ring(), card, laid)));
@@ -69,8 +74,15 @@ final class OnCard implements AutoCloseable {
                 behind)).ifPresent(one -> one.seenThrough(pass, camera, its, behind.shown()))));
     }
 
+    /** The dashboard before whoever drives, over the picture. */
+    void dash(final Dash.Shown shown, final Pass pass, final Overlay.Over over) {
+        Optional.ofNullable(dashes.get(shown.sheet())).ifPresent(one -> one.drawn(pass, over, shown));
+    }
+
     @Override
     public void close() {
+        dashes.values().forEach(DashSeen::close);
+        dashes.clear();
         seen.values().forEach(RoughSeen::close);
         seen.clear();
         loads.values().forEach(LoadSeen::close);

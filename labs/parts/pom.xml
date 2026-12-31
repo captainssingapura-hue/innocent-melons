@@ -29,6 +29,8 @@
         <module>parts-core</module>
         <!-- What a test looks a part's form over with. For tests alone. -->
         <module>parts-checks</module>
+        <!-- dashboards: panels of controls and instruments, and plain mocks of them. No card, no window. -->
+        <module>parts-panels</module>
     </modules>
 
     <dependencyManagement>

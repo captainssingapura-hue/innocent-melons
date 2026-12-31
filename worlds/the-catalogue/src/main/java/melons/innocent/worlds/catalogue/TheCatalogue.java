@@ -1,5 +1,6 @@
 package melons.innocent.worlds.catalogue;
 
+import melons.innocent.vehicles.mocks.PanelsCatalogued;
 import com.example.fxsuite.catalogue.Catalogue;
 import com.example.fxsuite.catalogue.Entry;
 import com.example.fxsuite.catalogue.Gaps;
@@ -43,8 +44,8 @@ public record TheCatalogue() {
                 new BuildingsGoneAbout().entries(), new HousesCatalogued().entries(), new HousesMocked().entries(),
                 new ShopHousesCatalogued().entries(), new TowersCatalogued().entries(),
                 new RidesCatalogued().entries(), new PickupsCatalogued().entries(), new TrucksCatalogued().entries(),
-                new BoxerCatalogued().entries(), new UsualVehicles().designs(), new BoatCatalogued().entries(), new
-                        OspreyCatalogued().entries(),
+                new BoxerCatalogued().entries(), new UsualVehicles().designs(), new PanelsCatalogued().entries(), new
+                        BoatCatalogued().entries(), new OspreyCatalogued().entries(),
                 new TreesCatalogued().entries(), new PlantsCatalogued().entries(),
                 new FiguresCatalogued().entries(), new BotsCatalogued().entries(), new HoundCatalogued().entries())
                 .<Entry>flatMap(List::stream).toList(), Stream.of(new HousesMocked().usual(),

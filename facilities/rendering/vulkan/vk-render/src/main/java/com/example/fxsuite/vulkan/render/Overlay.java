@@ -34,9 +34,13 @@ public final class Overlay implements AutoCloseable {
     /** How much of what is behind it a shade hides: enough for letters in light to be read over snow. */
     private static final double SHADES = 0.62;
 
+    /** How much of what is behind it a form shows: as good as none of it. */
+    private static final double SHOWS = 0.01;
+
     private final Lettering lettering = new Lettering();
     private final Looked light;
     private final Looked dark;
+    private final Looked full;
     private final Shaped bar;
     private final Map<Character, Shaped> letters = new HashMap<>();
     private final List<AutoCloseable> sent = new ArrayList<>();
@@ -48,6 +52,8 @@ public final class Overlay implements AutoCloseable {
                     new Colour("#000000"), 1).glowing(new Tint().colour(), 1).asLight().clear(1 - HIDES))));
             this.dark = kept(new Looked(card, new Look(laid, new Surface(new Colour("#000000"), List.of(),
                     new Colour("#000000"), 1).clear(1 - SHADES))));
+            this.full = kept(new Looked(card, new Look(laid, new Surface(new Colour("#000000"), List.of(),
+                    new Colour("#000000"), 1).glowing(new Tint().colour(), 1).asLight().clear(SHOWS))));
             final Forming forming = new Forming(new Vec3(0, 0, -1));
             // a unit square, from nothing to one along and half either side across: a bar of no length, which its
             // square ends make a unit long (a bar a unit long would be two, half a unit past either end)
@@ -110,6 +116,14 @@ public final class Overlay implements AutoCloseable {
             final Mat4 placed = screen.times(new Mat4(new double[] {c * reach, -s * thick, 0, x0 - c * thick / 2,
                 s * reach, c * thick, 0, y0 - s * thick / 2, 0, 0, 1, 0, 0, 0, 0, 1}));
             light.drawn(pass, bar, placed, camera, 1, colour);
+        }
+
+        /**
+         * {@code form} by {@code pass} in one colour, hiding what is behind it, {@code placed} in the screen's units,
+         * a centimetre away from the eye to each unit along. What is drawn later is over it, however far off.
+         */
+        public void form(final Pass pass, final Shaped form, final Mat4 placed, final Vec3 colour) {
+            full.drawn(pass, form, screen.times(placed), camera, 1, colour);
         }
 
         /** {@code text} by {@code pass}, its first letter's lower left at ({@code x}, {@code y}), {@code high}. */

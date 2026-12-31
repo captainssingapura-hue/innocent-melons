@@ -1,5 +1,6 @@
 package melons.innocent.demos.roads.ride;
 
+import melons.innocent.parts.panels.DashboardSheet;
 import melons.innocent.core.scene.Frame;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.driving.Drive;
@@ -84,5 +85,10 @@ interface Driveable extends OnItsWheels {
     /** Whether something can be hung under it. */
     default boolean hooks() {
         return false;
+    }
+
+    /** What is before whoever drives it, worked while the run stands still: nothing, of most yet. */
+    default Optional<DashboardSheet> dashboard() {
+        return Optional.empty();
     }
 }

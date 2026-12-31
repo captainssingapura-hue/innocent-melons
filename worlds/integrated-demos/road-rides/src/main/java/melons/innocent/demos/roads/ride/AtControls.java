@@ -1,5 +1,6 @@
 package melons.innocent.demos.roads.ride;
 
+import java.util.Map;
 import melons.innocent.core.onboard.Lookout;
 import java.util.List;
 
@@ -35,6 +36,11 @@ interface AtControls {
 
     /** Who that is, in words, and what they are about. */
     String said();
+
+    /** What a dashboard before them is wired to, by name: nothing, where there is none. */
+    default Map<String, Wire> wires(final Seen seen) {
+        return Map.of();
+    }
 
     /** What they read over the picture, by {@code pass}. */
     void read(Pass pass, Overlay.Over over, Seen seen);

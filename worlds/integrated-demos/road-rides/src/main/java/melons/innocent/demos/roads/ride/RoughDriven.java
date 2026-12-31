@@ -1,5 +1,7 @@
 package melons.innocent.demos.roads.ride;
 
+import java.util.Map;
+import com.example.fxsuite.vulkan.bench.Pointing;
 import melons.innocent.glm.bench.OnShow;
 import java.util.function.UnaryOperator;
 import com.example.fxsuite.avatar.sim.Clock;
@@ -55,6 +57,7 @@ final class RoughDriven implements Roaming {
     private final UnaryOperator<Step> asked;
     private final RideSound sound;
     private SetDown begins;
+    private final Dash dash;
     /** Whether nobody is in it. */
     private boolean empty;
     /** Whether it is seen from outside whichever view it has, by a film's camera. */
@@ -88,6 +91,7 @@ final class RoughDriven implements Roaming {
                         final SetDown begins, final Controls controls, final Consumer<Rough> told,
                         final UnaryOperator<Step> asked) {
         this.asked = asked;
+        this.dash = new Dash(controls);
         this.source = source;
         this.kept = new Kept(source, keeping);
         this.skies = skies;
@@ -317,7 +321,7 @@ final class RoughDriven implements Roaming {
 
     @Override
     public void overlaid(final Pass pass, final Overlay.Over over, final double blend) {
-        now.read(pass, over, looking.view(), laps.shown(), high());
+        picture(blend).overlaid(pass, over);
     }
 
     /** How high it is over what is under it, in metres; asked only of what flies. */
@@ -330,8 +334,17 @@ final class RoughDriven implements Roaming {
     /** What a picture reads of the drive as a value: the camera and all it asks of what lies below, asked now. */
     @Override
     public Optional<Pictured> pictured(final double blend) {
-        return Optional.of(new RoughPicture(camera(blend), foot(blend), motion(), seen, car(), shown(blend),
-                looking.view(), now, laps.shown(), high()));
+        return Optional.of(picture(blend));
+    }
+
+    private RoughPicture picture(final double blend) {
+        return new RoughPicture(camera(blend), foot(blend), motion(), seen, car(), shown(blend), looking.view(), now,
+                laps.shown(), high(), dash.shown());
+    }
+
+    @Override
+    public void stopped(final Optional<Pointing> by) {
+        dash.stopped(by, car().dashboard(), by.isEmpty() ? Map.of() : now.wires(high()));
     }
 
     @Override

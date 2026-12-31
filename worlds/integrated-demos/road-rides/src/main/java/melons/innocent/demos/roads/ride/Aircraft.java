@@ -1,5 +1,7 @@
 package melons.innocent.demos.roads.ride;
 
+import melons.innocent.vehicles.mocks.PanelMade;
+import melons.innocent.parts.panels.DashboardSheet;
 import melons.innocent.core.scene.Frame;
 import com.example.fxsuite.existence.Vehicles;
 import com.example.fxsuite.taxonomy.Leaf;
@@ -209,7 +211,19 @@ record Aircraft(Proxy of, Parted parts, Strips strips, boolean parked) implement
         }
         final Pilot pilot = new Pilot(flight(set), strips.nearest(set.nought()).map(way -> way.from().up()).orElse(set
                 .nought().up()), strips);
-        return of.gates().isEmpty() ? pilot : pilot.ramped();
+        final Pilot fitted = of.gates().isEmpty() ? pilot : pilot.ramped();
+        return parked ? fitted.parked() : fitted;
+    }
+
+    /** An aeroplane's: its autopilot, how it goes and its engines; and its ramp, of one that has that. */
+    @Override
+    public Optional<DashboardSheet> dashboard() {
+        if (!(sheet().carried() instanceof Carried.OnWings)) {
+            return Optional.empty();
+        }
+        final DashboardSheet.Row row = new DashboardSheet.Row().with(PanelMade.AUTOPILOT.sheet()).with(PanelMade.FLIGHT
+                .sheet()).with(PanelMade.ENGINES.sheet());
+        return Optional.of((of.gates().isEmpty() ? row : row.with(PanelMade.RAMP.sheet())).made());
     }
 
     /** What of it is let down or up, so far {@code open}. */
