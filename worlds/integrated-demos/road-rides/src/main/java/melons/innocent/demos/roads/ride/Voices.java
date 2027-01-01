@@ -12,6 +12,8 @@ import melons.innocent.sound.core.Playing;
 import melons.innocent.sound.core.Voice;
 import melons.innocent.sound.voices.AirVoice;
 import melons.innocent.sound.voices.EngineFacts;
+import melons.innocent.sound.voices.FanJetSpec;
+import melons.innocent.sound.voices.FanJetVoice;
 import melons.innocent.sound.voices.GasTurbine;
 import melons.innocent.sound.voices.GasTurbineVoice;
 import melons.innocent.sound.voices.RotorFacts;
@@ -63,6 +65,11 @@ record Voices(Voice<EngineFacts, ?> engine, List<RotorVoice> rotors, Optional<Ai
     /** That of gas turbines. */
     Voices(final GasTurbine turbines) {
         this(new GasTurbineVoice(turbines, SEED));
+    }
+
+    /** That of an airliner's jets. */
+    Voices(final FanJetSpec jets) {
+        this(new FanJetVoice(jets, SEED));
     }
 
     /** That of {@code engine}. */

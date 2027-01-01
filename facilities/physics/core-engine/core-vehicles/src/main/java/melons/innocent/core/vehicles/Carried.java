@@ -221,6 +221,11 @@ public sealed interface Carried {
             this(wings, propellers, speeds, flown, fed, legs, USUAL);
         }
 
+        /** The same, so many times as heavy. */
+        OnWings heavier(final double times) {
+            return new OnWings(wings, propellers, speeds.heavier(times), flown, fed, legs, bears, blown);
+        }
+
         /** One with nothing to stand on. */
         public OnWings(final List<Wing> wings, final List<Feathered> propellers, final Airspeeds speeds,
                        final Flown flown, final Fed fed) {
@@ -249,7 +254,8 @@ public sealed interface Carried {
      * @param down  and down
      * @param fins  its fins, with what is hinged to them
      * @param flown how it is flown
-     * @param fed   what turns its propellers, all of it together: a third for each side, and one for the two at its tail
+     * @param fed   what turns its propellers, all of it together: a third for each side, and one for the two at its
+     * tail
      * @param legs  what it stands on
      */
     record ByGas(Gasbag bag, Feathered left, Feathered right, Feathered rear, Feathered aside, double up, double down,
@@ -258,7 +264,8 @@ public sealed interface Carried {
             fins = List.copyOf(fins);
             legs = List.copyOf(legs);
             if (!(up > 0 && down >= 0 && rear.fan().at().along() < bag.middle().along())) {
-                throw new IllegalArgumentException("its propellers swivel, and one is at its tail: " + up + ", " + down);
+                throw new IllegalArgumentException("its propellers swivel, and one is at its tail: " + up + ", " +
+                        down);
             }
         }
     }

@@ -55,6 +55,12 @@ public record Craft(double mass, Spot middle, Spot turning, Bulk bulk, List<Fan>
                 bulk, fans, tilting.driven(driven), flown, nimble, watts, drag, reach, legs) : this;
     }
 
+    /** The same so many kilograms of fuel on, which was spread through all of it as evenly as the rest. */
+    public Craft burnt(final double fuel) {
+        return fuel == 0 ? this : new Craft(mass - fuel, middle, turning.times(1 - fuel / mass), bulk, fans, by, flown,
+                nimble, watts, drag, reach, legs);
+    }
+
     /** The same with its pods turned as {@code other} has them. */
     Craft swivelled(final MovedBy.Swivelled other) {
         return other.equals(by) ? this : new Craft(mass, middle, turning, bulk, List.of(other.turned(other.left())

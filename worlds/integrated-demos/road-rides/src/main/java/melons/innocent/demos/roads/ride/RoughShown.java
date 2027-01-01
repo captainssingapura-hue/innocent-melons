@@ -1,7 +1,6 @@
 package melons.innocent.demos.roads.ride;
 
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.core.flying.Controls;
 import melons.innocent.core.flying.Flight;
 import melons.innocent.core.flying.MovedBy;
 import melons.innocent.core.flying.Rolls;
@@ -14,8 +13,9 @@ import melons.innocent.core.offroad.Rough;
 import melons.innocent.core.offroad.Wheel;
 import melons.innocent.core.vehicles.Blown;
 import melons.innocent.core.vehicles.Fan;
-import melons.innocent.core.vehicles.Hung;
+import melons.innocent.core.vehicles.Folds;
 import melons.innocent.core.vehicles.Leg;
+import melons.innocent.core.vehicles.Wing;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -57,9 +57,15 @@ record RoughShown(Vec3 at, Vec3 middle, Turn turned, List<Of> wheels, double ste
      * @param faces which way it faces, one long, as the aircraft has it
      * @param round how far round that it is, to the right as it is more
      * @param reach how long its blades are, in centimetres
-     * @param on    what it goes round with besides, if it is on anything that turns: a pod
+     * @param on    what it goes round with besides, if it is on anything that turns: a pod, or a leg that folds
+     * @param up    how much higher it is, before it goes round with that
      */
-    record Fanned(Vec3 hub, Spot faces, double round, double reach, Optional<Fanned> on) {
+    record Fanned(Vec3 hub, Spot faces, double round, double reach, Optional<Fanned> on, double up) {
+
+        /** One that stays as high. */
+        Fanned(final Vec3 hub, final Spot faces, final double round, final double reach, final Optional<Fanned> on) {
+            this(hub, faces, round, reach, on, 0);
+        }
 
         /** One made fast to the aircraft itself. */
         Fanned(final Vec3 hub, final Spot faces, final double round, final double reach) {
@@ -73,10 +79,9 @@ record RoughShown(Vec3 at, Vec3 middle, Turn turned, List<Of> wheels, double ste
         this(at, middle, turned, wheels, steer, behind, List.of(), Optional.empty());
     }
 
-    /** An aircraft {@code blend} of the way on from {@code before} to {@code now}, with what is {@code hung} to it,
-     * and what
-     * is {@code let} down. */
-    record Aired(Flight before, Flight now, List<Hung> hung, List<Fanned> let, double blend) {
+    /** An aircraft {@code blend} of the way on from {@code before} to {@code now}, with its
+     * {@code wings}, and what is {@code let} down. */
+    record Aired(Flight before, Flight now, List<Wing> wings, List<Fanned> let, double blend) {
 
         /** How far from its hub a propeller that swivels about that is seen to, in metres. */
         private static final double ASIDE = 0.2;
@@ -94,11 +99,35 @@ record RoughShown(Vec3 at, Vec3 middle, Turn turned, List<Of> wheels, double ste
                                 .reach() * CM, pod));
                 pod.ifPresent(fans::add);
             }
-            hung.forEach(one -> fans.add(new Fanned(on.vec(one.at()), one.about(), on.on(turned(one, before.controls()),
-                    turned(one, now.controls())), 0)));
+            fans.addAll(new WingsShown(before, now, wings, on).all());
+            fans.addAll(folding(on));
             return new RoughShown(on.vec(middle.minus(turned.turned(now.craft().middle()))), on.vec(middle), turned,
                     wheels(on), steered(on), Optional.empty(), fans, now.slung()
                             .flatMap(one -> slung(one, on, on.vec(middle.plus(turned.turned(one.hook()))))));
+        }
+
+        /** Those of its legs that fold, as far as they are, and the wheels of each, pressed in, steered and rolled. */
+        private List<Fanned> folding(final Blend on) {
+            final double up = 1 - on.on(before.controls().legs(), now.controls().legs());
+            final List<Fanned> all = new ArrayList<>();
+            for (int k = 0; k < now.craft().legs().size(); k++) {
+                final Leg leg = now.craft().legs().get(k).leg();
+                if (leg.folds().isPresent()) {
+                    final Folds folds = leg.folds().orElseThrow();
+                    final Fanned hinge = new Fanned(on.vec(folds.hinge().plus(now.craft().middle())), folds.about(), up
+                            * folds.round(), 0);
+                    final Rolls one = before.rolls().get(k);
+                    final Rolls other = now.rolls().get(k);
+                    final Vec3 foot = on.vec(leg.at().plus(now.craft().middle()));
+                    final Fanned steered = new Fanned(foot, new Spot(0, 1, 0), on.on(one.steered(), other.steered()), 0,
+                            Optional.of(hinge));
+                    all.add(hinge);
+                    leg.axles().forEach(along -> all.add(new Fanned(foot.plus(on.vec(new Spot(0, 0, along))), new
+                            Spot(1, 0, 0), on.on(one.round(), other.round()), 0, Optional.of(steered), (on.on(one
+                                    .in(), other.in()) - leg.stands()) * CM)));
+                }
+            }
+            return all;
         }
 
         /** Its {@code k}th rotor as it is drawn: one on a pod, as that stands up, and an airship's ahead. */
@@ -169,20 +198,10 @@ record RoughShown(Vec3 at, Vec3 middle, Turn turned, List<Of> wheels, double ste
             return IntStream.range(0, one.rolls().size()).filter(k -> one.craft().legs().get(k).leg().steers())
                     .mapToDouble(k -> one.rolls().get(k).steered()).average().orElse(0);
         }
-
-        /** How far something is turned to lift more, its control as {@code controls} have it. */
-        private double turned(final Hung one, final Controls controls) {
-            return one.hinge().turned(switch (one.hinge().by()) {
-                case FLAPS -> controls.flaps();
-                case ROLL -> -one.side() * controls.roll();
-                case PITCH -> -controls.pitch();
-                case YAW -> -controls.yaw();
-            });
-        }
     }
 
     /** So much of the way from one step to the next, in its amounts, its spots and its turnings. */
-    private record Blend(double far) {
+    record Blend(double far) {
 
         /** Between two turnings a tick apart: along the straight line between them, which is as good as round. */
         private Turn turned(final Turn one, final Turn other) {
@@ -192,11 +211,11 @@ record RoughShown(Vec3 at, Vec3 middle, Turn turned, List<Of> wheels, double ste
                     .y()), on(one.z(), same * other.z()));
         }
 
-        private double on(final double one, final double other) {
+        double on(final double one, final double other) {
             return one + (other - one) * far;
         }
 
-        private Vec3 vec(final Spot spot) {
+        Vec3 vec(final Spot spot) {
             return new Vec3(spot.across() * CM, spot.up() * CM, spot.along() * CM);
         }
     }

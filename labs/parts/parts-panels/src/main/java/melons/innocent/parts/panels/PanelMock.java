@@ -44,6 +44,7 @@ public record PanelMock(PanelSheet sheet) {
             case KNOB -> List.of(stays(one, FRAME, round(wide, PLATE, 0.2, 0.02)), stays(one, GRIP, round(0.84 * wide,
                     PLATE + 0.2, 1.4, 0.14)), piece(one, Piece.Moves.TURNS, MARK, new Block(mark(0.05 * wide, 0.1
                             * wide, 0.34 * wide), PLATE + 1.6, 0.05, 0)));
+            case LEVER -> lever(one, frame);
             case GAUGE -> List.of(stays(one, GRIP, round(wide, PLATE, 0.5, 0.05)), stays(one, FACE, round(0.9 * wide,
                     PLATE + 0.5, 0.05, 0)), piece(one, Piece.Moves.TURNS, MARK, new Block(mark(0.02 * wide, 0, 0.38
                             * wide), PLATE + 0.55, 0.1, 0)), stays(one, GRIP, round(0.1 * wide, PLATE + 0.65, 0.1,
@@ -53,6 +54,22 @@ public record PanelMock(PanelSheet sheet) {
             case SCREEN -> List.of(stays(one, FRAME, frame), stays(one, FACE, new Block(0.94 * wide, 0.84 * high, PLATE
                     + 0.3, 0.02, 0)));
         };
+    }
+
+    /** A slot, a mark beside it for each place its handle clicks into, and the handle over it. */
+    private List<Piece> lever(final Fitting one, final Block frame) {
+        final double wide = one.wide();
+        final List<Piece> pieces = new ArrayList<>(List.of(stays(one, FRAME, frame), stays(one, METAL, new Block(0.12
+                * wide, 0.88 * one.high(), PLATE + 0.3, 0.02, 0))));
+        for (int place = 0; place < one.places(); place++) {
+            final double up = one.slid(place / (one.places() - 1.0));
+            pieces.add(stays(one, MARK, new Block(List.of(new double[] {0.28 * wide, up - 0.05}, new double[] {0.44
+                    * wide, up - 0.05}, new double[] {0.44 * wide, up + 0.05}, new double[] {0.28 * wide, up + 0.05}),
+                            PLATE + 0.3, 0.02, 0)));
+        }
+        pieces.add(piece(one, Piece.Moves.SLIDES, GRIP, new Block(0.5 * wide, 0.13 * one.high(), PLATE + 0.32, 1.3,
+                0.12)));
+        return pieces;
     }
 
     /** From so far up to so far up, so much to either side. */

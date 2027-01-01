@@ -14,7 +14,8 @@ public enum Slot {
             Machine.AMERICAN_TRUCK, Machine.AMERICAN_TRACTOR, Machine.EUROPEAN_TRACTOR, Machine.AMERICAN_SEMI,
             Machine.EUROPEAN_SEMI, Machine.TRUCK_AND_TRAILER),
     HELICOPTERS("Helicopters", Machine.HELICOPTER, Machine.CHINOOK, Machine.KA_52),
-    AEROPLANES("Aeroplanes", Machine.PORTER, Machine.TWIN_OTTER, Machine.AEROBATIC, Machine.HERCULES),
+    AEROPLANES("Aeroplanes", Machine.PORTER, Machine.TWIN_OTTER, Machine.AEROBATIC, Machine.HERCULES,
+            Machine.AIRLINER, Machine.TWO_AISLES, Machine.BIG_TWIN, Machine.HUMPED, Machine.TWO_DECKED),
     OTHERS("Other aircraft", Machine.QUADROTOR, Machine.GYROPLANE, Machine.TILTROTOR, Machine.AIRSHIP);
 
     private final String called;

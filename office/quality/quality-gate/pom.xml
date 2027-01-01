@@ -441,6 +441,12 @@
         </dependency>
         <dependency>
             <groupId>melons.innocent.demos</groupId>
+            <artifactId>the-airport</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.demos</groupId>
             <artifactId>the-leaves</artifactId>
             <version>0.1.0-SNAPSHOT</version>
             <scope>test</scope>

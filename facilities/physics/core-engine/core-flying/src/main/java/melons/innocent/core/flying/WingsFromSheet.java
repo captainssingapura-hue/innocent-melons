@@ -39,8 +39,9 @@ record WingsFromSheet(List<Wing> all, List<Feathered> propellers, Spot middle) {
 
     /** One, or on side less one the one like it on the left. */
     private List<Strip> cut(final Wing wing, final int side) {
-        final List<Double> ends = new ArrayList<>(Stream.concat(Stream.of(0.0, 1.0), wing.hinges().stream().flatMap(
-                hinge -> Stream.of(hinge.from(), hinge.to()))).distinct().sorted().toList());
+        final List<Double> ends = new ArrayList<>(Stream.concat(Stream.of(0.0, 1.0), Stream.concat(wing
+                .hinges().stream().flatMap(hinge -> Stream.of(hinge.from(), hinge.to())), wing.spoils().stream()
+                        .flatMap(one -> Stream.of(one.from(), one.to())))).distinct().sorted().toList());
         final List<Strip> strips = new ArrayList<>();
         for (int piece = 0; piece + 1 < ends.size(); piece++) {
             final double from = ends.get(piece);
@@ -59,9 +60,11 @@ record WingsFromSheet(List<Wing> all, List<Feathered> propellers, Spot middle) {
         final Spot at = wing.sided(wing.at(along).minus(middle), side);
         final Section section = wing.section();
         return new Strip(at, wing.sided(wing.faces(), side), wing.ahead(), (to - from) * wing.span() * deep, deep, new
-                Foil(section.slope(), section .zero(), section.stall(), section.drag(), section.pitch()), 1 / (Math.PI
+                Foil(section.slope() * wing.swept(), section.zero(), section.stall(), section.drag(), section.pitch(),
+                        section.breaks() / wing.swept(), section.slats()), 1 / (Math.PI
                         * wing.slender() * SPREAD),
-                wing.behind(), hinged(wing, along), washed(at));
+                wing.behind(), hinged(wing, along), washed(at), wing.turns(), wing.spoils()
+                        .filter(one -> one.over(along)).isPresent());
     }
 
     private Hinged hinged(final Wing wing, final double along) {
@@ -72,6 +75,7 @@ record WingsFromSheet(List<Wing> all, List<Feathered> propellers, Spot middle) {
             case ROLL -> Hinged.By.ROLL;
             case PITCH -> Hinged.By.PITCH;
             case YAW -> Hinged.By.YAW;
+            case SPOILS -> Hinged.By.NOTHING;
         }, steeper(one.deep()) * one.more(), steeper(one.deep()) * one.less())).orElseGet(Hinged::new);
     }
 

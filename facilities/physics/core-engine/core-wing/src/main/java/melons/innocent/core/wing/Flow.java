@@ -2,6 +2,7 @@ package melons.innocent.core.wing;
 
 import java.util.List;
 
+import melons.innocent.core.air.Air;
 import melons.innocent.core.motion.Spot;
 
 /**
@@ -17,6 +18,11 @@ public record Flow(Spot goes, Spot spins, double thick, List<Double> washes, dou
 
     public Flow {
         washes = List.copyOf(washes);
+    }
+
+    /** How fast sound goes through that air. */
+    double sound() {
+        return new Air(thick, new Spot(0, 0, 0)).sound();
     }
 
     /** How fast {@code strip} goes through the air. */

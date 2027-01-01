@@ -9,6 +9,7 @@ import melons.innocent.core.vehicles.Blown;
 import melons.innocent.core.vehicles.Carried;
 import melons.innocent.core.vehicles.Airspeeds;
 import melons.innocent.core.vehicles.Fan;
+import melons.innocent.core.vehicles.FanJet;
 import melons.innocent.core.vehicles.Feathered;
 import melons.innocent.core.vehicles.Fin;
 import melons.innocent.core.vehicles.Hub;
@@ -65,9 +66,10 @@ public sealed interface MovedBy {
      * @param speeds     how fast it goes at what
      * @param bears      how many times its own weight its wings bear
      * @param blown      the rotor over it that the air turns, if that lifts it
+     * @param jets       its jets, if those pull it and no propellers do: what is said of those is of their fans
      */
-    record Winged(Wings wings, List<Feathered> propellers, Airspeeds speeds, double bears, Optional<Blown> blown)
-            implements MovedBy {
+    record Winged(Wings wings, List<Feathered> propellers, Airspeeds speeds, double bears, Optional<Blown> blown,
+                  Optional<FanJet> jets) implements MovedBy {
 
         public Winged {
             propellers = List.copyOf(propellers);
@@ -158,7 +160,8 @@ public sealed interface MovedBy {
             return new Floating(sheet, 0, 0, fins, lifts);
         }
 
-        /** Its propellers as they are, all of them pointing ahead but the one that pushes aside, in the order they are. */
+        /** Its propellers as they are, all of them pointing ahead but the one that pushes aside, in the order they
+         * are. */
         public List<Feathered> ahead() {
             return List.of(sheet.left(), sheet.right(), sheet.rear(), sheet.aside());
         }

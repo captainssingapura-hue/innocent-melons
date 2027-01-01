@@ -10,6 +10,7 @@ import melons.innocent.core.driving.Going;
 import melons.innocent.core.driving.Machine;
 import melons.innocent.core.flying.Flight;
 import melons.innocent.core.flying.Flying;
+import melons.innocent.core.flying.Jets;
 import melons.innocent.core.flying.Pistons;
 import melons.innocent.core.flying.Switched;
 import melons.innocent.core.flying.Turbines;
@@ -53,6 +54,8 @@ record Aloft(InHand hand, Rough stood, Flight now, AtControls flier, Why why) im
     /** And for as long as one of several is not, its number after it, the first nought; and how many there may be. */
     static final String ONE_OFF = "ENGINE-OFF-";
     private static final int MOST = 4;
+    /** And for the first of them to fail as soon as it is off the ground, and from then on. */
+    static final String LIFTING_OFF = "FAILS-LIFTING";
     /** And for as long as its tail rotor is no longer driven. */
     static final String TAIL_OFF = "TAIL-OFF";
 
@@ -66,7 +69,8 @@ record Aloft(InHand hand, Rough stood, Flight now, AtControls flier, Why why) im
         final AtControls next = flier.stepped(step, now, around.lies(), Clock.STEP);
         final List<Event<Machine>> told = new ArrayList<>(next.tells());
         told.add(new Switched(!step.held().contains(ENGINE_OFF) && !next.shuts(), IntStream.range(0, MOST).filter(k ->
-                step.held().contains(ONE_OFF + k)).boxed().toList(), !step.held().contains(TAIL_OFF)));
+                step.held().contains(ONE_OFF + k) || k == 0 && step.held().contains(LIFTING_OFF) &&
+                        fails()).boxed().toList(), !step.held().contains(TAIL_OFF)));
         final Flying flying = new Flying(new Explaining(true));
         final Flight bears = slung(step, around);
         final var gone = flying.simulated(bears.in(around.round(now.moves(), flying.asks(now.craft()), tick
@@ -81,6 +85,11 @@ record Aloft(InHand hand, Rough stood, Flight now, AtControls flier, Why why) im
         final var gone = flying.simulated(now.in(around.round(now.moves(), flying.asks(now.craft()), tick.seconds())),
                 tick, shut());
         return new Aloft(hand, stood, gone.state(), flier, why);
+    }
+
+    /** Whether what is to fail as it lifts off does: it is off the ground, or it has failed already. */
+    private boolean fails() {
+        return !now.supply().runs(0) || !now.stands() && now.rolls().stream().noneMatch(wheel -> wheel.in() > 0);
     }
 
     /** All let go and nothing running. */
@@ -125,6 +134,7 @@ record Aloft(InHand hand, Rough stood, Flight now, AtControls flier, Why why) im
             case Generating generating -> new Generated(generating, now);
             case Turbines turbines -> new Shafted(turbines, now);
             case Pistons pistons -> new Cranked(pistons, now);
+            case Jets jets -> new Streaming(jets, now);
             default -> throw new IllegalStateException("nothing turns its rotors: " + now.supply());
         };
     }
@@ -146,7 +156,7 @@ record Aloft(InHand hand, Rough stood, Flight now, AtControls flier, Why why) im
     public RoughShown shown(final Underway before, final double blend) {
         final Aloft was = before instanceof Aloft one ? one : this;
         final Aircraft craft = (Aircraft) hand.car();
-        return new RoughShown.Aired(was.now, now, craft.hung(), craft.let(was.flier.open() + blend * (flier.open()
+        return new RoughShown.Aired(was.now, now, craft.wings(), craft.let(was.flier.open() + blend * (flier.open()
                 - was.flier.open())), blend).shown();
     }
 
@@ -181,8 +191,7 @@ record Aloft(InHand hand, Rough stood, Flight now, AtControls flier, Why why) im
     public List<String> said() {
         return List.of(String.format(Locale.ROOT, "%.0f km/h, %+.1f m/s up", now.moves().goes().length() * 3.6, now
                 .moves().goes().up()),
-                String.format(Locale.ROOT, "Turned at %.0f rpm, taking %.0f of %.0f kW", now.rpm(), now.watts() / 1_000,
-                        now.craft().watts() / 1_000),
+                String.format(Locale.ROOT, "Turned at %.0f rpm, ", now.rpm()) + fed().gives(now).strip(),
                 now.stands() ? now.moves().goes().length() > ROLLS ? "On its wheels" : "Standing" : "Flying",
                         flier.said(), fed().engine(), fed().battery(), fed().petrol());
     }
@@ -191,9 +200,9 @@ record Aloft(InHand hand, Rough stood, Flight now, AtControls flier, Why why) im
     public String logged() {
         final Spot at = now.nought();
         return String.format(Locale.ROOT, "at %.1f %.1f %.1f  %5.1f km/h  up %+5.1f m/s  leans %3.0f  rotors %4.0f rpm"
-                + "  %3.0f kW  %s; %s  %s; %s", at.across(), at.up(), at.along(), now.moves().goes().length() * 3.6,
+                + "  %s  %s; %s  %s; %s", at.across(), at.up(), at.along(), now.moves().goes().length() * 3.6,
                         now.moves() .goes().up(), Math.toDegrees(Math.acos(Math.clamp(now.over().up(), -1, 1))),
-                                now.rpm(), now .watts() / 1_000, fed().engine(), fed().battery(),
+                                now.rpm(), fed().gives(now), fed().engine(), fed().battery(),
                                         why, flier.said());
     }
 }

@@ -18,6 +18,8 @@ record WingReadout() {
 
     private static final double LINE = 0.05;
     private static final double SMALL = 0.034;
+    /** Lower than this, in metres, it is about to touch. */
+    private static final double LOW = 45;
     private static final String KEYS = "W S CLIMB  A D TURN  UP DOWN SPEED"
             + "  P AUTOPILOT, TWICE: WHOLE FLIGHT  R N B AGAIN  V VIEW";
     private static final String STICKS =
@@ -30,9 +32,13 @@ record WingReadout() {
         final double left = -over.aspect() + 0.05;
         final double foot = -0.94;
         final Controls controls = seen.now().controls();
-        final List<String> lines = new ArrayList<>(List.of(seen.fed().petrol(), seen.fed().engine(), String.format(Locale.ROOT,
-                "Power %3.0f%%  %3.0f kW  ", 100 * controls.power(), seen.now().watts() / 1_000) + lifting(seen
-                        .now())));
+        final List<String> lines = new ArrayList<>(List.of(seen.fed().petrol(), seen.fed().engine(),
+                String.format(Locale.ROOT, "Power %3.0f%%  ", 100 * controls.power()) + (controls.pushes() > 0.5
+                        ? "pushing back  " : "") + seen.fed().gives(seen.now())
+                        + (folds(seen.now()) ? "" : "  " + lifting(seen.now()))));
+        if (folds(seen.now())) {
+            lines.add(lifting(seen.now()) + legs(seen.now()) + spoils(seen.now()));
+        }
         pilot.ramp().map(Ramp::said).ifPresent(lines::add);
         final double top = foot + lines.size() * LINE;
         over.shade(pass, left - 0.02, foot - 0.03, left + FlightDisplay.WIDE, top + FlightDisplay.TALL);
@@ -46,6 +52,28 @@ record WingReadout() {
         final String keys = (pilot.pad() ? STICKS : KEYS) + (pilot.ramp().isEmpty() ? "" : pilot.pad() ?
                 "  LEFT STICK IN: RAMP" : "  H RAMP");
         over.text(pass, keys, -over.wide(keys, SMALL) / 2, 0.92, SMALL, pen.light().times(0.7));
+    }
+
+    private boolean folds(final Flight now) {
+        return now.craft().legs().stream().anyMatch(leg -> leg.leg().folds().isPresent());
+    }
+
+    /** How far its spoilers are open, where they are. */
+    private String spoils(final Flight now) {
+        final double open = now.controls().spoils();
+        return open > 0.05 ? String.format(Locale.ROOT, "  spoilers %3.0f%%", 100 * open) : "";
+    }
+
+    /** Where its legs are, that fold. */
+    private String legs(final Flight now) {
+        final double down = now.controls().legs();
+        return down >= 1 ? "  gear down"
+                : down > 0 ? "  gear moving" : low(now) ? "  GEAR STILL UP" : "  gear up";
+    }
+
+    /** Whether it comes down near the ground. */
+    private boolean low(final Flight now) {
+        return now.moves().goes().up() < -1 && now.below().filter(near -> near.far() < LOW).isPresent();
     }
 
     /** How far its flaps are down, or how fast the rotor it has for its wings goes round. */

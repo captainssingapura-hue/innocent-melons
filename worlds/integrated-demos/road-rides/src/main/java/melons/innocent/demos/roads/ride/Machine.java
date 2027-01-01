@@ -73,7 +73,17 @@ public enum Machine {
     /** One flown any way up. */
     AEROBATIC("An aerobatic aeroplane", false, "aerobatic"),
     /** One with four engines, which carries vehicles. */
-    HERCULES("A Hercules aeroplane", false, "hercules");
+    HERCULES("A Hercules aeroplane", false, "hercules"),
+    /** One with an aisle, two jets and wheels that fold, which goes nearly as fast as sound. */
+    AIRLINER("A 737 MAX alike airliner", false, "airliner"),
+    /** One with two aisles, and long wings that bend. */
+    TWO_AISLES("A 787-9 alike airliner", false, "787"),
+    /** The largest with two engines, and six wheels to a leg. */
+    BIG_TWIN("A 777-300ER alike airliner", false, "777"),
+    /** The one with four engines and a hump. */
+    HUMPED("A 747-8 alike airliner", false, "747"),
+    /** The one with two decks from end to end. */
+    TWO_DECKED("An A380 alike airliner", false, "380");
 
     private final String called;
     private final boolean roads;

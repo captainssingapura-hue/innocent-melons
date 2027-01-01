@@ -1,6 +1,7 @@
 package melons.innocent.core.flying;
 
 import melons.innocent.core.air.Air;
+import melons.innocent.core.vehicles.FanJet;
 import melons.innocent.core.vehicles.Fed;
 import melons.innocent.core.vehicles.Piston;
 import melons.innocent.core.vehicles.Turbine;
@@ -25,9 +26,22 @@ public interface Supply {
         return this;
     }
 
+    /** It in {@code air} that it goes through so {@code fast}, in metres a second: which only a jet minds. */
+    default Supply in(final Air air, final double fast) {
+        return in(air);
+    }
+
     /** Whether the {@code k}th of its engines runs, where it has several. */
     default boolean runs(final int k) {
         return steady() > 0;
+    }
+
+    /**
+     * How much of what it was full of it has burnt, in kilograms, which it is so much lighter for: only of a jet, which
+     * burns enough for that to tell.
+     */
+    default double spent() {
+        return 0;
     }
 
     /** It with its engine to run, or stopped, as {@code told}; the same, of what has none. */
@@ -36,7 +50,7 @@ public interface Supply {
     }
 
     /**
-     * What an aeroplane's propellers are turned by, its tank full.
+     * What an aeroplane's propellers, or its jets, are turned by, its tank full.
      *
      * @param by that
      */
@@ -47,6 +61,7 @@ public interface Supply {
             return switch (by) {
                 case Turbine turbine -> new Turbines(turbine);
                 case Piston piston -> new Pistons(piston);
+                case FanJet jet -> new Jets(jet);
             };
         }
     }

@@ -16,7 +16,6 @@ record ByHand(Figures of) {
     /** How fast it is turned, in radians a second, and how hard to the side at the most, in metres a second twice. */
     private static final double TURNS = 0.5;
     private static final double ASIDE = 2;
-    private static final double FLAPS = 0.5;
     /** Slower than this it is still held where it is to wait, in metres a second. */
     private static final double WAITS = 2;
     /** How hard it is braked. */
@@ -26,11 +25,11 @@ record ByHand(Figures of) {
     Rolling rolling(final Moved moved, final Readings now, final double lever) {
         final double round = Math.clamp(moved.roll() + moved.yaw(), -1, 1) * Math.min(TURNS, ASIDE / Math.max(1, now
                 .over()));
-        final boolean lifts = moved.pitch() > 0 && now.speed() > OFF * of.stalls(FLAPS);
+        final boolean lifts = moved.pitch() > 0 && now.speed() > OFF * of.stalls(of.off());
         final double pitch = now.speed() < of.speeds().lands() / 2 ? of.stands() : Math.min(RUNS, of.stands());
         // held back till it may roll
         final boolean waits = lever > 0 && !now.ready() && now.over() < WAITS;
-        return new Rolling(lifts ? Math.max(LIFTS, of.stands()) : pitch, round, lever, FLAPS, moved.power() < 0 &&
+        return new Rolling(lifts ? Math.max(LIFTS, of.stands()) : pitch, round, lever, of.off(), moved.power() < 0 &&
                 lever == 0 || lever == 0 && now.over() < 1 ? BRAKES : waits ? 1 : 0);
     }
 }

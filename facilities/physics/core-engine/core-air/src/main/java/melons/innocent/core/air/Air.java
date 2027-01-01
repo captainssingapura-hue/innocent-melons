@@ -19,6 +19,15 @@ public record Air(double thick, Spot goes) {
         }
     }
 
+    /** How fast sound goes by the sea, in metres a second; and how that tells by how thin the air is. */
+    private static final double SOUND = 340;
+    private static final double COLDER = 0.1175;
+
+    /** How fast sound goes in it, in metres a second: high up, where it is colder and thinner, slower. */
+    public double sound() {
+        return SOUND * Math.pow(thick / USUAL, COLDER);
+    }
+
     /** By the sea, with no wind. */
     public Air() {
         this(USUAL, new Spot(0, 0, 0));

@@ -18,6 +18,7 @@ import melons.innocent.core.vehicles.Block;
 import melons.innocent.core.vehicles.Blown;
 import melons.innocent.core.vehicles.Carried;
 import melons.innocent.core.vehicles.Fan;
+import melons.innocent.core.vehicles.FanJet;
 import melons.innocent.core.vehicles.Feathered;
 import melons.innocent.core.vehicles.Fin;
 import melons.innocent.core.vehicles.Leg;
@@ -122,7 +123,9 @@ public record FromSheet(Sheet sheet, Power power) {
         return new Craft(sheet.weight().mass(), middle, turning(turning(by.propellers(), by.blown()), Set.of(Block.Sort
                 .BODY, Block.Sort.CABIN), middle), bulk(rolls(by.legs()), middle), turning(propellers, blown), new
                         MovedBy.Winged(new WingsFromSheet(by.wings(), propellers, middle).wings(), propellers,
-                                by.speeds(), by.bears(), blown), by.flown(), new Nimble(0.35,
+                                by.speeds(), by.bears(), blown,
+                                        by.fed() instanceof FanJet jet ? Optional.of(jet) : Optional.empty()),
+                                                by.flown(), new Nimble(0.35,
                                         0.5, 1.6, 1.5), by .fed().limit(), power.drag(), reach(middle),
                                                 sprung(by.legs(), middle));
     }

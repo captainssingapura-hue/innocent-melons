@@ -1,5 +1,7 @@
 package melons.innocent.core.onboard;
 
+import java.util.stream.IntStream;
+
 import melons.innocent.core.air.Air;
 import melons.innocent.core.flying.Flight;
 import melons.innocent.core.motion.Spot;
@@ -25,11 +27,15 @@ import melons.innocent.core.motion.Spot;
  * @param under   what it is over, near the ground
  * @param rolling whether any of its wheels bears on the ground
  * @param ready   whether it may be let roll to take off
- * @param powered whether any engine of it still runs
+ * @param run     how many of its engines run, of all: one, they all do
+ * @param mass    how heavy it is, in kilograms, by what it has burnt; nought, where that is not told
+ * @param flaps   how far its flaps have come down, from nought to one; not told, all the way
+ * @param nears   how near its wing is to stalling, of all it takes
  */
 public record Readings(double speed, double fast, double climbs, double high, double heading, double pitch, double bank,
                        double noses, double rolls, double yaws, double slips, Spot at, Spot goes, Spot wind, Under
-                               under, boolean rolling, boolean ready, boolean powered) {
+                               under, boolean rolling, boolean ready, double run,
+                       double mass, double flaps, double nears) {
 
     /** Slower than this it is said to slip nowhere, in metres a second. */
     private static final double SLOW = 5;
@@ -40,7 +46,7 @@ public record Readings(double speed, double fast, double climbs, double high, do
                     final double slips, final Spot at, final Spot goes, final Spot wind, final Under under,
                     final boolean rolling) {
         this(speed, fast, climbs, high, heading, pitch, bank, noses, rolls, yaws, slips, at, goes, wind, under, rolling,
-                true, true);
+                true, 1, 0, 1, 0);
     }
 
     /** Those of {@code now}. */
@@ -56,7 +62,18 @@ public record Readings(double speed, double fast, double climbs, double high, do
                                 Math.atan2(goes.dot(right), Math.max(SLOW, goes.dot(ahead))), now.nought(),
                                         now.moves().goes(), now.air().goes(), new Under(now),
                                                 now.rolls().stream().anyMatch(wheel -> wheel.in() > 0), now.ready(),
-                                                        now.supply().steady() > 0);
+                                                        now.supply().steady() > 0 ? IntStream.range(0,
+                                                                now.craft().fans().size())
+                                                                        .filter(now.supply()::runs).count() / (double)
+                                                                                now.craft().fans().size() : 0,
+                                                                                        now.craft().mass(),
+                                                                                                now.controls().flaps(),
+                                                                                                        now.nears());
+    }
+
+    /** Whether any engine of it still runs. */
+    public boolean powered() {
+        return run > 0;
     }
 
     /** How fast it goes over the ground. */
@@ -67,6 +84,16 @@ public record Readings(double speed, double fast, double climbs, double high, do
     /** Which way it goes over the ground; hardly going, the way it points. */
     public double track() {
         return over() < SLOW ? heading : Math.atan2(goes.across(), goes.along());
+    }
+
+    /** How fast it truly goes, as a share of how fast sound does there. */
+    public double mach() {
+        return fast / new Air(Air.USUAL * thin(), new Spot(0, 0, 0)).sound();
+    }
+
+    /** How heavy the air is, of what it is by the sea: as its two speeds tell. */
+    double thin() {
+        return fast > SLOW ? Math.clamp(speed * speed / fast / fast, 0.05, 1) : 1;
     }
 
     /** How steeply it goes up. */

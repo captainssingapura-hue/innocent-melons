@@ -116,6 +116,38 @@ public enum Design {
             return new Proxy(new Vehicles.Aeroplane(), new FourWinged().freighter(), Optional.empty(), new Spot(-0.62,
                     3.932, 9.219));
         }
+    },
+    /** An airliner for far places. */
+    TWO_AISLES("787-9 alike", "Two aisles, two large jets, and long wings that bend up as they bear it.") {
+        @Override
+        public Proxy proxy() {
+            return new Proxy(new Vehicles.Airliner(), new WideWinged().twoAisles(), Optional.empty(), new Spot(-0.53,
+                    5.682, 26.089));
+        }
+    },
+    /** The largest airliner with two engines. */
+    BIG_TWIN("777-300ER alike", "Two aisles, the two largest jets there are, and six wheels to a leg.") {
+        @Override
+        public Proxy proxy() {
+            return new Proxy(new Vehicles.Airliner(), new BigTwin().bigTwin(), Optional.empty(), new Spot(-0.53,
+                    6.112, 31.189));
+        }
+    },
+    /** The airliner with a hump. */
+    HUMPED("747-8 alike", "Four jets, a flight deck up in a hump, and four main legs, two of which steer.") {
+        @Override
+        public Proxy proxy() {
+            return new Proxy(new Vehicles.Airliner(), new Humped().humped(), Optional.empty(), new Spot(-0.53,
+                    8.352, 28.999));
+        }
+    },
+    /** The airliner with two decks from end to end. */
+    TWO_DECKED("A380 alike", "Two decks from end to end, four jets of which two push back, and twenty main wheels.") {
+        @Override
+        public Proxy proxy() {
+            return new Proxy(new Vehicles.Airliner(), new TwoDecked().twoDecked(), Optional.empty(), new Spot(-0.53,
+                    7.202, 29.599));
+        }
     };
 
     private final String title;

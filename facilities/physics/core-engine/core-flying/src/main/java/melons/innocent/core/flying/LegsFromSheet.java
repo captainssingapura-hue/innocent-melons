@@ -20,8 +20,7 @@ record LegsFromSheet(List<Leg> legs, double weight, Spot middle) {
         return legs.stream().map(leg -> {
             final boolean before = leg.at().along() > middle.along();
             final long beside = legs.stream().filter(one -> one.at().along() > middle.along() == before).count();
-            return new Sprung(new Leg(leg.at().minus(middle), leg.radius(), leg.stands(), leg.gives(), leg.steers(), leg
-                    .brakes()), weight * (before ? hind : front) / (front + hind) / beside);
+            return new Sprung(leg.from(middle), weight * (before ? hind : front) / (front + hind) / beside);
         }).toList();
     }
 

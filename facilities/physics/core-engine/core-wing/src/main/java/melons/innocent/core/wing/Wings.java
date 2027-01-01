@@ -50,7 +50,7 @@ public record Wings(List<Strip> strips) {
     /** How near the first strip of its wings to stall is to that: one, it does. */
     public double nears(final Flow flow, final Levers levers) {
         return strips.stream().filter(strip -> !strip.behind() && strip.faces().up() > LIES).mapToDouble(strip -> strip
-                .nears(flow.at(strip), levers.moved(strip))).max().orElse(0);
+                .nears(flow.at(strip), levers)).max().orElse(0);
     }
 
     private double ends(final List<Strip> some) {
@@ -74,6 +74,18 @@ public record Wings(List<Strip> strips) {
         return new Spot(Math.abs(way.across()), Math.abs(way.up()), Math.abs(way.along()));
     }
 
+    /** How much harder those that are not behind another lift for each radian it comes steeper at them, for each newton
+     * a square metre of the air's push. */
+    public double steeper() {
+        return strips.stream().filter(strip -> !strip.behind()).mapToDouble(strip -> strip.steeper() * Math.abs(strip
+                .faces().up())).sum();
+    }
+
+    /** Whether they have what spoils their lift. */
+    public boolean spoiled() {
+        return strips.stream().anyMatch(Strip::spoiled);
+    }
+
     /** How hard they hold it back from turning about each of its ways, for each radian a metre gone. */
     public Spot damps() {
         return strips.stream().map(Strip::damps).reduce(new Spot(0, 0, 0), Spot::plus);
@@ -82,6 +94,7 @@ public record Wings(List<Strip> strips) {
     /** All of it put together, strip after strip. */
     private static final class Sum {
         private final Flow flow;
+        private final double sound;
         private final Levers levers;
         private Spot pushed = new Spot(0, 0, 0);
         private Spot turned = new Spot(0, 0, 0);
@@ -90,6 +103,7 @@ public record Wings(List<Strip> strips) {
 
         private Sum(final Flow flow, final Levers levers) {
             this.flow = flow;
+            this.sound = flow.sound();
             this.levers = levers;
         }
 
@@ -101,7 +115,7 @@ public record Wings(List<Strip> strips) {
         }
 
         private void with(final Strip strip, final Spot goes) {
-            final Strip.Does does = strip.does(goes, flow.thick(), levers.moved(strip), flow.near());
+            final Strip.Does does = strip.does(goes, flow, sound, levers);
             pushed = pushed.plus(does.pushed());
             turned = turned.plus(does.turned()).plus(strip.at().cross(does.pushed()));
             lifted += does.lifts() * strip.area();

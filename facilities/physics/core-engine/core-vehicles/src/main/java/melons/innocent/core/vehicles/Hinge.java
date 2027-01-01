@@ -22,7 +22,9 @@ public record Hinge(By by, double from, double to, double deep, double more, dou
         /** The stick to and fro. */
         PITCH,
         /** The pedals. */
-        YAW
+        YAW,
+        /** What opens the spoilers. */
+        SPOILS
     }
 
     /** How far it is turned, its control moved so far of all the way, more lift being more. */

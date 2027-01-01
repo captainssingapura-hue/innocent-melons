@@ -41,12 +41,20 @@ public record Onboard(Figures of, By by, Held held, Wanted wanted, boolean turni
     private static final double SLOWEST = 1.25;
     /** How fast it is to go up as it is pulled off the ground, in metres a second. */
     private static final double RISES = 2;
+    /** Its flaps so far down it comes in; no further than so, it goes on; and climbing so fast it has left. */
+    private static final double COMES_IN = 0.6;
+    private static final double GOES_ON = 0.3;
+    private static final double AWAY = 2;
+    /** How much of all the way its tail is turned in a second, its stick held all the way over. */
+    private static final double TURNS = 0.1;
+    /** No nearer the ground than this, in metres, are its legs folded. */
+    private static final double CLEAR = 10;
     /** With less of its power on than this it is being brought down. */
     private static final double IDLES = 0.05;
 
     /** As it is begun, flying as {@code now}: by itself, going on so. */
     public Onboard(final Flight now) {
-        this(new Figures(now.craft()), new Readings(now), now.controls());
+        this(new Figures(now), new Readings(now), now.controls());
     }
 
     private Onboard(final Figures of, final Readings now, final Controls controls) {
@@ -84,6 +92,57 @@ public record Onboard(Figures of, By by, Held held, Wanted wanted, boolean turni
 
     /** A step of {@code seconds} on, flown {@code by} that, by hand as {@code moved}, going as {@code now}. */
     public Onboard stepped(final By next, final Moved moved, final Readings now, final double seconds) {
+        return stepped(next, moved, now, seconds, new Levered());
+    }
+
+    /** The same, but for what is {@code set} by its levers. */
+    public Onboard stepped(final By next, final Moved moved, final Readings now, final double seconds,
+                           final Levered set) {
+        final Figures knows = of.weighing(now.mass());
+        final Onboard on = knowing(set.knows(knows)).worked(next, moved, now, seconds);
+        final Spoils spoils = new Spoils(knows);
+        final Controls told = on.controls.flapped(new Stages(of.speeds().stops()).down(on.controls.flaps(), controls
+                .flaps())).legged(legs(on.controls.flaps(), now)).tailed(tail(next, now, seconds));
+        final Controls does = set.over(next == By.BARE && !now.rolling() ? told : told.pushing(spoils.pushes(told, now))
+                .spoiled(spoils.open(told, controls, now, on.held.speed())), controls, knows, now);
+        final Slowing slowing = trims.slowing().next(now, does, knows.speeds().lands(), seconds);
+        return on.knowing(knows).told(on.trims.slowed(slowing), slowing.braked(does, next != By.WHOLE && moved
+                .power() < 0, set.slows(), controls.brakes(), seconds));
+    }
+
+    /** The same with {@code other} known of the aeroplane, and to go no slower than that lets it. */
+    private Onboard knowing(final Figures other) {
+        final double least = SLOWEST * other.speeds().lands();
+        return new Onboard(other, by, held.speed() < least ? new Held(held.heading(), held.high(), least) : held,
+                wanted, turning, climbing, trims, controls, journey);
+    }
+
+    /**
+     * How far its tail is to be turned, where that turns: a little further all the while its stick is held off its
+     * middle, till it stands there by itself. As it is left, flown by hand alone or rolling fast; and as it was made,
+     * standing.
+     */
+    private double tail(final By next, final Readings now, final double seconds) {
+        if (now.rolling()) {
+            return now.speed() < of.speeds().lands() / 2 ? 0 : controls.tail();
+        }
+        return next == By.BARE ? controls.tail() : Math.clamp(controls.tail() + TURNS * controls.pitch() * seconds, -1,
+                1);
+    }
+
+    /**
+     * How far its legs are to be down, where they fold: up once it is well off the ground and climbs away or goes fast;
+     * down again as it comes in, slow, its flaps nearly all down, or goes no faster than it lands; and between those as
+     * they were.
+     */
+    private double legs(final double flaps, final Readings now) {
+        if (now.rolling() || now.speed() < of.speeds().lands() || flaps > COMES_IN && now.climbs() < FLAT) {
+            return 1;
+        }
+        return now.under().far() > CLEAR && (flaps < GOES_ON || now.climbs() > AWAY) ? 0 : controls.legs();
+    }
+
+    private Onboard worked(final By next, final Moved moved, final Readings now, final double seconds) {
         if (now.rolling() && next != By.BARE && next != By.WHOLE) {
             return rolled(next, moved, now, seconds);
         }
@@ -138,9 +197,11 @@ public record Onboard(Figures of, By by, Held held, Wanted wanted, boolean turni
                 within(held .speed() + moved.power() * FASTER * seconds));
         final Autopilot autopilot = new Autopilot(of);
         final Wanted goes = autopilot.wanted(kept, now);
+        final double speed = of.sensibly(kept.speed(), now);
         final double rises = moved.pitch() * (moved.pitch() > 0 ? of.flown().climbs() : of.flown().sinks());
         final Wanted wants = new Wanted(turns ? moved.roll() * of.flown().banks() : goes.bank(), climbs ?
-                autopilot.kept( rises, kept.speed(), now, goes.flaps()) : goes.climbs(), kept.speed(), goes.flaps());
+                autopilot.kept(rises, speed, now, goes.flaps()) : goes.climbs(), climbs ? speed +
+                        autopilot.hurried(rises) : goes.speed(), goes.flaps());
         return flown(By.HELPED, kept, lands(moved, now) ? landing(wants, moved, now) : wants, turns, climbs, now,
                 seconds);
     }
@@ -205,9 +266,9 @@ public record Onboard(Figures of, By by, Held held, Wanted wanted, boolean turni
         final Onboard flown = flown(By.EASED, new Held(now.heading(), now.high(), within(now.speed())), wants, false,
                 false, now, seconds);
         final Controls does = flown.controls;
-        return flown.told(new Trims(flown.trims.pitch(), flown.trims.roll(), flown.trims.yaw(), lever(moved, seconds)),
-                new Controls(does.pitch(), does.roll(), Math.clamp(does.yaw() + PEDALS * moved.yaw(), -1, 1), lever(
-                        moved, seconds), does.flaps(), braked(moved, now)));
+        return flown.told(flown.trims.powered(lever(moved, seconds)), new Controls(does.pitch(), does.roll(),
+                        Math.clamp(does.yaw() + PEDALS * moved.yaw(), -1, 1), lever( moved, seconds), does.flaps(),
+                                braked(moved, now)));
     }
 
     /**

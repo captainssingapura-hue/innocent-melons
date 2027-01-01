@@ -148,7 +148,8 @@ class WholeFlightTest {
                 .goes());
         final Flight up = held(runs, new Moved(1, 0, 0, 1), 10);
         assertTrue(new Readings(up).high() > 15, () -> "at " + up.nought());
-        final double high = new Readings(held(up, new Moved(), 6)).high();
+        held(up, new Moved(), 6);
+        final double high = onboard.held().high();
         final Readings on = new Readings(held(up, new Moved(), 12));
         assertEquals(high, on.high(), 3);
         assertEquals(0, on.bank(), 0.03);

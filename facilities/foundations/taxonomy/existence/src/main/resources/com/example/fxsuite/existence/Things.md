@@ -100,6 +100,10 @@ A control that is thrown one way or another, and stays there.
 
 A control that is turned, further or back.
 
+## Lever
+
+A control that is slid along a slot and clicks into places on the way.
+
 ## Instrument
 
 What something is read by, and is not worked.

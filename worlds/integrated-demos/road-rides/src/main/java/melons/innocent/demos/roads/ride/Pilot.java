@@ -34,9 +34,10 @@ import melons.innocent.core.step.Event;
  * @param ground  how high what it was begun over lies, in metres
  * @param strips  what there is to land on
  * @param ramp    what is let down behind, if it has that
+ * @param flaps   how far its flaps are turned, all the way down, in degrees
  */
 record Pilot(Onboard onboard, AirKeys keys, boolean pad, Settings set, double ground, Strips strips,
-             Optional<Ramp> ramp) implements AtControls {
+             Optional<Ramp> ramp, double flaps) implements AtControls {
 
     /**
      * What a step presses for the autopilot to have it: a key, and a controller's button; and having it, where there
@@ -48,12 +49,10 @@ record Pilot(Onboard onboard, AirKeys keys, boolean pad, Settings set, double gr
     static final String BY_HAND = "BY-HAND-";
     private static final double KMH = 3.6;
 
-    /** How high over where it was begun a whole flight goes, in metres, unless that is set. */
-    private static final double HIGH = 300;
-
     /** It begun as {@code now}, over what lies so high, with those {@code strips} there. */
     Pilot(final Flight now, final double ground, final Strips strips) {
-        this(new Onboard(now), new AirKeys(), false, new Settings(Set.of()), ground, strips, Optional.empty());
+        this(new Onboard(now), new AirKeys(), false, new Settings(Set.of()), ground, strips, Optional.empty(),
+                0);
     }
 
     /** Where there is nothing to land on. */
@@ -63,7 +62,12 @@ record Pilot(Onboard onboard, AirKeys keys, boolean pad, Settings set, double gr
 
     /** The same, in one that has a ramp, shut. */
     Pilot ramped() {
-        return new Pilot(onboard, keys, pad, set, ground, strips, Optional.of(new Ramp()));
+        return new Pilot(onboard, keys, pad, set, ground, strips, Optional.of(new Ramp()), flaps);
+    }
+
+    /** The same, in one whose flaps are turned so many degrees. */
+    Pilot flapped(final double degrees) {
+        return new Pilot(onboard, keys, pad, set, ground, strips, ramp, degrees);
     }
 
     @Override
@@ -79,17 +83,18 @@ record Pilot(Onboard onboard, AirKeys keys, boolean pad, Settings set, double gr
         final boolean held = keys.touched(step);
         final boolean padded = !held && (pad || sticks.touched());
         final Readings reads = new Readings(now);
-        final Settings asked = set.next(step);
-        final Optional<Route> route = route(asked, reads).filter(any -> asked.sent(set, onboard.by() == By.WHOLE)
+        final Settings next = set.next(step);
+        final Optional<Route> route = route(next, reads).filter(any -> next.sent(set, onboard.by() == By.WHOLE)
                 || again(step) || step.pressed().contains(PilotWires.FLIES));
+        final Settings asked = route.isPresent() ? next.begun() : next;
         final boolean lets = step.pressed().contains(PilotWires.LETS);
         // on its wheels a dashboard only says what is to be held once it flies
         final boolean sets = asked.moved(set) && !(asked.worked() && reads.rolling() && onboard.by() != By.WHOLE);
         final Onboard told = told(route, asked, reads, given(step), sets);
         final boolean gives = !lets && (route.isPresent() || given(step) || sets);
         final By by = !gives && (lets || held || sticks.touched()) ? byHand(step, padded) : told.by();
-        return new Pilot(told.stepped(by, moved, reads, seconds), typed, padded, asked, ground, strips,
-                ramp.map(one -> one.stepped(step, now, seconds)));
+        return new Pilot(told.stepped(by, moved, reads, seconds, asked.levered(told.of().speeds().stops())), typed,
+                padded, asked, ground, strips, ramp.map(one -> one.stepped(step, now, seconds)), flaps);
     }
 
     /** What is on board, sent somewhere, set, or given back what flies it; else as it is. */
@@ -101,14 +106,20 @@ record Pilot(Onboard onboard, AirKeys keys, boolean pad, Settings set, double gr
         if (asked.eased(set) && onboard.by() == By.WHOLE) {
             return route(asked, reads).map(onboard::rerouted).orElse(onboard);
         }
-        return sets ? onboard.set(asked.set(onboard.held(), set, ground)) : given ? onboard.given(reads)
+        return sets ? onboard.set(asked.set(onboard.held(), set, ground, onboard.of()
+                .flown().tops())) : given ? onboard.given(reads)
                 : onboard;
     }
 
     /** From where it is to where that is set to; nothing, where there are no strips. */
     private Optional<Route> route(final Settings asked, final Readings reads) {
-        return strips.route(reads.at(), asked.to(), ground + asked.high(HIGH), asked.speed(onboard.of()
+        return strips.route(reads.at(), asked.to(), ground + high(asked), asked.speed(onboard.of()
                 .near()));
+    }
+
+    /** How high over where it was begun a whole flight goes: as is usual for it, unless that is set. */
+    private double high(final Settings asked) {
+        return Math.min(onboard.of().flown().tops(), asked.high(onboard.of().flown().levels()));
     }
 
     /** Where it is on its way to, or would be sent, going as {@code reads}. */
@@ -118,7 +129,7 @@ record Pilot(Onboard onboard, AirKeys keys, boolean pad, Settings set, double gr
 
     /** What it holds, going as {@code reads}; on its wheels, what a whole flight would. */
     Held held(final Readings reads) {
-        return reads.rolling() && onboard.by() != By.WHOLE ? new Held(set.way(reads.heading()), ground + set.high(HIGH),
+        return reads.rolling() && onboard.by() != By.WHOLE ? new Held(set.way(reads.heading()), ground + high(set),
                 set.speed(onboard.of().near())) : onboard.held();
     }
 
@@ -129,7 +140,7 @@ record Pilot(Onboard onboard, AirKeys keys, boolean pad, Settings set, double gr
 
     /** The same, for someone to come to: what the console is set to by then was meant for another. */
     Pilot parked() {
-        return new Pilot(onboard, keys, pad, new Settings(), ground, strips, ramp);
+        return new Pilot(onboard, keys, pad, new Settings(), ground, strips, ramp, flaps);
     }
 
     /** Whether the autopilot, or a flight that is over, is told once more to have it. */

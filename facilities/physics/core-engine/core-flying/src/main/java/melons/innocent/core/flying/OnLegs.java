@@ -10,6 +10,7 @@ import melons.innocent.core.free.Near;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.motion.Turn;
 import melons.innocent.core.touch.Hold;
+import melons.innocent.core.vehicles.Folds;
 import melons.innocent.core.vehicles.Leg;
 
 /**
@@ -30,10 +31,18 @@ final class OnLegs {
     /** How far the pedals turn a wheel they steer, in radians, going slowly; and how fast it goes for half of that. */
     private static final double STEERS = 0.6;
     private static final double HALF = 7;
+    /** One that counters does so from this much of the pedals on, going no faster than that, and less from so much
+     * slower. */
+    private static final double SHARP = 0.3;
+    private static final double SWIFT = 9;
+    private static final double SLOWER = 3;
     /** Rolling no faster than this, a wheel is held back by its brake as much as it goes. */
     private static final double HARDLY = 0.03;
     /** How quickly one that trails comes round to where it is drawn, for each of its radii it goes. */
     private static final double TRAILS = 3;
+
+    /** Let down less than this, one that folds bears nothing. */
+    private static final double DOWN = 0.99;
 
     private final List<Sprung> legs;
     private final List<Optional<Under>> under;
@@ -74,7 +83,8 @@ final class OnLegs {
         for (int k = 0; k < legs.size(); k++) {
             final Rolls was = rolls.get(k);
             final Sprung leg = legs.get(k);
-            next.add(under.get(k).map(on -> pushed(body, leg, on, was, seconds)).orElseGet(() -> loose(was, seconds)));
+            next.add(under.get(k).filter(on -> leg.leg().folds().isEmpty() || controls.legs() >= DOWN).map(on ->
+                    pushed(body, leg, on, was, seconds)).orElseGet(() -> loose(was, seconds)));
         }
         rolls = next;
     }
@@ -82,6 +92,11 @@ final class OnLegs {
     /** Off the ground, its wheel runs down. */
     private Rolls loose(final Rolls was, final double seconds) {
         return new Rolls(0, was.round() + was.turns() * seconds, was.turns() * (1 - 0.5 * seconds), 0);
+    }
+
+    /** How large a plate holds the aircraft back as much as those do that are out only for a landing, so far down. */
+    double holds(final double down) {
+        return down * legs.stream().flatMap(one -> one.leg().folds().stream()).mapToDouble(Folds::drag).sum();
     }
 
     private Rolls pushed(final Body body, final Sprung sprung, final Under on, final Rolls was, final double seconds) {
@@ -120,7 +135,13 @@ final class OnLegs {
     /** How far it is steered to the right, going so fast: what is steered behind is turned the other way. */
     private double steers(final Leg leg, final Spot goes) {
         return leg.steers() ? Math.signum(leg.at().along()) * controls.yaw() * STEERS / (1 + Math.pow(goes.length()
-                / HALF, 2)) : 0;
+                / HALF, 2)) : leg.counters() > 0 ? -counters(goes) * leg.counters() * STEERS : 0;
+    }
+
+    /** How much one that counters is turned, of all it can be. */
+    private double counters(final Spot goes) {
+        return Math.signum(controls.yaw()) * Math.max(0, Math.abs(controls.yaw()) - SHARP) / (1 - SHARP) * Math.clamp((
+                SWIFT - goes.length()) / SLOWER, 0, 1);
     }
 
     /** How far to the right one that trails points, that pointed so far: soon where it is drawn, or straight back. */

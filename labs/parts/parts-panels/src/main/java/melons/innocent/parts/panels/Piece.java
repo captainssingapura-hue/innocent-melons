@@ -25,6 +25,8 @@ public record Piece(Optional<Fitting> of, Moves moves, String colour, List<Facet
         TURNS,
         /** Thrown up where what it is wired to is on, and down where it is off. */
         THROWN,
+        /** Slid down its slot, the further the more there is. */
+        SLIDES,
         /** Alight where that is on. */
         LIGHTS
     }

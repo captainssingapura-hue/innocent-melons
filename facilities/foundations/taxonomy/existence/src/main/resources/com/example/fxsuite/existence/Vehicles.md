@@ -119,6 +119,11 @@ lifting harder than the other turns it about, and so, going fast, do its rudders
 Wings that lift it as long as it goes fast enough, propellers that pull it along, and a tail that keeps it pointing; what is
 hinged to those turns it. It takes off and lands on wheels.
 
+## Airliner
+
+A large aeroplane pulled by jets, which goes nearly as fast as sound, high up where the air is thin: its wings are swept
+back for that, its wheels fold away, and it is a long while in getting faster and in slowing down.
+
 ## Airship
 
 A large bag of gas lighter than the air, which holds up nearly all of it; its propellers swivel to hold the rest and to
